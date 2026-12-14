@@ -118,6 +118,11 @@ export async function analyzeLead(
   const isCompany = parsed?.isCompany !== false && Boolean(companyName);
   const province = validProvince(parsed?.province);
   const emailText = String(parsed?.email ?? "").trim();
+  // 电话必须能在搜索原文中定位，避免 LLM 编造或串行其他公司的号码
+  const llmPhone = sanitizeLlmPhone(parsed?.phone);
+  const digitsOf = (value: string) => value.replace(/\D/g, "").replace(/^86(?=1[3-9])/, "");
+  const sourceDigits = digitsOf(pageText);
+  const phone = llmPhone && sourceDigits.includes(digitsOf(llmPhone)) ? llmPhone : null;
   return {
     isCompany,
     companyName,
@@ -126,7 +131,7 @@ export async function analyzeLead(
     province,
     city: validCity(province, parsed?.city),
     contactName: String(parsed?.contactName ?? "").trim().slice(0, 64),
-    phone: sanitizeLlmPhone(parsed?.phone),
+    phone,
     email: EMAIL_RE.test(emailText) ? emailText : null,
   };
 }

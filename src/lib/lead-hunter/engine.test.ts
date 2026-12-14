@@ -162,7 +162,7 @@ describe("lead-hunter engine", () => {
     db.addTask("t1", baseConfig);
     const search: SearchClient = {
       searchWeb: vi.fn(async () => [
-        searchResult({ url: "https://a.com/1", title: "甲公司", content: "c1" }),
+        searchResult({ url: "https://a.com/1", title: "甲公司", content: "c1 联系 13812345678" }),
         searchResult({ url: "https://b.com/2", title: "乙公司", content: "c2" }),
         searchResult({ url: "https://c.com/3", title: "丙公司", content: "c3" }),
       ]),
