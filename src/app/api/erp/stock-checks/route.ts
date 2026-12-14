@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser, canAccessERP, canManageInventory } from "@/lib/permissions";
 import { autoDocumentPrefix, DOCUMENT_NUMBER_RULES_KEY, formatAutoDocumentNo, normalizeAutoDocumentRules } from "@/lib/document-number";
+import { parseOptionalActualQty } from "@/lib/stock-check";
 
 export async function GET(request: NextRequest) {
   const user = await getSessionUser();
@@ -62,6 +63,23 @@ export async function POST(request: NextRequest) {
 
   if (!body.warehouseId || !body.items || !Array.isArray(body.items) || body.items.length === 0) {
     return NextResponse.json({ error: "仓库和盘点项目为必填项" }, { status: 400 });
+  }
+
+  // 预填实盘数必须逐项校验：旧实现直接 parseFloat，-5 或 "abc" 都能落库，
+  // 再配合空 items 提交即可绕过「必须填全」直接完成盘点且不改库存。
+  const seenMaterials = new Set<string>();
+  for (const item of body.items) {
+    const materialId = String(item?.materialId || "").trim();
+    if (!materialId) {
+      return NextResponse.json({ error: "盘点明细缺少物料" }, { status: 400 });
+    }
+    if (seenMaterials.has(materialId)) {
+      return NextResponse.json({ error: "盘点明细存在重复物料，请合并后再提交" }, { status: 400 });
+    }
+    seenMaterials.add(materialId);
+    if (!parseOptionalActualQty(item?.actualQty).ok) {
+      return NextResponse.json({ error: "实盘数量必须是不小于 0 的数字" }, { status: 400 });
+    }
   }
 
   for (let attempt = 0; attempt < 3; attempt += 1) try {

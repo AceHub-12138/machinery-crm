@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser, canAccessERP, canManageInventory } from "@/lib/permissions";
 import { enqueueKitRechecks } from "@/lib/kit-recheck";
+import { buildCheckAdjustRemark, resolveActualQuantities } from "@/lib/stock-check";
 
 export async function GET(
   request: NextRequest,
@@ -67,34 +68,22 @@ export async function PUT(
     return NextResponse.json({ error: "只能提交草稿状态的盘点单" }, { status: 400 });
   }
 
-  // 实盘数校验：必须是不小于 0 的有限数字；且必须覆盖盘点单全部明细，禁止只提交一部分就完成盘点。
+  // 空提交不得完成盘点；提交值优先、已存值兜底，逐项校验非负有限数字
   const submittedItems = Array.isArray(body.items) ? body.items : [];
-  const actualById = new Map<string, number>();
-  for (const item of submittedItems) {
-    if (item.actualQty === undefined || item.actualQty === null || item.actualQty === "") continue;
-    const value = Number(item.actualQty);
-    if (!Number.isFinite(value) || value < 0) {
-      return NextResponse.json({ error: "实盘数量必须是不小于 0 的数字" }, { status: 400 });
-    }
-    actualById.set(String(item.id), value);
+  const resolved = resolveActualQuantities(existing.items, submittedItems);
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
-  const unfilled = existing.items.filter((row) => !actualById.has(row.id) && (row.actualQty === null || row.actualQty === undefined));
-  if (unfilled.length > 0) {
-    return NextResponse.json({ error: `还有 ${unfilled.length} 项未填写实盘数量，请补全后再提交盘点` }, { status: 400 });
-  }
+  const actualById = resolved.values;
 
   try {
     const stockCheck = await prisma.$transaction(
       async (tx) => {
-        // 更新盘点项目（如有差异数据）
-        if (body.items && Array.isArray(body.items)) {
-          for (const item of body.items) {
-            const checkItem = existing.items.find((i) => i.id === item.id);
-            if (!checkItem) continue;
-
-            const actualQty = item.actualQty !== undefined && item.actualQty !== null
-              ? parseFloat(item.actualQty)
-              : null;
+        // 按最终生效的实盘数逐项处理（提交值或已存值），避免只处理提交项导致漏调整
+        for (const checkItem of existing.items) {
+          {
+            const actualQty = actualById.get(checkItem.id) as number;
+            const submittedItem = submittedItems.find((row: any) => row.id === checkItem.id);
             const bookQty = Number(checkItem.bookQty);
             const diffQty = actualQty !== null ? actualQty - bookQty : null;
 
@@ -111,18 +100,18 @@ export async function PUT(
             }
 
             await tx.stockCheckItem.update({
-              where: { id: item.id },
+              where: { id: checkItem.id },
               data: {
-                actualQty: actualQty,
-                diffQty: diffQty,
-                diffAmount: diffAmount,
-                reason: item.reason !== undefined ? item.reason : undefined,
+                actualQty,
+                diffQty,
+                diffAmount,
+                reason: submittedItem?.reason !== undefined ? submittedItem.reason : undefined,
               },
             });
 
             // 以实盘数为目标覆盖库存。旧实现用「当前库存 + 账面差异」，盘点期间一旦发生出入库，
             // 结存就会偏离实盘数；这里改为把结存直接对齐到实盘数，差额即本次调整量。
-            if (actualQty !== null) {
+            {
               const inventory = await tx.inventory.findUnique({
                 where: {
                   warehouseId_materialId: {
@@ -173,7 +162,7 @@ export async function PUT(
                     afterQty: actualQty,
                     refType: "StockCheck",
                     refId: existing.id,
-                    remark: `盘点调整：${item.reason || "盘点差异"}`,
+                    remark: buildCheckAdjustRemark({ actualQty, bookQty, beforeQty, reason: submittedItem?.reason ?? null }),
                     createdById: user.id,
                   },
                 });
@@ -182,10 +171,9 @@ export async function PUT(
           }
         }
 
-        const changedMaterialIds = (body.items || []).flatMap((item: any) => {
-          const original = existing.items.find((row) => row.id === item.id);
-          return original && item.actualQty !== undefined && Number(item.actualQty) !== Number(original.bookQty) ? [original.materialId] : [];
-        });
+        const changedMaterialIds = existing.items
+          .filter((row) => Number(actualById.get(row.id)) !== Number(row.bookQty))
+          .map((row) => row.materialId);
         if (changedMaterialIds.length) {
           await enqueueKitRechecks(tx, { warehouseId: existing.warehouseId, materialIds: changedMaterialIds, reason: `盘点单 ${existing.batchNo} 调整库存`, requestedById: user.id });
         }
