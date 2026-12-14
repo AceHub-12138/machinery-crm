@@ -67,6 +67,22 @@ export async function PUT(
     return NextResponse.json({ error: "只能提交草稿状态的盘点单" }, { status: 400 });
   }
 
+  // 实盘数校验：必须是不小于 0 的有限数字；且必须覆盖盘点单全部明细，禁止只提交一部分就完成盘点。
+  const submittedItems = Array.isArray(body.items) ? body.items : [];
+  const actualById = new Map<string, number>();
+  for (const item of submittedItems) {
+    if (item.actualQty === undefined || item.actualQty === null || item.actualQty === "") continue;
+    const value = Number(item.actualQty);
+    if (!Number.isFinite(value) || value < 0) {
+      return NextResponse.json({ error: "实盘数量必须是不小于 0 的数字" }, { status: 400 });
+    }
+    actualById.set(String(item.id), value);
+  }
+  const unfilled = existing.items.filter((row) => !actualById.has(row.id) && (row.actualQty === null || row.actualQty === undefined));
+  if (unfilled.length > 0) {
+    return NextResponse.json({ error: `还有 ${unfilled.length} 项未填写实盘数量，请补全后再提交盘点` }, { status: 400 });
+  }
+
   try {
     const stockCheck = await prisma.$transaction(
       async (tx) => {
@@ -104,8 +120,9 @@ export async function PUT(
               },
             });
 
-            // 如果差异不为 0，更新库存并写入流水
-            if (diffQty !== null && diffQty !== 0) {
+            // 以实盘数为目标覆盖库存。旧实现用「当前库存 + 账面差异」，盘点期间一旦发生出入库，
+            // 结存就会偏离实盘数；这里改为把结存直接对齐到实盘数，差额即本次调整量。
+            if (actualQty !== null) {
               const inventory = await tx.inventory.findUnique({
                 where: {
                   warehouseId_materialId: {
@@ -117,45 +134,50 @@ export async function PUT(
 
               const beforeQty = inventory ? Number(inventory.quantity) : 0;
               const beforeAmount = inventory ? Number(inventory.totalAmount) : 0;
-              const newQty = beforeQty + diffQty;
-              const newAmount = beforeAmount + (diffAmount || 0);
+              const adjustment = actualQty - beforeQty;
+              // 单价优先取标准价（diffAmount/diffQty 即标准价），无差异时退回当前均价
+              const standardPrice = diffQty !== null && diffQty !== 0 && diffAmount !== null ? Math.abs(diffAmount / diffQty) : 0;
+              const unitCost = standardPrice || (beforeQty > 0 ? beforeAmount / beforeQty : 0);
+              const newAmount = Math.max(0, beforeAmount + adjustment * unitCost);
 
-              await tx.inventory.upsert({
-                where: {
-                  warehouseId_materialId: {
+              if (adjustment !== 0) {
+                await tx.inventory.upsert({
+                  where: {
+                    warehouseId_materialId: {
+                      warehouseId: existing.warehouseId,
+                      materialId: checkItem.materialId,
+                    },
+                  },
+                  create: {
                     warehouseId: existing.warehouseId,
                     materialId: checkItem.materialId,
+                    quantity: actualQty,
+                    totalAmount: Math.max(0, adjustment * unitCost),
+                    avgPrice: actualQty > 0 ? Math.max(0, adjustment * unitCost) / actualQty : null,
                   },
-                },
-                create: {
-                  warehouseId: existing.warehouseId,
-                  materialId: checkItem.materialId,
-                  quantity: diffQty,
-                  totalAmount: diffAmount || 0,
-                  avgPrice: diffAmount !== null && diffQty !== 0 ? diffAmount / diffQty : null,
-                },
-                update: {
-                  quantity: newQty,
-                  totalAmount: Math.max(0, newAmount),
-                  avgPrice: newQty > 0 ? Math.max(0, newAmount) / newQty : null,
-                },
-              });
+                  update: {
+                    quantity: actualQty,
+                    totalAmount: newAmount,
+                    avgPrice: actualQty > 0 ? newAmount / actualQty : null,
+                  },
+                });
 
-              // 写入流水
-              await tx.stockMovement.create({
-                data: {
-                  warehouseId: existing.warehouseId,
-                  materialId: checkItem.materialId,
-                  type: "CHECK_ADJUST",
-                  quantity: diffQty,
-                  beforeQty: beforeQty,
-                  afterQty: newQty,
-                  refType: "StockCheck",
-                  refId: existing.id,
-                  remark: `盘点调整：${item.reason || "盘点差异"}`,
-                  createdById: user.id,
-                },
-              });
+                // 写入流水：变动前后必须与库存连续，quantity 为本次真实调整量
+                await tx.stockMovement.create({
+                  data: {
+                    warehouseId: existing.warehouseId,
+                    materialId: checkItem.materialId,
+                    type: "CHECK_ADJUST",
+                    quantity: adjustment,
+                    beforeQty: beforeQty,
+                    afterQty: actualQty,
+                    refType: "StockCheck",
+                    refId: existing.id,
+                    remark: `盘点调整：${item.reason || "盘点差异"}`,
+                    createdById: user.id,
+                  },
+                });
+              }
             }
           }
         }

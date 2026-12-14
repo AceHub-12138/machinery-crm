@@ -68,6 +68,14 @@ export async function POST(request: NextRequest) {
   const stockCheck = await prisma.$transaction(async (tx) => {
     const rule = normalizeAutoDocumentRules((await tx.systemSetting.findUnique({ where: { key: DOCUMENT_NUMBER_RULES_KEY } }))?.value).STOCK_CHECK;
     const batchNo = formatAutoDocumentNo(rule, await tx.stockCheck.count({ where: { batchNo: { startsWith: autoDocumentPrefix(rule) } } }));
+    // 账面数必须由服务端按创建时刻的真实库存快照生成，不能信任前端传入的 bookQty，
+    // 否则提交时会用「当前库存 + 前端差异」调账，结果与实盘数不符。
+    const materialIds = body.items.map((item: any) => String(item.materialId)).filter(Boolean);
+    const inventories = await tx.inventory.findMany({
+      where: { warehouseId: body.warehouseId, materialId: { in: materialIds } },
+      select: { materialId: true, quantity: true },
+    });
+    const bookQtyByMaterial = new Map(inventories.map((row) => [row.materialId, Number(row.quantity)]));
     return tx.stockCheck.create({
     data: {
       batchNo,
@@ -79,10 +87,10 @@ export async function POST(request: NextRequest) {
       items: {
         create: body.items.map((item: any, index: number) => ({
           materialId: item.materialId,
-          bookQty: parseFloat(item.bookQty),
+          bookQty: bookQtyByMaterial.get(item.materialId) ?? 0,
           actualQty: item.actualQty !== undefined && item.actualQty !== null ? parseFloat(item.actualQty) : null,
           diffQty: item.actualQty !== undefined && item.actualQty !== null
-            ? parseFloat(item.actualQty) - parseFloat(item.bookQty)
+            ? parseFloat(item.actualQty) - (bookQtyByMaterial.get(item.materialId) ?? 0)
             : null,
           diffAmount: null, // 提交时计算
           reason: item.reason || null,
