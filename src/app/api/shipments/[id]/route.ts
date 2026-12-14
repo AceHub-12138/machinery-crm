@@ -38,6 +38,14 @@ export async function PUT(
       return NextResponse.json({ error: "无权限编辑该发货记录" }, { status: 403 });
     }
 
+    // 已发货记录是合同锁定（isContractLocked）的依据，普通销售改动数量/日期/地址/状态
+    // 等于变相改写已发货事实，必须由超级管理员操作。
+    const shipped = shipment.shipmentStatus === "SHIPPED" || shipment.shipmentStatus === "PARTIAL_SHIPPED";
+    const lockedFields = ["shipmentStatus", "shipmentDate", "quantity", "receivingAddress", "driverPhone", "equipmentName"];
+    if (shipped && !isSuperAdmin(user) && lockedFields.some((field) => body[field] !== undefined)) {
+      return NextResponse.json({ error: "该发货记录已发货，修改数量、日期、地址或状态需联系超级管理员" }, { status: 423 });
+    }
+
     const updateData: any = {};
     if (body.shipmentStatus !== undefined) {
       if (!SHIPMENT_STATUS.includes(body.shipmentStatus)) {
@@ -122,6 +130,11 @@ export async function DELETE(
     // 权限与“修改”一致：超级管理员，或与该合同同区域的人
     if (!canAccessCustomer(user, shipment.contract.customer)) {
       return NextResponse.json({ error: "无权限删除该发货记录" }, { status: 403 });
+    }
+    // 已发货记录承载合同锁定，物理删除会让合同立即解锁、解锁审批形同虚设。
+    // 普通销售禁止删除，需超级管理员操作；操作日志仍完整保留删除前快照。
+    if ((shipment.shipmentStatus === "SHIPPED" || shipment.shipmentStatus === "PARTIAL_SHIPPED") && !isSuperAdmin(user)) {
+      return NextResponse.json({ error: "已发货记录不允许普通销售删除，请联系超级管理员" }, { status: 423 });
     }
 
     await prisma.$transaction(async (tx) => {
