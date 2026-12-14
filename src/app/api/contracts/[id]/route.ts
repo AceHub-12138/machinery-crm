@@ -5,7 +5,9 @@ import {
   assertAmountCoversPaid,
   buildItemsFromInputs,
   canEditContract,
+  isAllowedContractStatusTransition,
   isContractLocked,
+  isContractStatus,
   lockedContractMessage,
   paymentStatusFor,
   sumItems,
@@ -98,6 +100,20 @@ export async function PUT(
   }
   if (!canEditContract(user, contract)) {
     return NextResponse.json({ error: lockedContractMessage() }, { status: 423 });
+  }
+
+  // 状态迁移白名单：禁止把已完成/已归档/已取消回退成进行中（否则解锁后可永久解除锁定），
+  // 终态之间的迁移仅超级管理员可操作。
+  if (body.contractStatus !== undefined && body.contractStatus !== contract.contractStatus) {
+    if (!isContractStatus(body.contractStatus)) {
+      return NextResponse.json({ error: "合同状态无效" }, { status: 400 });
+    }
+    if (!isAllowedContractStatusTransition(contract.contractStatus, body.contractStatus) && !isSuperAdmin(user)) {
+      return NextResponse.json(
+        { error: `合同状态不允许从「${contract.contractStatus}」变更为「${body.contractStatus}」，请联系超级管理员` },
+        { status: 403 }
+      );
+    }
   }
 
   const customerId = body.customerId || contract.customerId;

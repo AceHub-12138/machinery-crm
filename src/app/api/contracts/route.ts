@@ -184,6 +184,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "合同至少需要一个主产品明细" }, { status: 400 });
     }
 
+    // 新建合同只允许「草稿 / 已签订」，禁止直接落成已完成、已取消、已归档等终态，
+    // 否则会绕过发货与回款流程直接产生“已完成”合同。
+    const initialContractStatus = body.contractStatus || "SIGNED";
+    if (initialContractStatus !== "DRAFT" && initialContractStatus !== "SIGNED") {
+      return NextResponse.json({ error: "新建合同的初始状态只能是草稿或已签订" }, { status: 400 });
+    }
+
     const contract = await prisma.$transaction(async (tx) => {
       const itemData = await buildItemsFromInputs(tx, rawItems, "contractPrice");
       const mainItem = itemData.find((item) => item.itemType === "MAIN");
@@ -210,7 +217,7 @@ export async function POST(request: NextRequest) {
           attachmentUrl: body.attachmentUrl || null,
           remark: body.remark || null,
           paymentStatus: "UNPAID",
-          contractStatus: body.contractStatus || "SIGNED",
+          contractStatus: initialContractStatus,
           createdById: user.id,
           items: {
             create: itemData.map((item) => ({

@@ -151,7 +151,10 @@ export async function POST(request: NextRequest) {
 
     const contract = await prisma.contract.findFirst({
       where: { id: body.contractId, deletedAt: null },
-      include: { customer: { select: { businessLine: true, province: true, city: true } } },
+      include: {
+        customer: { select: { businessLine: true, province: true, city: true } },
+        items: { select: { quantity: true } },
+      },
     });
     if (!contract) return NextResponse.json({ error: "合同不存在" }, { status: 404 });
     if (!canAccessCustomer(user, contract.customer)) {
@@ -161,6 +164,27 @@ export async function POST(request: NextRequest) {
     const quantity = parseInt(String(body.quantity), 10);
     if (!Number.isFinite(quantity) || quantity <= 0) {
       return NextResponse.json({ error: "发货数量必须大于 0" }, { status: 400 });
+    }
+
+    // 只有「已签订」合同可以发货；草稿、已取消、已归档合同不允许产生发货记录。
+    if (contract.contractStatus !== "SIGNED") {
+      return NextResponse.json({ error: "只有已签订的合同可以登记发货" }, { status: 400 });
+    }
+
+    // 累计发货数量不得超过合同明细数量合计，避免超发。
+    const totalContractQty = contract.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+    if (totalContractQty > 0) {
+      const shippedAgg = await prisma.shipment.aggregate({
+        where: { contractId: body.contractId, shipmentStatus: { in: ["SHIPPED", "PARTIAL_SHIPPED"] } },
+        _sum: { quantity: true },
+      });
+      const alreadyShipped = Number(shippedAgg._sum.quantity || 0);
+      if (alreadyShipped + quantity > totalContractQty) {
+        return NextResponse.json(
+          { error: `累计发货数量 ${alreadyShipped + quantity} 超过合同数量 ${totalContractQty}，请核对后重填` },
+          { status: 400 }
+        );
+      }
     }
     if (!String(body.receivingAddress).trim() || !String(body.driverPhone).trim() || !String(body.equipmentName).trim()) {
       return NextResponse.json({ error: "收货地址、司机电话和发货设备不能为空" }, { status: 400 });
