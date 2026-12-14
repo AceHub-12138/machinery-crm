@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
 import { writeOperationLog } from "@/lib/sales-items";
-import { exceedsContractQuantity, isShippedStatus, totalContractQuantity } from "@/lib/shipment-quantity";
+import { exceedsContractQuantity, totalContractQuantity } from "@/lib/shipment-quantity";
 import { Prisma } from "@prisma/client";
 
 const SHIPMENT_STATUS = ["NOT_SHIPPED", "PARTIAL_SHIPPED", "SHIPPED"];
@@ -106,9 +106,9 @@ export async function PUT(
     const updated = await prisma.$transaction(async (tx) => {
       // 累计超发校验必须在事务内做：两条未发货记录并发改成已发货时，
       // 只有串行化 + 事务内求和才能拦住「合同 1 台、累计 2 台」的绕过路径。
-      const nextStatus = updateData.shipmentStatus ?? shipment.shipmentStatus;
       const nextQuantity = Number(updateData.quantity ?? shipment.quantity);
-      if (isShippedStatus(nextStatus)) {
+      // 只要改了数量或状态就要校验：未发货记录改成 5 台同样会超发，不能等状态变已发货才拦
+      if (updateData.quantity !== undefined || updateData.shipmentStatus !== undefined) {
         const shippedAgg = await tx.shipment.aggregate({
           where: {
             contractId: shipment.contractId,
