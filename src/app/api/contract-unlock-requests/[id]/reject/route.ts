@@ -22,10 +22,13 @@ export async function POST(
   if (before.status !== "PENDING") {
     return NextResponse.json({ error: "该申请已处理" }, { status: 400 });
   }
+  if (before.requesterId === user.id) {
+    return NextResponse.json({ error: "不能审批自己提交的申请" }, { status: 403 });
+  }
 
   const rejected = await prisma.$transaction(async (tx) => {
-    const after = await tx.contractUnlockRequest.update({
-      where: { id },
+    const claimed = await tx.contractUnlockRequest.updateMany({
+      where: { id, status: "PENDING" },
       data: {
         status: "REJECTED",
         approverId: user.id,
@@ -33,6 +36,9 @@ export async function POST(
         rejectedAt: new Date(),
       },
     });
+    if (claimed.count === 0) return null;
+    const after = await tx.contractUnlockRequest.findUnique({ where: { id } });
+    if (!after) return null;
     await writeOperationLog(tx, {
       userId: user.id,
       action: "REJECT_CONTRACT_UNLOCK",
@@ -44,5 +50,6 @@ export async function POST(
     return after;
   });
 
+  if (!rejected) return NextResponse.json({ error: "该申请已被处理，请刷新后重试" }, { status: 409 });
   return NextResponse.json(rejected);
 }

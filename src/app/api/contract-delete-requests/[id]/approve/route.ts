@@ -20,10 +20,14 @@ export async function POST(
   if (before.status !== "PENDING") {
     return NextResponse.json({ error: "该申请已处理" }, { status: 400 });
   }
+  if (before.requesterId === user.id) {
+    return NextResponse.json({ error: "不能审批自己提交的申请" }, { status: 403 });
+  }
 
   const approved = await prisma.$transaction(async (tx) => {
-    const after = await tx.contractDeleteRequest.update({
-      where: { id },
+    // 原子抢占：并发审批只允许一次生效，避免重复软删与重复日志
+    const claimed = await tx.contractDeleteRequest.updateMany({
+      where: { id, status: "PENDING" },
       data: {
         status: "APPROVED",
         approverId: user.id,
@@ -31,6 +35,9 @@ export async function POST(
         approvedAt: new Date(),
       },
     });
+    if (claimed.count === 0) return null;
+    const after = await tx.contractDeleteRequest.findUnique({ where: { id } });
+    if (!after) return null;
 
     // 仅当合同尚未被删除时才执行软删除
     const contractBefore = await tx.contract.findUnique({ where: { id: before.contractId } });
@@ -61,5 +68,6 @@ export async function POST(
     return after;
   });
 
+  if (!approved) return NextResponse.json({ error: "该申请已被处理，请刷新后重试" }, { status: 409 });
   return NextResponse.json(approved);
 }
