@@ -180,6 +180,20 @@ export async function POST(request: NextRequest) {
   if (productionOrderId && body.items.some((item: any) => !item.materialId || !Number.isFinite(Number(item.quantity)) || Number(item.quantity) <= 0)) {
     return NextResponse.json({ error: "生产退料明细必须填写有效物料和大于 0 的数量" }, { status: 400 });
   }
+  // 普通入库（非采购、非生产退料）：原实现直接 parseFloat 入账，负数可把库存扣成负、非数字会抛 500。
+  // 采购入库已由 normalizePurchaseStockInItems 校验，这里只兜普通入库与生产退料之外的路径。
+  if (!purchaseItems) {
+    const invalidItem = body.items.find((item: any) => {
+      const quantity = Number(item.quantity);
+      const unitPrice = Number(item.unitPrice);
+      return !item.materialId
+        || !Number.isFinite(quantity) || quantity <= 0
+        || !Number.isFinite(unitPrice) || unitPrice < 0;
+    });
+    if (invalidItem) {
+      return NextResponse.json({ error: "入库明细必须填写有效物料、大于 0 的数量和不小于 0 的单价" }, { status: 400 });
+    }
+  }
 
   const rawBatchNo = typeof body.batchNo === "string" ? body.batchNo.trim() : "";
   let manualBatchNo: string | null = null;
