@@ -185,14 +185,16 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        const warehouseSnapshot = await tx.warehouse.findUnique({ where: { id: body.warehouseId }, select: { name: true, code: true } });
+        const warehouseSnapshot = await tx.warehouse.findUnique({ where: { id: body.warehouseId }, select: { name: true, code: true, isActive: true } });
         if (!warehouseSnapshot) throw new Error("仓库不存在");
+        if (warehouseSnapshot.isActive === false) throw new Error("仓库已停用，不能出库");
         const snapshotItems = await Promise.all(body.items.map(async (item: any) => {
           const [material, inventory] = await Promise.all([
-            tx.material.findFirst({ where: { id: item.materialId, deletedAt: null }, select: { code: true, name: true, spec: true, unit: true } }),
+            tx.material.findFirst({ where: { id: item.materialId, deletedAt: null }, select: { code: true, name: true, spec: true, unit: true, isActive: true } }),
             tx.inventory.findUnique({ where: { warehouseId_materialId: { warehouseId: body.warehouseId, materialId: item.materialId } }, select: { quantity: true } }),
           ]);
           if (!material || !inventory) throw new Error("出库物料或库存不存在");
+          if (material.isActive === false) throw new Error(`物料 ${material.code} 已停用，不能出库`);
           const beforeQty = new Prisma.Decimal(inventory.quantity);
           return { ...item, material, beforeQty, afterQty: beforeQty.sub(item.quantity) };
         }));
@@ -311,7 +313,7 @@ export async function POST(request: NextRequest) {
     if (e?.code === "P2034" || /deadlock|serialization/i.test(String(e?.message))) {
       return NextResponse.json({ error: "操作太频繁，请重试" }, { status: 409 });
     }
-    if (e instanceof Error && (e.message.includes("库存不足") || e.message.includes("生产工单") || e.message.includes("领料"))) {
+    if (e instanceof Error && (e.message.includes("库存不足") || e.message.includes("生产工单") || e.message.includes("领料") || e.message.includes("停用") || e.message.includes("仓库"))) {
       return NextResponse.json({ error: e.message }, { status: 400 });
     }
     throw e;

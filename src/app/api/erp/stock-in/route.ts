@@ -258,11 +258,12 @@ export async function POST(request: NextRequest) {
           lockedPurchaseOrder = locked.order;
         }
 
-        const warehouseSnapshot = await tx.warehouse.findUnique({ where: { id: body.warehouseId }, select: { name: true, code: true } });
+        const warehouseSnapshot = await tx.warehouse.findUnique({ where: { id: body.warehouseId }, select: { name: true, code: true, isActive: true } });
         if (!warehouseSnapshot) throw new Error("仓库不存在");
+        if (warehouseSnapshot.isActive === false) throw new Error("仓库已停用，不能入库");
         const snapshotItems = await Promise.all(stockInItems.map(async (item: any) => {
           const [material, inventory] = await Promise.all([
-            tx.material.findFirst({ where: { id: item.materialId, deletedAt: null }, select: { code: true, name: true, spec: true, unit: true } }),
+            tx.material.findFirst({ where: { id: item.materialId, deletedAt: null }, select: { code: true, name: true, spec: true, unit: true, isActive: true } }),
             tx.inventory.findUnique({ where: { warehouseId_materialId: { warehouseId: body.warehouseId, materialId: item.materialId } }, select: { quantity: true } }),
           ]);
           if (!material) throw new Error("入库物料不存在或已删除");
@@ -418,7 +419,7 @@ export async function POST(request: NextRequest) {
     if (error instanceof PurchaseReceiptError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
-    if (error instanceof Error && (error.message.includes("生产工单") || error.message.includes("退料"))) {
+    if (error instanceof Error && /生产工单|退料|仓库|物料|停用/.test(error.message)) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
     const prismaError = error as { code?: string; message?: string };
