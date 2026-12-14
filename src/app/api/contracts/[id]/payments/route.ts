@@ -45,9 +45,13 @@ export async function POST(
 
   const { id } = await params;
   const body = await request.json();
+  // 空值与 0 元回款都视为无效：原实现 Number("")=0 可通过校验，产生 0 元回款记录
+  if (body.amount === undefined || body.amount === null || String(body.amount).trim() === "") {
+    return NextResponse.json({ error: "回款金额为必填项" }, { status: 400 });
+  }
   const amount = Number(body.amount);
-  if (!Number.isFinite(amount) || amount < 0) {
-    return NextResponse.json({ error: "回款金额不能小于 0" }, { status: 400 });
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return NextResponse.json({ error: "回款金额必须大于 0" }, { status: 400 });
   }
   if (!body.paymentDate) {
     return NextResponse.json({ error: "回款日期为必填项" }, { status: 400 });

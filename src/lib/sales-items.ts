@@ -38,7 +38,9 @@ export function paymentStatusFor(amount: number, paidAmount: number): "UNPAID" |
 }
 
 export function assertAmountCoversPaid(amount: number, paidAmount: number) {
-  if (amount < paidAmount) {
+  // 以「分」比较：0.1+0.2 这类浮点尾差会让 0.3 被判定为小于 0.30000000000000004
+  const toCents = (value: number) => Math.round(value * 100);
+  if (toCents(amount) < toCents(paidAmount)) {
     throw new Error("新合同金额低于当前已收款金额，无法自动更新。请在第二阶段回款修改功能上线后处理回款记录，或通过特殊审批处理。");
   }
 }
