@@ -20,7 +20,7 @@ export type TianyanchaClient = {
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
-const ENDPOINT = "http://open.api.tianyancha.com/services/open/ic/baseinfoV3/2.0";
+const ENDPOINT = "https://open.api.tianyancha.com/services/open/ic/baseinfoV3/2.0";
 
 const globalCounter = globalThis as unknown as { __leadHunterTycDaily?: { date: string; count: number } };
 
@@ -54,7 +54,10 @@ function pickPhone(result: Record<string, unknown>): string | null {
 export function createTianyanchaClient(options?: { fetchImpl?: FetchLike; now?: () => Date }): TianyanchaClient {
   const fetchImpl = options?.fetchImpl ?? fetch;
   const now = options?.now ?? (() => new Date());
-  const useMock = process.env.LEAD_TYC_MOCK?.trim() === "1" || !process.env.LEAD_TYC_TOKEN?.trim();
+  // 显式开关：仅当显式设置 LEAD_TYC_MOCK=1 时才走模拟数据。
+  // 生产漏配 Token 时必须明确失败，不能静默降级为 Mock 并把假电话写进线索池。
+  const mockEnabled = process.env.LEAD_TYC_MOCK?.trim() === "1";
+  const token = process.env.LEAD_TYC_TOKEN?.trim() || "";
 
   return {
     todayCallCount() {
@@ -64,7 +67,7 @@ export function createTianyanchaClient(options?: { fetchImpl?: FetchLike; now?: 
     async lookupCompany(companyName) {
       bumpDailyCount(now());
 
-      if (useMock) {
+      if (mockEnabled) {
         // Mock：内置两家模拟企业，一家有电话一家无（公司名含「集团」命中无电话那家，确定性可测）
         const found = !companyName.includes("集团");
         return {
@@ -76,7 +79,16 @@ export function createTianyanchaClient(options?: { fetchImpl?: FetchLike; now?: 
         };
       }
 
-      const token = process.env.LEAD_TYC_TOKEN!.trim();
+      if (!token) {
+        return {
+          found: false,
+          phone: null,
+          legalPerson: null,
+          regAddress: null,
+          raw: { error: "天眼查 Token 未配置（LEAD_TYC_TOKEN），已跳过反查" },
+        };
+      }
+
       let response: Response;
       try {
         response = await fetchImpl(`${ENDPOINT}?keyword=${encodeURIComponent(companyName)}`, {
