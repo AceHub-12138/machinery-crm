@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { buildCustomerWhereClause, canSeeAllData, type SessionUser } from "@/lib/permissions";
 import { isInventoryBelowWarningThreshold, resolveInventoryWarningThreshold } from "@/lib/inventory-alert";
 import { DomainError } from "@/modules/shared/domain-error";
+import { scopeTasksForView } from "@/lib/task-scope";
 
 export type UnifiedTask = {
   id: string; sourceType: string; sourceId: string; module: "CRM" | "ERP" | "SYSTEM"; taskType: string; title: string; description?: string; status: string; priority: "LOW" | "NORMAL" | "HIGH" | "URGENT"; initiatorId?: string; assigneeId?: string; dueAt?: string; createdAt: string; href: string; state?: { readAt: Date | null; pinnedAt: Date | null; ignoredAt: Date | null };
@@ -32,7 +33,15 @@ export async function listUnifiedTasks(user: SessionUser, view = "inbox") {
     prisma.contractUnlockRequest.findMany({ where: view === "initiated" ? { requesterId: user.id } : view === "approval" && isAdmin ? { status: "PENDING" } : { OR: [{ requesterId: user.id }, ...(isAdmin ? [{ status: "PENDING" as const }] : [])] }, select: { id: true, requesterId: true, status: true, reason: true, createdAt: true, contractId: true } }),
     prisma.contractDeleteRequest.findMany({ where: view === "initiated" ? { requesterId: user.id } : view === "approval" && isAdmin ? { status: "PENDING" } : { OR: [{ requesterId: user.id }, ...(isAdmin ? [{ status: "PENDING" as const }] : [])] }, select: { id: true, requesterId: true, status: true, reason: true, createdAt: true, contractId: true } }),
     canSeeErpTasks ? prisma.productionOrderChangeRequest.findMany({ where: view === "initiated" ? { requesterId: user.id } : view === "approval" && isAdmin ? { status: "PENDING" } : { OR: [{ requesterId: user.id }, ...(isAdmin ? [{ status: "PENDING" as const }] : [])] }, select: { id: true, requesterId: true, status: true, reason: true, createdAt: true, productionOrderId: true } }) : Promise.resolve([]),
-    canSeeErpTasks ? prisma.purchaseDemand.findMany({ where: { activeSlot: true, status: { in: ["DRAFT", "SUBMITTED"] } }, select: { id: true, demandNo: true, status: true, sourceLabel: true, createdAt: true, needByDate: true, createdById: true } }) : Promise.resolve([]),
+    // 采购需求是「待办」而非审批：收件箱要看到待提交/待转单的需求，我发起的按创建人过滤
+    canSeeErpTasks ? prisma.purchaseDemand.findMany({
+      where: view === "initiated"
+        ? { activeSlot: true, createdById: user.id }
+        : view === "approval"
+          ? { id: "__NONE__" }
+          : { activeSlot: true, status: { in: ["DRAFT", "SUBMITTED"] } },
+      select: { id: true, demandNo: true, status: true, sourceLabel: true, createdAt: true, needByDate: true, createdById: true },
+    }) : Promise.resolve([]),
     canSeeErpTasks ? prisma.purchaseOrderDeleteRequest.findMany({ where: view === "initiated" ? { requesterId: user.id } : view === "approval" && isAdmin ? { status: "PENDING" } : { OR: [{ requesterId: user.id }, ...(isAdmin ? [{ status: "PENDING" as const }] : [])] }, select: { id: true, purchaseOrderId: true, requesterId: true, status: true, reason: true, createdAt: true } }) : Promise.resolve([]),
     canSeeErpTasks ? prisma.kitCheckDeleteRequest.findMany({ where: view === "initiated" ? { requesterId: user.id } : view === "approval" && isAdmin ? { status: "PENDING" } : { OR: [{ requesterId: user.id }, ...(isAdmin ? [{ status: "PENDING" as const }] : [])] }, select: { id: true, kitCheckResultId: true, requesterId: true, status: true, reason: true, createdAt: true } }) : Promise.resolve([]),
     canSeeCrmTasks ? prisma.customer.findMany({ where: { ...customerWhere, status: { notIn: ["WON", "LOST", "INACTIVE"] }, nextFollowDate: { lte: upcoming } }, select: { id: true, companyName: true, nextFollowDate: true, assignedUserId: true, createdAt: true }, orderBy: { nextFollowDate: "asc" } }) : Promise.resolve([]),
@@ -61,20 +70,8 @@ export async function listUnifiedTasks(user: SessionUser, view = "inbox") {
     ...shipments.map((row) => ({ id: makeId("ShipmentOverdue", row.id), sourceType: "ShipmentOverdue", sourceId: row.id, module: "CRM" as const, taskType: "SHIPMENT_OVERDUE", title: `发货逾期：${row.contract.contractNo}`, description: `${row.contract.customer.companyName} · 计划发货日已过`, status: "PENDING", priority: "URGENT" as const, dueAt: row.shipmentDate.toISOString(), createdAt: row.createdAt.toISOString(), href: "/shipments" })),
     ...overdueProductionOrders.map((row) => ({ id: makeId("ProductionOrderOverdue", row.id), sourceType: "ProductionOrderOverdue", sourceId: row.id, module: "ERP" as const, taskType: "PRODUCTION_ORDER_OVERDUE", title: `生产工单逾期：${row.orderNo}`, description: `${row.productNameSnapshot} · 计划完工日已过`, status: "PENDING", priority: "HIGH" as const, dueAt: row.plannedDate!.toISOString(), createdAt: row.createdAt.toISOString(), href: "/erp/production-orders" })),
   ];
-  // 四视图语义：我发起的 / 待我审批 只展示审批类事项；收件箱只保留未处理的申请
-  const REQUEST_SOURCE_TYPES = new Set([
-    "ContractUnlockRequest",
-    "ContractDeleteRequest",
-    "ProductionOrderChangeRequest",
-    "PurchaseDemand",
-    "PurchaseOrderDeleteRequest",
-    "KitCheckDeleteRequest",
-  ]);
-  const scopedTasks = view === "initiated" || view === "approval"
-    ? tasks.filter((task) => REQUEST_SOURCE_TYPES.has(task.sourceType))
-    : view === "inbox"
-      ? tasks.filter((task) => !REQUEST_SOURCE_TYPES.has(task.sourceType) || task.status === "PENDING")
-      : tasks;
+  // 四视图口径见 src/lib/task-scope.ts（含采购需求回归的说明与测试）
+  const scopedTasks = scopeTasksForView(tasks, view, user.id);
 
   const states = await prisma.systemUserTaskState.findMany({ where: { userId: user.id, sourceType: { in: scopedTasks.map((task) => task.sourceType) }, sourceId: { in: scopedTasks.map((task) => task.sourceId) } } });
   const stateByKey = new Map(states.map((state) => [makeId(state.sourceType, state.sourceId), state]));
