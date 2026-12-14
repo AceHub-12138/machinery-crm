@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
-import { canEditContract, lockedContractMessage, recalculateContractPayments, writeOperationLog } from "@/lib/sales-items";
+import { canRecordPayment, lockedContractMessage, recalculateContractPayments, writeOperationLog } from "@/lib/sales-items";
 
 async function getContractForPayment(contractId: string) {
   return prisma.contract.findFirst({
@@ -32,7 +33,7 @@ export async function PUT(
   if (!canAccessCustomer(user, contract.customer)) {
     return NextResponse.json({ error: "无权访问" }, { status: 403 });
   }
-  if (!canEditContract(user, contract)) {
+  if (!canRecordPayment(user, contract)) {
     return NextResponse.json({ error: lockedContractMessage() }, { status: 423 });
   }
 
@@ -45,6 +46,7 @@ export async function PUT(
   }
 
   try {
+    // 串行化隔离：修改回款会重算合同已收金额，需避免与并发回款互相覆盖
     const updated = await prisma.$transaction(async (tx) => {
       const after = await tx.contractPayment.update({
         where: { id: paymentId },
@@ -65,7 +67,7 @@ export async function PUT(
         afterData: after,
       });
       return after;
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     return NextResponse.json(updated);
   } catch (error: any) {
@@ -86,7 +88,7 @@ export async function DELETE(
   if (!canAccessCustomer(user, contract.customer)) {
     return NextResponse.json({ error: "无权访问" }, { status: 403 });
   }
-  if (!canEditContract(user, contract)) {
+  if (!canRecordPayment(user, contract)) {
     return NextResponse.json({ error: lockedContractMessage() }, { status: 423 });
   }
 
@@ -111,7 +113,7 @@ export async function DELETE(
         beforeData: before,
         afterData: after,
       });
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

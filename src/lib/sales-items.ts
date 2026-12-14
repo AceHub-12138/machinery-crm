@@ -59,6 +59,28 @@ export function hasActiveUnlock(contract: { editUnlockedUntil?: Date | string | 
   return new Date(contract.editUnlockedUntil).getTime() > Date.now();
 }
 
+/** 合同状态取值（与 Prisma 模型及 KPI 口径一致） */
+export const CONTRACT_STATUSES = ["DRAFT", "SIGNED", "COMPLETED", "ARCHIVED", "CANCELLED"] as const;
+
+/** 允许的状态迁移；终态（已归档/已取消）不可回退，已完成只能归档。 */
+const CONTRACT_STATUS_TRANSITIONS: Record<string, readonly string[]> = {
+  DRAFT: ["DRAFT", "SIGNED", "CANCELLED"],
+  SIGNED: ["SIGNED", "COMPLETED", "CANCELLED"],
+  COMPLETED: ["COMPLETED", "ARCHIVED"],
+  ARCHIVED: ["ARCHIVED"],
+  CANCELLED: ["CANCELLED"],
+};
+
+export function isContractStatus(value: unknown): value is (typeof CONTRACT_STATUSES)[number] {
+  return typeof value === "string" && (CONTRACT_STATUSES as readonly string[]).includes(value);
+}
+
+export function isAllowedContractStatusTransition(from: string, to: string) {
+  if (from === to) return true;
+  const allowed = CONTRACT_STATUS_TRANSITIONS[from];
+  return Boolean(allowed && allowed.includes(to));
+}
+
 export function canEditContract(
   user: SessionUser,
   contract: { contractStatus?: string; shipments?: Array<{ shipmentStatus?: string }>; editUnlockedUntil?: Date | string | null }
@@ -66,6 +88,23 @@ export function canEditContract(
   if (!isContractLocked(contract)) return true;
   if (user.role === "SUPER_ADMIN") return true;
   return hasActiveUnlock(contract);
+}
+
+/**
+ * 回款写入授权：发货锁定（SHIPPED / PARTIAL_SHIPPED）不应阻止登记回款——
+ * 先发货、后收尾款是常态，若沿用 canEditContract，每笔尾款都要走解锁审批，
+ * 反而会倒逼用户删除发货记录绕过锁定。只有终态合同仍需解锁审批。
+ */
+export function canRecordPayment(
+  user: SessionUser,
+  contract: { contractStatus?: string; editUnlockedUntil?: Date | string | null }
+) {
+  if (user.role === "SUPER_ADMIN") return true;
+  const status = contract.contractStatus;
+  if (status === "COMPLETED" || status === "ARCHIVED" || status === "CANCELLED") {
+    return hasActiveUnlock(contract);
+  }
+  return true;
 }
 
 export function toPlainJson(value: unknown) {

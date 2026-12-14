@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
-import { canEditContract, lockedContractMessage, recalculateContractPayments, writeOperationLog } from "@/lib/sales-items";
+import { canRecordPayment, lockedContractMessage, recalculateContractPayments, writeOperationLog } from "@/lib/sales-items";
 
 async function getContractForPayment(contractId: string) {
   return prisma.contract.findFirst({
@@ -57,11 +58,12 @@ export async function POST(
   if (!canAccessCustomer(user, contract.customer)) {
     return NextResponse.json({ error: "无权访问" }, { status: 403 });
   }
-  if (!canEditContract(user, contract)) {
+  if (!canRecordPayment(user, contract)) {
     return NextResponse.json({ error: lockedContractMessage() }, { status: 423 });
   }
 
   try {
+    // 串行化隔离：避免两笔并发回款各自读到旧 paidAmount 后双双通过超额校验
     const payment = await prisma.$transaction(async (tx) => {
       const created = await tx.contractPayment.create({
         data: {
@@ -83,7 +85,7 @@ export async function POST(
         afterData: created,
       });
       return created;
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     return NextResponse.json(payment, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || "新增回款失败" }, { status: 400 });
