@@ -37,7 +37,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       orderType: body.orderType ?? current.orderType,
       urgency: body.urgency ?? current.urgency,
       dispatchDate: body.dispatchDate ?? current.dispatchDate.toISOString(),
-      serviceAmount: body.serviceAmount ?? current.serviceAmount?.toString() ?? null,
+      // 显式区分「未传」与「传 null」：未传才回退旧值；传 null 表示清空服务金额（有偿改免费）
+      serviceAmount: body.serviceAmount === undefined
+        ? (current.serviceAmount?.toString() ?? null)
+        : body.serviceAmount,
       assigneeNames: body.assigneeNames ?? current.assigneeNames,
       serviceAddress: body.serviceAddress === undefined ? current.serviceAddress : body.serviceAddress,
       description: body.description ?? current.description,
