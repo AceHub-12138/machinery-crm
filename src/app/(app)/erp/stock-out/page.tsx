@@ -62,11 +62,27 @@ export default function StockOutPage() {
   };
 
   useEffect(() => {
-    if (warehouseId) {
-      fetch(`/api/erp/inventory?warehouseId=${warehouseId}&pageSize=100`)
-        .then((r) => r.json())
-        .then((data) => setInventories(data.items || []));
-    }
+    if (!warehouseId) return;
+    let alive = true;
+    (async () => {
+      // 平台库存接口单页上限 100：必须翻页取全量，否则排在后面的物料会显示可用 0、无法出库
+      const all: any[] = [];
+      try {
+        for (let page = 1; ; page += 1) {
+          const res = await fetch(`/api/erp/inventory?warehouseId=${warehouseId}&page=${page}&pageSize=100`);
+          if (!res.ok) throw new Error(`库存加载失败（HTTP ${res.status}）`);
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+          all.push(...items);
+          const totalPages = Number(data.pagination?.totalPages ?? 1);
+          if (page >= totalPages || items.length === 0) break;
+        }
+        if (alive) setInventories(all);
+      } catch {
+        if (alive) setInventories([]);
+      }
+    })();
+    return () => { alive = false; };
   }, [warehouseId]);
 
   useEffect(() => {
