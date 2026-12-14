@@ -64,12 +64,15 @@ export async function listUnifiedTasks(user: SessionUser, view = "inbox") {
   const states = await prisma.systemUserTaskState.findMany({ where: { userId: user.id, sourceType: { in: tasks.map((task) => task.sourceType) }, sourceId: { in: tasks.map((task) => task.sourceId) } } });
   const stateByKey = new Map(states.map((state) => [makeId(state.sourceType, state.sourceId), state]));
   const withState = tasks.map((task) => ({ ...task, state: stateByKey.get(task.id) }));
-  return view === "handled" ? withState.filter((task) => task.state?.readAt || task.status !== "PENDING") : withState.filter((task) => !task.state?.ignoredAt).sort((a, b) => Number(Boolean(b.state?.pinnedAt)) - Number(Boolean(a.state?.pinnedAt)) || b.createdAt.localeCompare(a.createdAt));
+  if (view === "handled") return withState.filter((task) => task.state?.readAt || task.status !== "PENDING");
+  // 恢复忽略需要能看到已被忽略的任务，否则 UNIGNORE 校验必然 403
+  if (view === "all-with-ignored") return withState.sort((a, b) => Number(Boolean(b.state?.pinnedAt)) - Number(Boolean(a.state?.pinnedAt)) || b.createdAt.localeCompare(a.createdAt));
+  return withState.filter((task) => !task.state?.ignoredAt).sort((a, b) => Number(Boolean(b.state?.pinnedAt)) - Number(Boolean(a.state?.pinnedAt)) || b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function updateTaskState(user: SessionUser, input: { sourceType: string; sourceId: string; action: "READ" | "PIN" | "IGNORE" | "UNIGNORE" }) {
   if (!input.sourceType || !input.sourceId) throw new DomainError("待办来源不能为空", 400);
-  const visibleTasks = await listUnifiedTasks(user, "all");
+  const visibleTasks = await listUnifiedTasks(user, input.action === "UNIGNORE" ? "all-with-ignored" : "all");
   if (!visibleTasks.some((task) => task.sourceType === input.sourceType && task.sourceId === input.sourceId)) throw new DomainError("无权更新该待办状态", 403);
   const now = new Date();
   const data = input.action === "READ" ? { readAt: now, lastViewedAt: now } : input.action === "PIN" ? { pinnedAt: now } : input.action === "IGNORE" ? { ignoredAt: now } : { ignoredAt: null };
