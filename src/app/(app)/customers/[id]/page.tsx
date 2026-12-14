@@ -68,6 +68,8 @@ export default function CustomerDetailPage() {
   const [optionalLines, setOptionalLines] = useState<QuoteLine[]>([]);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState("");
+  const [quotesLoadError, setQuotesLoadError] = useState("");
+  const [contractsLoadError, setContractsLoadError] = useState("");
   const [transferQuote, setTransferQuote] = useState<any>(null);
 
   const mainProducts = useMemo(() => products.filter((product) => product.productType !== "OPTIONAL"), [products]);
@@ -88,8 +90,25 @@ export default function CustomerDetailPage() {
       .then(setCustomer)
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-    fetch(`/api/customers/${params.id}/quotes`).then(readJson).then((data) => setQuotes(Array.isArray(data) ? data : []));
-    fetch(`/api/customers/${params.id}/contracts`).then(readJson).then((data) => setContracts(Array.isArray(data) ? data : []));
+    // 加载失败要显示错误，不能与「暂无记录」混为一谈
+    setQuotesLoadError("");
+    setContractsLoadError("");
+    fetch(`/api/customers/${params.id}/quotes`)
+      .then(async (res) => {
+        const data = await readJson(res);
+        if (!res.ok) throw new Error(data.error || "报价加载失败");
+        return data;
+      })
+      .then((data) => setQuotes(Array.isArray(data) ? data : []))
+      .catch((err) => setQuotesLoadError((err as Error).message));
+    fetch(`/api/customers/${params.id}/contracts`)
+      .then(async (res) => {
+        const data = await readJson(res);
+        if (!res.ok) throw new Error(data.error || "合同加载失败");
+        return data;
+      })
+      .then((data) => setContracts(Array.isArray(data) ? data : []))
+      .catch((err) => setContractsLoadError((err as Error).message));
     fetch("/api/products").then(readJson).then((data) => setProducts(Array.isArray(data) ? data : []));
   };
 
@@ -360,7 +379,7 @@ export default function CustomerDetailPage() {
           {activeTab === "quotes" && (
             <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
               <h2 className="text-sm font-semibold text-gray-700">报价记录</h2>
-              {!quotes.length && <p className="text-sm text-gray-400">暂无报价记录</p>}
+              {quotesLoadError ? <p className="text-sm text-red-500">报价加载失败：{quotesLoadError}</p> : !quotes.length && <p className="text-sm text-gray-400">暂无报价记录</p>}
               {quotes.map((quote) => (
                 <div key={quote.id} className="border border-gray-100 rounded-lg p-3">
                   <div className="flex items-start justify-between gap-3">
@@ -386,7 +405,7 @@ export default function CustomerDetailPage() {
           {activeTab === "contracts" && (
             <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
               <h2 className="text-sm font-semibold text-gray-700">合同信息</h2>
-              {!contracts.length && <p className="text-sm text-gray-400">暂无合同</p>}
+              {contractsLoadError ? <p className="text-sm text-red-500">合同加载失败：{contractsLoadError}</p> : !contracts.length && <p className="text-sm text-gray-400">暂无合同</p>}
               {contracts.map((contract) => (
                 <Link key={contract.id} href={`/contracts/${contract.id}`} className="block border border-gray-100 rounded-lg p-3 hover:bg-gray-50">
                   <div className="flex items-start justify-between gap-3">
