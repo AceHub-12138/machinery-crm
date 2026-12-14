@@ -1,19 +1,55 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CUSTOMER_STATUS_LABELS } from "@/lib/constants";
 
+type FollowUpCustomer = {
+  id: string;
+  companyName: string;
+  contactName?: string | null;
+  phone?: string | null;
+  status?: string | null;
+  nextFollowDate?: string | null;
+};
+
+type DashboardResponse = {
+  stats?: { todayFollowUp?: number; overdueFollowUp?: number };
+  followUpCustomers?: FollowUpCustomer[];
+};
+
+function startOfDay(value: Date) {
+  const date = new Date(value);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
 export default function RemindersPage() {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<DashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/dashboard");
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        throw new Error(payload?.error || `加载失败（HTTP ${res.status}）`);
+      }
+      setData(await res.json());
+    } catch (err) {
+      setData(null);
+      setError(err instanceof Error ? err.message : "加载失败");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    fetch("/api/dashboard")
-      .then((res) => res.json())
-      .then(setData)
-      .finally(() => setLoading(false));
-  }, []);
+    void load();
+  }, [load]);
 
   if (loading) {
     return (
@@ -23,20 +59,54 @@ export default function RemindersPage() {
     );
   }
 
+  if (error) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-xl font-semibold text-gray-900">跟进提醒</h1>
+        <div className="bg-white rounded-xl border border-red-200 p-5">
+          <p className="text-sm text-red-600">跟进提醒加载失败：{error}</p>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="mt-3 rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            重新加载
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const customers = Array.isArray(data?.followUpCustomers) ? data.followUpCustomers : [];
+  const todayStart = startOfDay(new Date());
+  const tomorrowStart = new Date(todayStart.getTime() + 86400000);
+  const todayList = customers.filter((c) => {
+    if (!c.nextFollowDate) return false;
+    const date = new Date(c.nextFollowDate);
+    return date >= todayStart && date < tomorrowStart;
+  });
+  const overdueList = customers.filter((c) => {
+    if (!c.nextFollowDate) return false;
+    return new Date(c.nextFollowDate) < todayStart;
+  });
+  // 计数取服务端真实统计值；列表接口最多返回 8 条，不足时明确提示，避免把截断当成全部。
+  const todayTotal = data?.stats?.todayFollowUp ?? todayList.length;
+  const overdueTotal = data?.stats?.overdueFollowUp ?? overdueList.length;
+
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-semibold text-gray-900">跟进提醒</h1>
 
-      {/* 今日待跟进 */}
       <div className="bg-white rounded-xl border border-gray-200 p-5">
-        <h2 className="text-sm font-semibold text-orange-600 mb-4">
-          今日待跟进 ({data?.todayFollowUpList?.length || 0})
-        </h2>
-        {data?.todayFollowUpList?.length === 0 ? (
+        <h2 className="text-sm font-semibold text-orange-600 mb-4">今日待跟进 ({todayTotal})</h2>
+        {todayTotal > todayList.length && (
+          <p className="mb-3 text-xs text-gray-500">列表仅显示前 {todayList.length} 条，完整清单请到客户列表按跟进日期筛选。</p>
+        )}
+        {todayList.length === 0 ? (
           <p className="text-sm text-gray-500">今日暂无待跟进客户</p>
         ) : (
           <div className="space-y-3">
-            {data?.todayFollowUpList?.map((c: any) => (
+            {todayList.map((c) => (
               <Link
                 key={c.id}
                 href={`/customers/${c.id}`}
@@ -44,10 +114,12 @@ export default function RemindersPage() {
               >
                 <div>
                   <p className="text-sm font-medium text-gray-900">{c.companyName}</p>
-                  <p className="text-xs text-gray-500">{c.contactName} · {c.phone}</p>
+                  <p className="text-xs text-gray-500">
+                    {[c.contactName, c.phone].filter(Boolean).join(" · ")}
+                  </p>
                 </div>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-orange-50 text-orange-600">
-                  {CUSTOMER_STATUS_LABELS[c.status]}
+                  {(c.status && CUSTOMER_STATUS_LABELS[c.status]) || "待跟进"}
                 </span>
               </Link>
             ))}
@@ -55,16 +127,16 @@ export default function RemindersPage() {
         )}
       </div>
 
-      {/* 逾期未跟进 */}
       <div className="bg-white rounded-xl border border-gray-200 p-5">
-        <h2 className="text-sm font-semibold text-red-600 mb-4">
-          逾期未跟进 ({data?.overdueList?.length || 0})
-        </h2>
-        {data?.overdueList?.length === 0 ? (
+        <h2 className="text-sm font-semibold text-red-600 mb-4">逾期未跟进 ({overdueTotal})</h2>
+        {overdueTotal > overdueList.length && (
+          <p className="mb-3 text-xs text-gray-500">列表仅显示前 {overdueList.length} 条，完整清单请到客户列表按跟进日期筛选。</p>
+        )}
+        {overdueList.length === 0 ? (
           <p className="text-sm text-gray-500">暂无逾期客户</p>
         ) : (
           <div className="space-y-3">
-            {data?.overdueList?.map((c: any) => (
+            {overdueList.map((c) => (
               <Link
                 key={c.id}
                 href={`/customers/${c.id}`}
@@ -75,7 +147,7 @@ export default function RemindersPage() {
                   <p className="text-xs text-gray-500">{c.contactName}</p>
                 </div>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-600">
-                  逾期 {Math.ceil((Date.now() - new Date(c.nextFollowDate).getTime()) / 86400000)} 天
+                  逾期 {Math.max(1, Math.ceil((Date.now() - new Date(c.nextFollowDate as string).getTime()) / 86400000))} 天
                 </span>
               </Link>
             ))}
