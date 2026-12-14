@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { localDateString, toLocalDateInput } from "@/lib/local-date";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -30,7 +31,7 @@ const CONTRACT_STATUS_OPTIONS = [
 
 const defaultForm = {
   contractId: "",
-  shipmentDate: new Date().toISOString().split("T")[0],
+  shipmentDate: localDateString(),
   receivingAddress: "",
   driverPhone: "",
   equipmentName: "",
@@ -47,7 +48,7 @@ async function readJson(res: Response) {
 
 function toDateInput(value: any) {
   if (!value) return "";
-  return new Date(value).toISOString().split("T")[0];
+  return toLocalDateInput(value);
 }
 
 function contractEquipmentLabel(contract: any) {

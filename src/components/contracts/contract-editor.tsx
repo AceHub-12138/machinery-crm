@@ -1,6 +1,7 @@
 "use client";
 
 import { formatMoney } from "@/lib/currency";
+import { localDateString, toLocalDateInput } from "@/lib/local-date";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,8 +13,7 @@ function productLabel(product: any) {
 }
 
 function toDateInput(value: any) {
-  if (!value) return "";
-  return new Date(value).toISOString().split("T")[0];
+  return toLocalDateInput(value);
 }
 
 async function readJson(res: Response) {
@@ -49,7 +49,7 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
   const [products, setProducts] = useState<any[]>([]);
   const [form, setForm] = useState({
     contractNo: "",
-    signedDate: new Date().toISOString().split("T")[0],
+    signedDate: localDateString(),
     estimatedShipmentDate: "",
     customerId: initialCustomerId || "",
     amount: "",

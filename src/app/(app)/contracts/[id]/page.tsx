@@ -1,6 +1,7 @@
 "use client";
 
 import { formatMoney } from "@/lib/currency";
+import { localDateString, toLocalDateInput } from "@/lib/local-date";
 import { PriceSnapshot } from "@/components/ui/price-snapshot";
 
 import { useEffect, useState } from "react";
@@ -45,7 +46,7 @@ export default function ContractDetailPage() {
   const [editingPayment, setEditingPayment] = useState<any>(null);
   const [paymentForm, setPaymentForm] = useState({
     amount: "",
-    paymentDate: new Date().toISOString().split("T")[0],
+    paymentDate: localDateString(),
     paymentMethod: "银行转账",
     remark: "",
   });
@@ -73,7 +74,7 @@ export default function ContractDetailPage() {
   const resetPaymentForm = () => {
     setPaymentForm({
       amount: "",
-      paymentDate: new Date().toISOString().split("T")[0],
+      paymentDate: localDateString(),
       paymentMethod: "银行转账",
       remark: "",
     });
@@ -114,7 +115,7 @@ export default function ContractDetailPage() {
     setEditingPayment(payment);
     setPaymentForm({
       amount: String(Number(payment.amount || 0)),
-      paymentDate: new Date(payment.paymentDate).toISOString().split("T")[0],
+      paymentDate: toLocalDateInput(payment.paymentDate),
       paymentMethod: payment.paymentMethod || "银行转账",
       remark: payment.remark || "",
     });
