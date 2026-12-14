@@ -267,6 +267,7 @@ export async function POST(request: NextRequest) {
             tx.inventory.findUnique({ where: { warehouseId_materialId: { warehouseId: body.warehouseId, materialId: item.materialId } }, select: { quantity: true } }),
           ]);
           if (!material) throw new Error("入库物料不存在或已删除");
+          if (material.isActive === false) throw new Error(`物料 ${material.code} 已停用，不能入库`);
           const beforeQty = new Prisma.Decimal(inventory?.quantity || 0);
           return { ...item, material, beforeQty, afterQty: beforeQty.add(item.quantity) };
         }));

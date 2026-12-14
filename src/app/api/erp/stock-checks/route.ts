@@ -89,6 +89,15 @@ export async function POST(request: NextRequest) {
     // 账面数必须由服务端按创建时刻的真实库存快照生成，不能信任前端传入的 bookQty，
     // 否则提交时会用「当前库存 + 前端差异」调账，结果与实盘数不符。
     const materialIds = body.items.map((item: any) => String(item.materialId)).filter(Boolean);
+    // 停用仓库/物料不允许盘点：否则盘点会把停用仓的结存强行调整
+    const warehouse = await tx.warehouse.findUnique({ where: { id: body.warehouseId }, select: { isActive: true } });
+    if (!warehouse) throw new Error("仓库不存在");
+    if (warehouse.isActive === false) throw new Error("仓库已停用，不能盘点");
+    const activeMaterials = await tx.material.findMany({
+      where: { id: { in: materialIds }, deletedAt: null, isActive: true },
+      select: { id: true },
+    });
+    if (activeMaterials.length !== materialIds.length) throw new Error("盘点明细包含不存在或已停用的物料");
     const inventories = await tx.inventory.findMany({
       where: { warehouseId: body.warehouseId, materialId: { in: materialIds } },
       select: { materialId: true, quantity: true },
@@ -131,7 +140,14 @@ export async function POST(request: NextRequest) {
   return NextResponse.json(stockCheck, { status: 201 });
   } catch (error: any) {
     if ((error?.code === "P2002" || error?.code === "P2034") && attempt < 2) continue;
-    return NextResponse.json({ error: error?.code === "P2002" || error?.code === "P2034" ? "盘点单编号冲突，请重试" : "创建盘点单失败" }, { status: error?.code === "P2002" || error?.code === "P2034" ? 409 : 500 });
+    if (error?.code === "P2002" || error?.code === "P2034") {
+      return NextResponse.json({ error: "盘点单编号冲突，请重试" }, { status: 409 });
+    }
+    // 仓库/物料校验失败属于业务错误，返回 400 而不是 500
+    if (error instanceof Error && /停用|不存在|物料/.test(error.message)) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    return NextResponse.json({ error: "创建盘点单失败" }, { status: 500 });
   }
   return NextResponse.json({ error: "盘点单编号冲突，请重试" }, { status: 409 });
 }
