@@ -90,11 +90,15 @@ export async function admitCandidates(user: SessionUser, taskId: string, candida
       });
       return created;
     }).catch(async (error) => {
-      // 并发下 dedupKey/idempotencyKey 撞唯一键：找回已写入的线索按幂等处理
+      // 并发下 idempotencyKey / dedupKey 撞唯一键：找回已写入的线索按幂等处理。
+      // 注意 dedupKey 是「同公司」维度，可能与另一个候选撞键；只按 idempotencyKey 回查会导致
+      // 整批入池在中途抛 500，因此这里补一层 dedupKey 回查。
       if (!(error && typeof error === "object" && "code" in error && error.code === "P2002")) throw error;
       const known = await prisma.lead.findUnique({ where: { idempotencyKey }, select: { id: true, assignedUserId: true } });
-      if (!known) throw error;
-      return known;
+      if (known) return known;
+      const duplicated = await prisma.lead.findUnique({ where: { dedupKey: companyDedupKey(candidate.companyName) }, select: { id: true, assignedUserId: true } });
+      if (duplicated) return duplicated;
+      throw error;
     });
 
     await prisma.leadHuntCandidate.update({
