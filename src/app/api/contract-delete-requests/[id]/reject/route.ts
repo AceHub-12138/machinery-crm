@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin } from "@/lib/permissions";
 import { writeOperationLog } from "@/lib/sales-items";
+import { SELF_APPROVAL_BLOCKED_MESSAGE, evaluateSelfApproval } from "@/lib/approval-guard";
 
 // 超级管理员拒绝删除申请 —— 拒绝不会改动合同，合同保持原样
 export async function POST(
@@ -23,8 +24,10 @@ export async function POST(
   if (before.status !== "PENDING") {
     return NextResponse.json({ error: "该申请已处理" }, { status: 400 });
   }
-  if (before.requesterId === user.id) {
-    return NextResponse.json({ error: "不能审批自己提交的申请" }, { status: 403 });
+  // 默认禁止自批；仅剩一名超管时放行并写审计，避免申请永远无人可批
+  const selfApproval = await evaluateSelfApproval(before.requesterId, user.id);
+  if (!selfApproval.allowed) {
+    return NextResponse.json({ error: SELF_APPROVAL_BLOCKED_MESSAGE }, { status: 403 });
   }
 
   const rejected = await prisma.$transaction(async (tx) => {
@@ -46,7 +49,7 @@ export async function POST(
       entityType: "ContractDeleteRequest",
       entityId: id,
       beforeData: before,
-      afterData: after,
+      afterData: selfApproval.selfApproved ? { ...after, selfApproved: true } : after,
     });
     return after;
   });
