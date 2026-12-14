@@ -61,9 +61,24 @@ export async function listUnifiedTasks(user: SessionUser, view = "inbox") {
     ...shipments.map((row) => ({ id: makeId("ShipmentOverdue", row.id), sourceType: "ShipmentOverdue", sourceId: row.id, module: "CRM" as const, taskType: "SHIPMENT_OVERDUE", title: `发货逾期：${row.contract.contractNo}`, description: `${row.contract.customer.companyName} · 计划发货日已过`, status: "PENDING", priority: "URGENT" as const, dueAt: row.shipmentDate.toISOString(), createdAt: row.createdAt.toISOString(), href: "/shipments" })),
     ...overdueProductionOrders.map((row) => ({ id: makeId("ProductionOrderOverdue", row.id), sourceType: "ProductionOrderOverdue", sourceId: row.id, module: "ERP" as const, taskType: "PRODUCTION_ORDER_OVERDUE", title: `生产工单逾期：${row.orderNo}`, description: `${row.productNameSnapshot} · 计划完工日已过`, status: "PENDING", priority: "HIGH" as const, dueAt: row.plannedDate!.toISOString(), createdAt: row.createdAt.toISOString(), href: "/erp/production-orders" })),
   ];
-  const states = await prisma.systemUserTaskState.findMany({ where: { userId: user.id, sourceType: { in: tasks.map((task) => task.sourceType) }, sourceId: { in: tasks.map((task) => task.sourceId) } } });
+  // 四视图语义：我发起的 / 待我审批 只展示审批类事项；收件箱只保留未处理的申请
+  const REQUEST_SOURCE_TYPES = new Set([
+    "ContractUnlockRequest",
+    "ContractDeleteRequest",
+    "ProductionOrderChangeRequest",
+    "PurchaseDemand",
+    "PurchaseOrderDeleteRequest",
+    "KitCheckDeleteRequest",
+  ]);
+  const scopedTasks = view === "initiated" || view === "approval"
+    ? tasks.filter((task) => REQUEST_SOURCE_TYPES.has(task.sourceType))
+    : view === "inbox"
+      ? tasks.filter((task) => !REQUEST_SOURCE_TYPES.has(task.sourceType) || task.status === "PENDING")
+      : tasks;
+
+  const states = await prisma.systemUserTaskState.findMany({ where: { userId: user.id, sourceType: { in: scopedTasks.map((task) => task.sourceType) }, sourceId: { in: scopedTasks.map((task) => task.sourceId) } } });
   const stateByKey = new Map(states.map((state) => [makeId(state.sourceType, state.sourceId), state]));
-  const withState = tasks.map((task) => ({ ...task, state: stateByKey.get(task.id) }));
+  const withState = scopedTasks.map((task) => ({ ...task, state: stateByKey.get(task.id) }));
   if (view === "handled") return withState.filter((task) => task.state?.readAt || task.status !== "PENDING");
   // 恢复忽略需要能看到已被忽略的任务，否则 UNIGNORE 校验必然 403
   if (view === "all-with-ignored") return withState.sort((a, b) => Number(Boolean(b.state?.pinnedAt)) - Number(Boolean(a.state?.pinnedAt)) || b.createdAt.localeCompare(a.createdAt));
