@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer, canSeeAllData, customerIsolationWhere } from "@/lib/permissions";
+import { resolveContractAssignee } from "@/lib/contract-assignee";
 import { buildItemsFromInputs, sumItems, writeOperationLog } from "@/lib/sales-items";
 import { contractStatusWhere, localStartOfDay, overdueShipmentWhere, parseLocalDate } from "@/modules/crm/dashboard/kpi-linkage";
 
@@ -142,13 +143,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "无权为该客户创建合同" }, { status: 403 });
     }
 
+    const assignee = await resolveContractAssignee(user, body.salesUserId);
+    if (!assignee.ok) return NextResponse.json({ error: assignee.message }, { status: assignee.status });
+
+    // 币种：显式传入必须为 3 位代码；未传时沿用来源报价币种，避免 USD 报价转成人民币合同
+    const requestedCurrency = typeof body.currency === "string" ? body.currency.trim().toUpperCase() : "";
+    if (requestedCurrency && !/^[A-Z]{3}$/.test(requestedCurrency)) {
+      return NextResponse.json({ error: "币种无效，请使用 3 位币种代码" }, { status: 400 });
+    }
+
     let sourceQuoteItems: any[] | null = null;
+    let sourceQuoteCurrency: string | null = null;
     if (body.sourceQuoteId) {
       const sourceQuote = await prisma.customerQuote.findFirst({
         where: { id: body.sourceQuoteId },
         select: {
           id: true,
           customerId: true,
+          currency: true,
           items: { orderBy: { sortOrder: "asc" } },
         },
       });
@@ -156,6 +168,7 @@ export async function POST(request: NextRequest) {
       if (sourceQuote.customerId !== body.customerId) {
         return NextResponse.json({ error: "来源报价与合同客户不一致" }, { status: 400 });
       }
+      sourceQuoteCurrency = sourceQuote.currency || null;
       sourceQuoteItems = sourceQuote.items.map((item) => ({
         productId: item.productId,
         itemType: item.itemType,
@@ -205,7 +218,7 @@ export async function POST(request: NextRequest) {
           signedDate: new Date(body.signedDate || new Date()),
           estimatedShipmentDate: body.estimatedShipmentDate ? new Date(body.estimatedShipmentDate) : null,
           customerId: body.customerId,
-          salesUserId: body.salesUserId || user.id,
+          salesUserId: assignee.userId || user.id,
           productId: mainItem.productId,
           sourceQuoteId: body.sourceQuoteId || null,
           equipmentName: mainItem.productNameSnapshot,
@@ -213,7 +226,7 @@ export async function POST(request: NextRequest) {
           amount,
           paidAmount: 0,
           unpaidAmount: amount,
-          currency: body.currency || "CNY",
+          currency: requestedCurrency || sourceQuoteCurrency || "CNY",
           attachmentUrl: body.attachmentUrl || null,
           remark: body.remark || null,
           paymentStatus: "UNPAID",

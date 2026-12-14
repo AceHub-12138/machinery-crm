@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
+import { resolveContractAssignee } from "@/lib/contract-assignee";
 import {
   assertAmountCoversPaid,
   buildItemsFromInputs,
@@ -123,6 +124,16 @@ export async function PUT(
     return NextResponse.json({ error: "无权将合同转给该客户" }, { status: 403 });
   }
 
+  // 业务员归属校验：普通销售不得改他人合同，目标账号须为启用中的销售/外贸且区域一致
+  const assignee = await resolveContractAssignee(user, body.salesUserId);
+  if (!assignee.ok) return NextResponse.json({ error: assignee.message }, { status: assignee.status });
+
+  // 币种创建后不可改：原实现静默忽略却返回成功，客户端误以为改成功
+  if (body.currency !== undefined && String(body.currency).trim().toUpperCase() !== contract.currency) {
+    return NextResponse.json({ error: "合同币种创建后不可修改，如需其他币种请新建合同" }, { status: 400 });
+  }
+
+
   const rawItems = Array.isArray(body.items) && body.items.length
     ? body.items
     : body.productId
@@ -166,7 +177,7 @@ export async function PUT(
             ? (body.estimatedShipmentDate ? new Date(body.estimatedShipmentDate) : null)
             : undefined,
           customerId,
-          salesUserId: body.salesUserId || undefined,
+          salesUserId: assignee.userId || undefined,
           productId: mainItem.productId,
           equipmentName: mainItem.productNameSnapshot,
           equipmentModel: mainItem.productModelSnapshot,
