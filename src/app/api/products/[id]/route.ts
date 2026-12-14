@@ -40,6 +40,12 @@ export async function PUT(
 
   const { id } = await params;
   const body = await request.json();
+  if (body.productType !== undefined && !["MAIN", "OPTIONAL"].includes(body.productType)) {
+    return NextResponse.json({ error: "产品类型无效" }, { status: 400 });
+  }
+  if (body.currency !== undefined && !/^[A-Z]{3}$/.test(String(body.currency).trim().toUpperCase())) {
+    return NextResponse.json({ error: "币种无效，请使用 3 位币种代码" }, { status: 400 });
+  }
 
   const updated = await prisma.$transaction(async (tx) => {
     await tx.product.update({
