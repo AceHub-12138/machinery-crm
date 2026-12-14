@@ -128,6 +128,16 @@ export async function PUT(
   const assignee = await resolveContractAssignee(user, body.salesUserId);
   if (!assignee.ok) return NextResponse.json({ error: assignee.message }, { status: assignee.status });
 
+  // 附件地址变更时必须是本人上传目录；保持原值不校验，避免历史附件无法保存
+  if (
+    body.attachmentUrl
+    && body.attachmentUrl !== contract.attachmentUrl
+    && !isSuperAdmin(user)
+    && !String(body.attachmentUrl).startsWith(`/uploads/contracts/crm/${user.id}/`)
+  ) {
+    return NextResponse.json({ error: "合同附件地址无效，请重新上传附件" }, { status: 400 });
+  }
+
   // 币种创建后不可改：原实现静默忽略却返回成功，客户端误以为改成功
   if (body.currency !== undefined && String(body.currency).trim().toUpperCase() !== contract.currency) {
     return NextResponse.json({ error: "合同币种创建后不可修改，如需其他币种请新建合同" }, { status: 400 });

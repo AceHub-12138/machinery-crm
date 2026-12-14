@@ -146,6 +146,11 @@ export async function POST(request: NextRequest) {
     const assignee = await resolveContractAssignee(user, body.salesUserId);
     if (!assignee.ok) return NextResponse.json({ error: assignee.message }, { status: assignee.status });
 
+    // 附件地址必须来自本人上传目录，避免把他人的附件 URL 挂到自己合同上（越权读取）
+    if (body.attachmentUrl && !isSuperAdmin(user) && !String(body.attachmentUrl).startsWith(`/uploads/contracts/crm/${user.id}/`)) {
+      return NextResponse.json({ error: "合同附件地址无效，请重新上传附件" }, { status: 400 });
+    }
+
     // 币种：显式传入必须为 3 位代码；未传时沿用来源报价币种，避免 USD 报价转成人民币合同
     const requestedCurrency = typeof body.currency === "string" ? body.currency.trim().toUpperCase() : "";
     if (requestedCurrency && !/^[A-Z]{3}$/.test(requestedCurrency)) {
@@ -176,12 +181,19 @@ export async function POST(request: NextRequest) {
         quantity: item.quantity,
         sortOrder: item.sortOrder,
       }));
+      // sourceQuoteId 是唯一键：软删除的合同仍占用该报价，必须按「含已删除」查，
+      // 否则再次转合同会撞唯一键返回 500，且提示文案会误导为并发冲突。
       const existing = await prisma.contract.findFirst({
-        where: { sourceQuoteId: body.sourceQuoteId, deletedAt: null },
-        select: { id: true },
+        where: { sourceQuoteId: body.sourceQuoteId },
+        select: { id: true, deletedAt: true },
       });
       if (existing) {
-        return NextResponse.json({ error: "该报价已生成合同，不能重复创建", contractId: existing.id }, { status: 409 });
+        return NextResponse.json(
+          existing.deletedAt
+            ? { error: "该报价关联的合同已被删除，请先在合同回收站恢复或改用其他报价", contractId: existing.id }
+            : { error: "该报价已生成合同，不能重复创建", contractId: existing.id },
+          { status: 409 }
+        );
       }
     }
 
