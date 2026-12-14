@@ -123,9 +123,23 @@ function ShipmentsContent() {
       setShowForm(true);
       setForm((current) => ({ ...current, contractId }));
     }
+    // 客户接口单页上限 100：请求 500 会被静默钳到 100，这里显式翻页取全量
+    const fetchAllCustomers = async () => {
+      const all: any[] = [];
+      for (let page = 1; page <= 20; page += 1) {
+        const res = await fetch(`/api/customers?page=${page}&pageSize=100`);
+        if (!res.ok) throw new Error(`客户列表加载失败（${res.status}）`);
+        const data = await readJson(res);
+        const rows = Array.isArray(data.customers) ? data.customers : [];
+        all.push(...rows);
+        const totalPages = Number(data.pagination?.totalPages ?? 1);
+        if (page >= totalPages || rows.length === 0) break;
+      }
+      return { customers: all };
+    };
     Promise.all([
       fetch("/api/contracts").then(readJson),
-      fetch("/api/customers?pageSize=500").then(readJson),
+      fetchAllCustomers(),
       fetch("/api/users/active").then(readJson),
     ]).then(([contractData, customerData, userData]) => {
       const nextContracts = Array.isArray(contractData) ? contractData : [];
