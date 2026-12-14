@@ -31,15 +31,18 @@ export function sumItems(items: Array<{ quotedPrice?: unknown; contractPrice?: u
   return items.reduce((sum, item) => sum + itemAmount(item), 0);
 }
 
+const toCents = (value: number) => Math.round(value * 100);
+
 export function paymentStatusFor(amount: number, paidAmount: number): "UNPAID" | "PARTIAL_PAID" | "PAID" {
-  if (paidAmount <= 0) return "UNPAID";
-  if (paidAmount >= amount) return "PAID";
+  // 按分比较：浮点尾差会让「刚好付清」被判成部分付款
+  const paidCents = toCents(paidAmount);
+  if (paidCents <= 0) return "UNPAID";
+  if (paidCents >= toCents(amount)) return "PAID";
   return "PARTIAL_PAID";
 }
 
 export function assertAmountCoversPaid(amount: number, paidAmount: number) {
   // 以「分」比较：0.1+0.2 这类浮点尾差会让 0.3 被判定为小于 0.30000000000000004
-  const toCents = (value: number) => Math.round(value * 100);
   if (toCents(amount) < toCents(paidAmount)) {
     throw new Error("新合同金额低于当前已收款金额，无法自动更新。请在第二阶段回款修改功能上线后处理回款记录，或通过特殊审批处理。");
   }
@@ -146,13 +149,13 @@ export async function recalculateContractPayments(tx: Prisma.TransactionClient, 
   const payments = await tx.contractPayment.findMany({
     where: { contractId, status: "ACTIVE" },
   });
-  const paidAmount = payments.reduce((sum, payment) => sum + Number(payment.amount), 0);
+  const paidAmount = toCents(payments.reduce((sum, payment) => sum + Number(payment.amount), 0)) / 100;
   const amount = Number(contract.amount);
-  if (paidAmount > amount) {
+  if (toCents(paidAmount) > toCents(amount)) {
     throw new Error("同一合同累计回款不能超过合同总金额");
   }
 
-  const unpaidAmount = amount - paidAmount;
+  const unpaidAmount = (toCents(amount) - toCents(paidAmount)) / 100;
   const paymentStatus = paymentStatusFor(amount, paidAmount);
 
   await tx.contract.update({

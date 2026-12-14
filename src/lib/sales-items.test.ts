@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  assertAmountCoversPaid,
   canRecordPayment,
   isAllowedContractStatusTransition,
   isContractStatus,
+  paymentStatusFor,
 } from "@/lib/sales-items";
 import type { SessionUser } from "@/lib/permissions";
 
@@ -48,5 +50,26 @@ describe("回款授权与合同编辑解耦", () => {
 
   it("超级管理员不受限制", () => {
     expect(canRecordPayment(adminUser, { contractStatus: "CANCELLED" })).toBe(true);
+  });
+});
+
+describe("金额按分比较", () => {
+  it("0.1+0.2 与 0.3 视为相等，不误判为超额/未付清", () => {
+    expect(() => assertAmountCoversPaid(0.3, 0.1 + 0.2)).not.toThrow();
+    expect(paymentStatusFor(0.3, 0.1 + 0.2)).toBe("PAID");
+  });
+
+  it("确实少付一分时判为部分付款", () => {
+    expect(paymentStatusFor(0.3, 0.29)).toBe("PARTIAL_PAID");
+  });
+
+  it("未收款与已付清边界", () => {
+    expect(paymentStatusFor(100, 0)).toBe("UNPAID");
+    expect(paymentStatusFor(100, 100)).toBe("PAID");
+    expect(paymentStatusFor(100, 100.001)).toBe("PAID");
+  });
+
+  it("合同金额低于已收金额时抛错", () => {
+    expect(() => assertAmountCoversPaid(99.99, 100)).toThrow();
   });
 });

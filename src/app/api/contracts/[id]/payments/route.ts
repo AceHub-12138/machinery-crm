@@ -50,8 +50,11 @@ export async function POST(
     return NextResponse.json({ error: "回款金额为必填项" }, { status: 400 });
   }
   const amount = Number(body.amount);
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return NextResponse.json({ error: "回款金额必须大于 0" }, { status: 400 });
+  if (!Number.isFinite(amount) || amount < 0.01) {
+    return NextResponse.json({ error: "回款金额不能小于 0.01" }, { status: 400 });
+  }
+  if (Number(amount.toFixed(2)) !== amount) {
+    return NextResponse.json({ error: "回款金额最多保留两位小数" }, { status: 400 });
   }
   if (!body.paymentDate) {
     return NextResponse.json({ error: "回款日期为必填项" }, { status: 400 });

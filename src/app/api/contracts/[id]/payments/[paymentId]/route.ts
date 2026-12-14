@@ -24,8 +24,11 @@ export async function PUT(
   const { id, paymentId } = await params;
   const body = await request.json();
   const amount = Number(body.amount);
-  if (!Number.isFinite(amount) || amount < 0) {
-    return NextResponse.json({ error: "回款金额不能小于 0" }, { status: 400 });
+  if (!Number.isFinite(amount) || amount < 0.01) {
+    return NextResponse.json({ error: "回款金额不能小于 0.01" }, { status: 400 });
+  }
+  if (Number(amount.toFixed(2)) !== amount) {
+    return NextResponse.json({ error: "回款金额最多保留两位小数" }, { status: 400 });
   }
 
   const contract = await getContractForPayment(id);

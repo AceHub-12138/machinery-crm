@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
 import { resolveContractAssignee } from "@/lib/contract-assignee";
@@ -165,7 +166,13 @@ export async function PUT(
 
       const itemTotal = sumItems(itemData);
       const amount = itemTotal;
-      const paidAmount = Number(contract.paidAmount || 0);
+      // 已收金额必须在本事务内按有效回款重算：外层 contract 是事务前快照，
+      // 并发回款时直接沿用会把刚收到的钱覆盖掉。
+      const activePayments = await tx.contractPayment.findMany({
+        where: { contractId: id, status: "ACTIVE" },
+        select: { amount: true },
+      });
+      const paidAmount = Math.round(activePayments.reduce((sum, payment) => sum + Number(payment.amount), 0) * 100) / 100;
       assertAmountCoversPaid(amount, paidAmount);
 
       const beforeData = await tx.contract.findUnique({
@@ -226,7 +233,7 @@ export async function PUT(
       });
 
       return after;
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     return NextResponse.json(updated);
   } catch (error: any) {
