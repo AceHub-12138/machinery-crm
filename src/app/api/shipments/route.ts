@@ -173,6 +173,16 @@ export async function POST(request: NextRequest) {
     }
 
     // 累计发货数量不得超过合同明细数量合计（与 PUT 共用同一套判断口径）
+    // 发货附件必须来自本人上传目录，避免挂他人附件 URL 越权读取
+    if (!isSuperAdmin(user)) {
+      for (const field of ["deliveryNoteUrl", "shipmentPhotoUrl"] as const) {
+        const value = body[field];
+        if (value && !String(value).startsWith(`/uploads/shipments/crm/${user.id}/`)) {
+          return NextResponse.json({ error: "发货附件地址无效，请重新上传附件" }, { status: 400 });
+        }
+      }
+    }
+
     const contractTotal = totalContractQuantity(contract.items);
     const shippedAgg = await prisma.shipment.aggregate({
       where: { contractId: body.contractId, shipmentStatus: { in: ["SHIPPED", "PARTIAL_SHIPPED"] } },

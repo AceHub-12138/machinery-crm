@@ -43,8 +43,24 @@ export async function PUT(
   if (body.productType !== undefined && !["MAIN", "OPTIONAL"].includes(body.productType)) {
     return NextResponse.json({ error: "产品类型无效" }, { status: 400 });
   }
-  if (body.currency !== undefined && !/^[A-Z]{3}$/.test(String(body.currency).trim().toUpperCase())) {
+  // 币种统一 trim + 大写；空串视为「不修改」，避免前端清空后落库空字符串
+  const rawCurrency = body.currency === undefined ? undefined : String(body.currency).trim();
+  const nextCurrency = rawCurrency ? rawCurrency.toUpperCase() : undefined;
+  if (nextCurrency && !/^[A-Z]{3}$/.test(nextCurrency)) {
     return NextResponse.json({ error: "币种无效，请使用 3 位币种代码" }, { status: 400 });
+  }
+  let nextFactoryPrice: number | null | undefined;
+  if (body.factoryPrice !== undefined) {
+    const rawPrice = body.factoryPrice;
+    if (rawPrice === null || rawPrice === "") {
+      nextFactoryPrice = null;
+    } else {
+      const parsed = Number(rawPrice);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        return NextResponse.json({ error: "出厂价必须是不小于 0 的数字" }, { status: 400 });
+      }
+      nextFactoryPrice = parsed;
+    }
   }
 
   const updated = await prisma.$transaction(async (tx) => {
@@ -56,8 +72,8 @@ export async function PUT(
         productType: body.productType || undefined,
         imageUrl: body.imageUrl || null,
         videoUrl: body.videoUrl || null,
-        factoryPrice: body.factoryPrice !== undefined ? (body.factoryPrice ? parseFloat(body.factoryPrice) : null) : undefined,
-        currency: body.currency || undefined,
+        factoryPrice: nextFactoryPrice,
+        currency: nextCurrency,
         remark: body.remark !== undefined ? (body.remark || null) : undefined,
         // 未传 isActive 时保持原状态：原实现缺省视为 true，编辑一次就把停用产品重新启用
         isActive: body.isActive === undefined ? undefined : body.isActive !== false,

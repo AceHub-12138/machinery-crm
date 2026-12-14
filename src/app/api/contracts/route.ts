@@ -190,7 +190,7 @@ export async function POST(request: NextRequest) {
       if (existing) {
         return NextResponse.json(
           existing.deletedAt
-            ? { error: "该报价关联的合同已被删除，请先在合同回收站恢复或改用其他报价", contractId: existing.id }
+            ? { error: "该报价关联的合同已被删除，请联系管理员处理或改用其他报价", contractId: existing.id }
             : { error: "该报价已生成合同，不能重复创建", contractId: existing.id },
           { status: 409 }
         );

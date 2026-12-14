@@ -131,7 +131,7 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
       const items = data.items || [];
       setForm({
         contractNo: data.contractNo || "",
-        signedDate: toDateInput(data.signedDate) || new Date().toISOString().split("T")[0],
+        signedDate: toDateInput(data.signedDate) || localDateString(),
         estimatedShipmentDate: toDateInput(data.estimatedShipmentDate),
         customerId: data.customerId || "",
         amount: data.amount ? String(Number(data.amount)) : "",
