@@ -2,8 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
 import { writeOperationLog } from "@/lib/sales-items";
+import { exceedsContractQuantity, isShippedStatus, totalContractQuantity } from "@/lib/shipment-quantity";
+import { Prisma } from "@prisma/client";
 
 const SHIPMENT_STATUS = ["NOT_SHIPPED", "PARTIAL_SHIPPED", "SHIPPED"];
+
+/** 超发时抛出，外层映射为 400 而不是 500 */
+class ShipmentQuantityError extends Error {}
 
 export async function PUT(
   request: NextRequest,
@@ -29,7 +34,10 @@ export async function PUT(
       where: { id },
       include: {
         contract: {
-          include: { customer: { select: { businessLine: true, province: true, city: true } } },
+          include: {
+            customer: { select: { businessLine: true, province: true, city: true } },
+            items: { select: { quantity: true } },
+          },
         },
       },
     });
@@ -87,6 +95,27 @@ export async function PUT(
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      // 累计超发校验必须在事务内做：两条未发货记录并发改成已发货时，
+      // 只有串行化 + 事务内求和才能拦住「合同 1 台、累计 2 台」的绕过路径。
+      const nextStatus = updateData.shipmentStatus ?? shipment.shipmentStatus;
+      const nextQuantity = Number(updateData.quantity ?? shipment.quantity);
+      if (isShippedStatus(nextStatus)) {
+        const shippedAgg = await tx.shipment.aggregate({
+          where: {
+            contractId: shipment.contractId,
+            id: { not: id },
+            shipmentStatus: { in: ["SHIPPED", "PARTIAL_SHIPPED"] },
+          },
+          _sum: { quantity: true },
+        });
+        const otherShipped = Number(shippedAgg._sum.quantity || 0);
+        const contractTotal = totalContractQuantity(shipment.contract.items);
+        if (exceedsContractQuantity({ contractTotal, otherShipped, currentQuantity: nextQuantity })) {
+          throw new ShipmentQuantityError(
+            `累计发货数量 ${otherShipped + nextQuantity} 超过合同数量 ${contractTotal}，请核对后重试`
+          );
+        }
+      }
       const after = await tx.shipment.update({
         where: { id },
         data: updateData,
@@ -100,10 +129,13 @@ export async function PUT(
         afterData: after,
       });
       return after;
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     return NextResponse.json(updated);
   } catch (error: any) {
+    if (error instanceof ShipmentQuantityError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     console.error("[shipments.id.PUT]", error);
     return NextResponse.json({ error: error.message || "修改发货记录失败" }, { status: 400 });
   }
