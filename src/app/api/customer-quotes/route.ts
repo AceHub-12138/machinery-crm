@@ -75,10 +75,17 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      await tx.customer.update({
+      // 只有处于早期阶段的客户才推进到「已报价」；已成交/已流失/暂停跟进/谈判中不能被报价打回
+      const currentCustomer = await tx.customer.findUnique({
         where: { id: body.customerId },
-        data: { status: "QUOTED" },
+        select: { status: true },
       });
+      if (currentCustomer && ["NEW_LEAD", "CONTACTED"].includes(currentCustomer.status)) {
+        await tx.customer.update({
+          where: { id: body.customerId },
+          data: { status: "QUOTED" },
+        });
+      }
 
       await writeOperationLog(tx, {
         userId: user.id,
