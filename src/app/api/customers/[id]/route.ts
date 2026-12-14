@@ -136,10 +136,31 @@ export async function PUT(
     if (duplicateConditions.length > 0) {
       const duplicate = await prisma.customer.findFirst({
         where: { OR: duplicateConditions },
-        select: { companyName: true, contactName: true },
+        select: { id: true, companyName: true, contactName: true, phone: true, businessLine: true, province: true, city: true },
       });
       if (duplicate) {
-        return NextResponse.json({ error: `客户信息可能重复：${duplicate.companyName}（${duplicate.contactName}）` }, { status: 409 });
+        // 与创建侧一致：跨区域只给脱敏提示，不回显公司名/联系人/电话，避免借编辑接口探查他人客户
+        if (!canAccessCustomer(user, duplicate)) {
+          return NextResponse.json(
+            {
+              error: "系统发现可能重复客户，但该客户不在你负责的范围内，请联系管理员确认后再保存",
+              duplicate: { id: duplicate.id },
+            },
+            { status: 409 }
+          );
+        }
+        return NextResponse.json(
+          {
+            error: `客户信息可能重复：${duplicate.companyName}（${duplicate.contactName}）`,
+            duplicate: {
+              id: duplicate.id,
+              companyName: duplicate.companyName,
+              contactName: duplicate.contactName,
+              phone: duplicate.phone,
+            },
+          },
+          { status: 409 }
+        );
       }
     }
 
