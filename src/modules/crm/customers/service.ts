@@ -2,12 +2,14 @@ import { CustomerLevel, CustomerStatus, CustomerType, Prisma } from "@prisma/cli
 import { prisma } from "@/lib/db";
 import {
   buildCustomerWhereClause,
+  canAccessCustomer,
   canSeeAllData,
   isSuperAdmin,
   matchesTerritory,
   type SessionUser,
 } from "@/lib/permissions";
 import { writeOperationLog } from "@/lib/sales-items";
+import { customerBusinessLineForRole } from "@/lib/erp-roles";
 import { canAccessCrmData } from "@/modules/crm/permissions";
 import { parseLocalDate } from "@/modules/crm/dashboard/kpi-linkage";
 import { DomainError } from "@/modules/shared/domain-error";
@@ -98,7 +100,7 @@ export async function listCustomers(user: SessionUser, searchParams: URLSearchPa
         assignedUser: { select: { id: true, name: true, email: true, isActive: true } },
         contracts: {
           where: { deletedAt: null },
-          select: { id: true, currency: true, amount: true, paidAmount: true, unpaidAmount: true, paymentStatus: true, contractStatus: true },
+          select: { id: true, contractNo: true, currency: true, amount: true, paidAmount: true, unpaidAmount: true, paymentStatus: true, contractStatus: true },
         },
         _count: { select: { contracts: true, customerQuotes: true, followRecords: true } },
       },
@@ -116,7 +118,11 @@ export async function listCustomers(user: SessionUser, searchParams: URLSearchPa
 export async function createCustomer(user: SessionUser, body: CustomerInput) {
   if (!canAccessCrmData(user)) throw new DomainError("无权限访问 CRM", 403);
   const seeAll = canSeeAllData(user);
-  const businessLine = seeAll && body.businessLine === "外贸" ? "外贸" : "国内销售";
+  // 业务线必须按角色派生：外贸销售只能看到「外贸」客户，若这里一律写「国内销售」，
+  // 外贸销售建完客户在列表里查不到、详情直接 403。仅超管可显式选择业务线。
+  const businessLine = seeAll
+    ? (body.businessLine === "外贸" ? "外贸" : "国内销售")
+    : customerBusinessLineForRole(user.role);
   const province = cleanText(body.province);
   const city = cleanText(body.city);
   if (!body.companyName || !body.contactName || !province || !body.customerSource || !body.customerType || !body.customerLevel) {
@@ -139,13 +145,24 @@ export async function createCustomer(user: SessionUser, body: CustomerInput) {
   if (duplicateConditions.length) {
     const existing = await prisma.customer.findFirst({
       where: { OR: duplicateConditions },
-      select: { id: true, companyName: true, contactName: true, phone: true },
+      select: { id: true, companyName: true, contactName: true, phone: true, businessLine: true, province: true, city: true },
     });
+    if (existing && body._forceCreate && !isSuperAdmin(user)) {
+      throw new DomainError("仅超级管理员可强制创建重复客户", 403);
+    }
     if (existing && !body._forceCreate) {
+      // 跨区域只给脱敏提示，避免销售通过查重接口探查其他区域客户的公司名、联系人和电话。
+      if (!canAccessCustomer(user, existing)) {
+        throw new DomainError(
+          "系统发现可能重复客户，但该客户不在你负责的范围内，请联系管理员确认后再建",
+          409,
+          { duplicate: { id: existing.id } }
+        );
+      }
       throw new DomainError(
         `系统发现可能重复客户：${existing.companyName}（${existing.contactName}），请确认是否继续保存。`,
         409,
-        { duplicate: existing }
+        { duplicate: { id: existing.id, companyName: existing.companyName, contactName: existing.contactName, phone: existing.phone } }
       );
     }
   }
