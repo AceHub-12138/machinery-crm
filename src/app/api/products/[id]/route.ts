@@ -53,7 +53,8 @@ export async function PUT(
         factoryPrice: body.factoryPrice !== undefined ? (body.factoryPrice ? parseFloat(body.factoryPrice) : null) : undefined,
         currency: body.currency || undefined,
         remark: body.remark !== undefined ? (body.remark || null) : undefined,
-        isActive: body.isActive !== false,
+        // 未传 isActive 时保持原状态：原实现缺省视为 true，编辑一次就把停用产品重新启用
+        isActive: body.isActive === undefined ? undefined : body.isActive !== false,
       },
     });
 
