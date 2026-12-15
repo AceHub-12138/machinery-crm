@@ -306,7 +306,8 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    // 登录页固定为浅色品牌页（左右分栏插画 + 橙灰品牌色），通过 login-scope 隔离深色主题变量
+    <main className="login-scope min-h-screen bg-gray-50">
       {/* 移动端 / 小屏：简洁表单 */}
       <section className="flex min-h-screen items-center justify-center px-4 lg:hidden">
         <div className="w-full max-w-sm">

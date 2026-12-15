@@ -122,6 +122,7 @@ export default function NewCustomerPage() {
             customerId: data.id,
             productId: quoteProductId,
             quotedPrice: quotePrice,
+            currency: String(products.find((product: any) => product.id === quoteProductId)?.currency || "CNY").trim().toUpperCase(),
             remark: quoteRemark || null,
           }),
         });

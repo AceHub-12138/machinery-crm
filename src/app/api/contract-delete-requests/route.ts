@@ -36,12 +36,12 @@ export async function GET(request: NextRequest) {
   };
   if (paging.enabled) {
     const [requests, total] = await Promise.all([
-      prisma.contractDeleteRequest.findMany({ where, include, orderBy: { createdAt: "desc" }, skip: paging.skip, take: paging.pageSize }),
+      prisma.contractDeleteRequest.findMany({ where, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: paging.skip, take: paging.pageSize }),
       prisma.contractDeleteRequest.count({ where }),
     ]);
     return NextResponse.json({ items: requests, pagination: paginationMeta(paging.page, paging.pageSize, total) });
   }
-  const requests = await prisma.contractDeleteRequest.findMany({ where, include, orderBy: { createdAt: "desc" } });
+  const requests = await prisma.contractDeleteRequest.findMany({ where, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
   return NextResponse.json(requests);
 }
 

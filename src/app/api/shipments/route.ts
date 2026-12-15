@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canSeeAllData, customerIsolationWhere, canAccessCustomer } from "@/lib/permissions";
 import { writeOperationLog } from "@/lib/sales-items";
 import { exceedsContractQuantity, totalContractQuantity } from "@/lib/shipment-quantity";
 import { contractStatusWhere, localStartOfDay, parseLocalDate } from "@/modules/crm/dashboard/kpi-linkage";
 import { paginationMeta, parsePagination } from "@/lib/pagination";
+import { isOwnedUploadUrl } from "@/lib/upload-url";
 
 const SHIPMENT_STATUS = ["NOT_SHIPPED", "PARTIAL_SHIPPED", "SHIPPED"];
 const SHIPMENT_FILTER_STATUS = [...SHIPMENT_STATUS, "OVERDUE"];
+
+/** 并发超发错误：映射为 400 而不是 500 */
+class ShipmentOverflowError extends Error {}
 
 function startOfDay(value: string) {
   return parseLocalDate(value)!;
@@ -121,12 +126,12 @@ export async function GET(request: NextRequest) {
     };
     if (paging.enabled) {
       const [shipments, total] = await Promise.all([
-        prisma.shipment.findMany({ where, include, orderBy: [{ shipmentDate: "desc" }, { createdAt: "desc" }], skip: paging.skip, take: paging.pageSize }),
+        prisma.shipment.findMany({ where, include, orderBy: [{ shipmentDate: "desc" }, { createdAt: "desc" }, { id: "desc" }], skip: paging.skip, take: paging.pageSize }),
         prisma.shipment.count({ where }),
       ]);
       return NextResponse.json({ items: shipments, pagination: paginationMeta(paging.page, paging.pageSize, total) });
     }
-    const shipments = await prisma.shipment.findMany({ where, include, orderBy: [{ shipmentDate: "desc" }, { createdAt: "desc" }] });
+    const shipments = await prisma.shipment.findMany({ where, include, orderBy: [{ shipmentDate: "desc" }, { createdAt: "desc" }, { id: "desc" }] });
     return NextResponse.json(shipments);
   } catch (error) {
     console.error("[shipments.GET]", error);
@@ -183,29 +188,29 @@ export async function POST(request: NextRequest) {
     if (!isSuperAdmin(user)) {
       for (const field of ["deliveryNoteUrl", "shipmentPhotoUrl"] as const) {
         const value = body[field];
-        if (value && !String(value).startsWith(`/uploads/shipments/crm/${user.id}/`)) {
+        if (value && !isOwnedUploadUrl(value, `/uploads/shipments/crm/${user.id}/`)) {
           return NextResponse.json({ error: "发货附件地址无效，请重新上传附件" }, { status: 400 });
         }
       }
     }
 
     const contractTotal = totalContractQuantity(contract.items);
-    const shippedAgg = await prisma.shipment.aggregate({
-      where: { contractId: body.contractId, shipmentStatus: { in: ["SHIPPED", "PARTIAL_SHIPPED"] } },
-      _sum: { quantity: true },
-    });
-    const alreadyShipped = Number(shippedAgg._sum.quantity || 0);
-    if (exceedsContractQuantity({ contractTotal, otherShipped: alreadyShipped, currentQuantity: quantity })) {
-      return NextResponse.json(
-        { error: `累计发货数量 ${alreadyShipped + quantity} 超过合同数量 ${contractTotal}，请核对后重填` },
-        { status: 400 }
-      );
-    }
     if (!String(body.receivingAddress).trim() || !String(body.driverPhone).trim() || !String(body.equipmentName).trim()) {
       return NextResponse.json({ error: "收货地址、司机电话和发货设备不能为空" }, { status: 400 });
     }
 
+    // 累计超发校验必须与写入同处串行化事务：并发两笔未发货记录同时创建会各自读到旧合计而超发
     const shipment = await prisma.$transaction(async (tx) => {
+      const shippedAgg = await tx.shipment.aggregate({
+        where: { contractId: body.contractId, shipmentStatus: { in: ["SHIPPED", "PARTIAL_SHIPPED"] } },
+        _sum: { quantity: true },
+      });
+      const alreadyShipped = Number(shippedAgg._sum.quantity || 0);
+      if (exceedsContractQuantity({ contractTotal, otherShipped: alreadyShipped, currentQuantity: quantity })) {
+        throw new ShipmentOverflowError(
+          `累计发货数量 ${alreadyShipped + quantity} 超过合同数量 ${contractTotal}，请核对后重填`
+        );
+      }
       const created = await tx.shipment.create({
         data: {
           contractId: body.contractId,
@@ -229,10 +234,16 @@ export async function POST(request: NextRequest) {
         afterData: created,
       });
       return created;
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     return NextResponse.json(shipment, { status: 201 });
   } catch (error: any) {
+    if (error instanceof ShipmentOverflowError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    if (error?.code === "P2034" || /deadlock|serialization/i.test(String(error?.message))) {
+      return NextResponse.json({ error: "并发提交冲突，请刷新后重试" }, { status: 409 });
+    }
     console.error("[shipments.POST]", error);
     return NextResponse.json({ error: error.message || "创建发货记录失败" }, { status: 400 });
   }

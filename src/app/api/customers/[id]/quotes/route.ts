@@ -41,7 +41,7 @@ export async function GET(
   };
   if (paging.enabled) {
     const [quotes, total] = await Promise.all([
-      prisma.customerQuote.findMany({ where: { customerId: id }, include, orderBy: { createdAt: "desc" }, skip: paging.skip, take: paging.pageSize }),
+      prisma.customerQuote.findMany({ where: { customerId: id }, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: paging.skip, take: paging.pageSize }),
       prisma.customerQuote.count({ where: { customerId: id } }),
     ]);
     return NextResponse.json({ items: quotes, pagination: paginationMeta(paging.page, paging.pageSize, total) });
@@ -49,7 +49,7 @@ export async function GET(
   const quotes = await prisma.customerQuote.findMany({
     where: { customerId: id },
     include,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
 
   return NextResponse.json(quotes);

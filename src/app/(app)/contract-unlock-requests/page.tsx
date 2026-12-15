@@ -35,6 +35,9 @@ export default function ContractUnlockRequestsPage() {
         if (data.error) { setError(data.error); return; }
         setRequests(Array.isArray(data.items) ? data.items : []);
         setPagination(data.pagination || null);
+        if (data.pagination && data.pagination.totalPages >= 1 && page > data.pagination.totalPages) {
+          setPage(data.pagination.totalPages);
+        }
       });
   };
 

@@ -156,6 +156,10 @@ function ContractsContent() {
         if (!active) return;
         setContracts(data.items);
         setPagination(data.pagination);
+        // 删掉末页最后一条后总数变少：自动回退到最后一页，不停在空页
+        if (data.pagination && data.pagination.totalPages >= 1 && page > data.pagination.totalPages) {
+          setPage(data.pagination.totalPages);
+        }
       })
       .catch((err) => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });

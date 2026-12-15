@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { canAccessCustomer, getSessionUser } from "@/lib/permissions";
 import {
@@ -9,6 +10,15 @@ import {
   sumItems,
   writeOperationLog,
 } from "@/lib/sales-items";
+
+/** 报价更新合同业务错误：携带状态码 */
+class UpdateContractError extends Error {
+  readonly status: number;
+  constructor(message: string, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
 
 function contractItemsFromQuoteItems(items: any[]) {
   return items.map((item: any) => ({
@@ -64,15 +74,26 @@ export async function POST(
 
   const contractItems = contractItemsFromQuoteItems(quote.items);
   const amount = sumItems(contractItems);
-  const paidAmount = Number(contract.paidAmount || 0);
-
-  try {
-    assertAmountCoversPaid(amount, paidAmount);
-  } catch {
-    return NextResponse.json({ error: "新合同金额低于当前已收款金额，无法自动更新，请先处理回款记录或手动修改合同。" }, { status: 400 });
-  }
 
   const updated = await prisma.$transaction(async (tx) => {
+    // 事务内重新读取合同与有效回款：外层合同是事务前快照，并发回款会覆盖已收金额
+    const current = await tx.contract.findUnique({
+      where: { id: contract.id },
+      include: { shipments: { select: { shipmentStatus: true } } },
+    });
+    if (!current || current.deletedAt) throw new UpdateContractError("该报价尚未生成合同", 404);
+    if (!canEditContract(user, current)) throw new UpdateContractError(lockedContractMessage(), 423);
+    const activePayments = await tx.contractPayment.findMany({
+      where: { contractId: contract.id, status: "ACTIVE" },
+      select: { amount: true },
+    });
+    const paidAmount = Math.round(activePayments.reduce((sum, payment) => sum + Number(payment.amount), 0) * 100) / 100;
+    try {
+      assertAmountCoversPaid(amount, paidAmount);
+    } catch {
+      throw new UpdateContractError("新合同金额低于当前已收款金额，无法自动更新，请先处理回款记录或手动修改合同。", 400);
+    }
+
     const beforeData = await tx.contract.findUnique({
       where: { id: contract.id },
       include: { items: { orderBy: { sortOrder: "asc" } } },
@@ -111,10 +132,16 @@ export async function POST(
     });
 
     return after;
-  });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
   return NextResponse.json(updated);
   } catch (error: any) {
+    if (error instanceof UpdateContractError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    if (error?.code === "P2034" || /deadlock|serialization/i.test(String(error?.message))) {
+      return NextResponse.json({ error: "并发提交冲突，请刷新后重试" }, { status: 409 });
+    }
     console.error("[customer-quotes.update-contract.POST]", error);
     return NextResponse.json({ error: error.message || "报价更新合同失败" }, { status: 400 });
   }

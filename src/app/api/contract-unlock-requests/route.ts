@@ -34,12 +34,12 @@ export async function GET(request: NextRequest) {
   };
   if (paging.enabled) {
     const [requests, total] = await Promise.all([
-      prisma.contractUnlockRequest.findMany({ where, include, orderBy: { createdAt: "desc" }, skip: paging.skip, take: paging.pageSize }),
+      prisma.contractUnlockRequest.findMany({ where, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: paging.skip, take: paging.pageSize }),
       prisma.contractUnlockRequest.count({ where }),
     ]);
     return NextResponse.json({ items: requests, pagination: paginationMeta(paging.page, paging.pageSize, total) });
   }
-  const requests = await prisma.contractUnlockRequest.findMany({ where, include, orderBy: { createdAt: "desc" } });
+  const requests = await prisma.contractUnlockRequest.findMany({ where, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
   return NextResponse.json(requests);
 }
 

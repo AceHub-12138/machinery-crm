@@ -126,6 +126,9 @@ function ShipmentsContent() {
       .then((data) => {
         setShipments(data.items);
         setPagination(data.pagination);
+        if (data.pagination && data.pagination.totalPages >= 1 && page > data.pagination.totalPages) {
+          setPage(data.pagination.totalPages);
+        }
       })
       .catch((err) => setError(err.message || "发货记录加载失败"))
       .finally(() => setLoading(false));

@@ -11,6 +11,10 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const category = searchParams.get("category") || "";
   const productType = searchParams.get("productType") || "";
+  // 枚举白名单：非法 productType 直接 400，不能透传 Prisma 抛 500
+  if (productType && !["MAIN", "OPTIONAL"].includes(productType)) {
+    return NextResponse.json({ error: "产品类型无效" }, { status: 400 });
+  }
 
   const where: any = { isActive: true };
   if (category) {
@@ -20,15 +24,19 @@ export async function GET(request: NextRequest) {
     where.productType = productType;
   }
 
-  const products = await prisma.product.findMany({
-    where,
-    include: {
-      translations: true,
-    },
-    orderBy: { createdAt: "desc" },
-  });
-
-  return NextResponse.json(products);
+  try {
+    const products = await prisma.product.findMany({
+      where,
+      include: {
+        translations: true,
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    return NextResponse.json(products);
+  } catch (error) {
+    console.error("[products.GET]", error);
+    return NextResponse.json({ error: "产品列表加载失败" }, { status: 500 });
+  }
 }
 
 export async function POST(request: NextRequest) {

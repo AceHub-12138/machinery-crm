@@ -5,6 +5,8 @@ import { getSessionUser, isSuperAdmin, canAccessCustomer, canSeeAllData, custome
 import { resolveContractAssignee } from "@/lib/contract-assignee";
 import { buildItemsFromInputs, sumItems, writeOperationLog } from "@/lib/sales-items";
 import { contractStatusWhere, localStartOfDay, overdueShipmentWhere, parseLocalDate } from "@/modules/crm/dashboard/kpi-linkage";
+import { canonicalCurrency, normalizeCurrency } from "@/lib/currency-code";
+import { isOwnedUploadUrl } from "@/lib/upload-url";
 import { paginationMeta, parsePagination } from "@/lib/pagination";
 
 function endExclusive(value: string) {
@@ -113,12 +115,12 @@ export async function GET(request: NextRequest) {
     };
     if (paging.enabled) {
       const [contracts, total] = await Promise.all([
-        prisma.contract.findMany({ where, include, orderBy: { createdAt: "desc" }, skip: paging.skip, take: paging.pageSize }),
+        prisma.contract.findMany({ where, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: paging.skip, take: paging.pageSize }),
         prisma.contract.count({ where }),
       ]);
       return NextResponse.json({ items: contracts, pagination: paginationMeta(paging.page, paging.pageSize, total) });
     }
-    const contracts = await prisma.contract.findMany({ where, include, orderBy: { createdAt: "desc" } });
+    const contracts = await prisma.contract.findMany({ where, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
     return NextResponse.json(contracts);
   } catch (error) {
     console.error("[contracts.GET]", error);
@@ -153,14 +155,15 @@ export async function POST(request: NextRequest) {
     if (!assignee.ok) return NextResponse.json({ error: assignee.message }, { status: assignee.status });
 
     // 附件地址必须来自本人上传目录，避免把他人的附件 URL 挂到自己合同上（越权读取）
-    if (body.attachmentUrl && !isSuperAdmin(user) && !String(body.attachmentUrl).startsWith(`/uploads/contracts/crm/${user.id}/`)) {
+    if (body.attachmentUrl && !isSuperAdmin(user) && !isOwnedUploadUrl(body.attachmentUrl, `/uploads/contracts/crm/${user.id}/`)) {
       return NextResponse.json({ error: "合同附件地址无效，请重新上传附件" }, { status: 400 });
     }
 
-    // 币种：显式传入必须为 3 位代码；未传时沿用来源报价币种，避免 USD 报价转成人民币合同
-    const requestedCurrency = typeof body.currency === "string" ? body.currency.trim().toUpperCase() : "";
-    if (requestedCurrency && !/^[A-Z]{3}$/.test(requestedCurrency)) {
-      return NextResponse.json({ error: "币种无效，请使用 3 位币种代码" }, { status: 400 });
+    // 币种：显式传入必须在白名单内；未传时沿用来源报价币种，避免 USD 报价转成人民币合同
+    const hasRequestedCurrency = body.currency !== undefined && body.currency !== null && String(body.currency).trim() !== "";
+    const requestedCurrency = hasRequestedCurrency ? normalizeCurrency(body.currency) : null;
+    if (hasRequestedCurrency && !requestedCurrency) {
+      return NextResponse.json({ error: "币种无效，仅支持 CNY / USD / EUR" }, { status: 400 });
     }
 
     let sourceQuoteItems: any[] | null = null;
@@ -179,7 +182,18 @@ export async function POST(request: NextRequest) {
       if (sourceQuote.customerId !== body.customerId) {
         return NextResponse.json({ error: "来源报价与合同客户不一致" }, { status: 400 });
       }
-      sourceQuoteCurrency = sourceQuote.currency || null;
+      const quoteCurrency = canonicalCurrency(sourceQuote.currency);
+      if (!quoteCurrency) {
+        return NextResponse.json({ error: "来源报价币种无效，请先修正报价币种后再转合同" }, { status: 400 });
+      }
+      // 转合同必须锁定报价币种：显式传其它币种直接拒绝，避免 USD 报价被改成 CNY 合同
+      if (requestedCurrency && requestedCurrency !== quoteCurrency) {
+        return NextResponse.json(
+          { error: `转合同币种必须与来源报价币种一致（${quoteCurrency}），不能覆盖报价币种` },
+          { status: 400 }
+        );
+      }
+      sourceQuoteCurrency = quoteCurrency;
       sourceQuoteItems = sourceQuote.items.map((item) => ({
         productId: item.productId,
         itemType: item.itemType,
@@ -215,6 +229,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "合同至少需要一个主产品明细" }, { status: 400 });
     }
 
+    const contractCurrency = sourceQuoteCurrency || requestedCurrency || "CNY";
+    // 产品币种必须与合同币种一致（手工建合同时同样拦截混币种）
+    const contractProductIds: string[] = [...new Set<string>(rawItems.map((item: any) => String(item.productId || "")).filter(Boolean))];
+    const contractProducts = await prisma.product.findMany({
+      where: { id: { in: contractProductIds } },
+      select: { id: true, currency: true },
+    });
+    const contractProductCurrency = new Map(contractProducts.map((product) => [product.id, canonicalCurrency(product.currency)]));
+    for (const item of rawItems) {
+      const productCurrency = contractProductCurrency.get(String(item.productId));
+      if (!productCurrency) {
+        return NextResponse.json({ error: "合同明细包含不存在或币种无效的产品，请检查产品币种" }, { status: 400 });
+      }
+      if (productCurrency !== contractCurrency) {
+        return NextResponse.json(
+          { error: `合同明细产品币种（${productCurrency}）与合同币种（${contractCurrency}）不一致` },
+          { status: 400 }
+        );
+      }
+    }
+
     // 新建合同只允许「草稿 / 已签订」，禁止直接落成已完成、已取消、已归档等终态，
     // 否则会绕过发货与回款流程直接产生“已完成”合同。
     const initialContractStatus = body.contractStatus || "SIGNED";
@@ -244,7 +279,7 @@ export async function POST(request: NextRequest) {
           amount,
           paidAmount: 0,
           unpaidAmount: amount,
-          currency: requestedCurrency || sourceQuoteCurrency || "CNY",
+          currency: contractCurrency,
           attachmentUrl: body.attachmentUrl || null,
           remark: body.remark || null,
           paymentStatus: "UNPAID",

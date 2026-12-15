@@ -22,9 +22,9 @@ function addDays(date: Date, days: number) {
 /**
  * 跟进提醒筛选（与工作台 / 客户端提醒页分组口径对齐）：
  * - today：今天 [今日 0 点, 明日 0 点)
- * - upcoming：明天起 7 天内 [明日 0 点, 今日+7 天 0 点]（含右界，与客户端 upcoming 分组一致）
+ * - upcoming：明天起 7 天内 [明日 0 点, 今日+7 天 0 点)（与工作台 sevenDayFollowUp 的 lt 右界对齐）
  * - overdue：早于今日 0 点
- * - due：以上三组并集（<= 今日+7 天 0 点）
+ * - due：以上三组并集（< 今日+7 天 0 点）
  */
 export function buildFollowUpWhere(filter: FollowUpFilter, now: Date = new Date()): Prisma.CustomerWhereInput {
   const startOfToday = new Date(now);
@@ -35,10 +35,10 @@ export function buildFollowUpWhere(filter: FollowUpFilter, now: Date = new Date(
     return { nextFollowDate: { gte: startOfToday, lt: startOfTomorrow } };
   }
   if (filter === "upcoming") {
-    return { nextFollowDate: { gte: startOfTomorrow, lte: windowEnd } };
+    return { nextFollowDate: { gte: startOfTomorrow, lt: windowEnd } };
   }
   if (filter === "overdue") {
     return { nextFollowDate: { lt: startOfToday } };
   }
-  return { nextFollowDate: { lte: windowEnd } };
+  return { nextFollowDate: { lt: windowEnd } };
 }

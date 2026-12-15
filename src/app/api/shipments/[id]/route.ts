@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
 import { writeOperationLog } from "@/lib/sales-items";
 import { exceedsContractQuantity, totalContractQuantity } from "@/lib/shipment-quantity";
+import { isOwnedUploadUrl } from "@/lib/upload-url";
 import { Prisma } from "@prisma/client";
 
 const SHIPMENT_STATUS = ["NOT_SHIPPED", "PARTIAL_SHIPPED", "SHIPPED"];
@@ -90,7 +91,7 @@ export async function PUT(
       const current = { deliveryNoteUrl: shipment.deliveryNoteUrl, shipmentPhotoUrl: shipment.shipmentPhotoUrl } as Record<string, string | null>;
       for (const field of ["deliveryNoteUrl", "shipmentPhotoUrl"] as const) {
         const value = body[field];
-        if (value && value !== current[field] && !String(value).startsWith(`/uploads/shipments/crm/${user.id}/`)) {
+        if (value && value !== current[field] && !isOwnedUploadUrl(value, `/uploads/shipments/crm/${user.id}/`)) {
           return NextResponse.json({ error: "发货附件地址无效，请重新上传附件" }, { status: 400 });
         }
       }

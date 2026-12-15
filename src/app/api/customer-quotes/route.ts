@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
 import { buildItemsFromInputs, sumItems, writeOperationLog } from "@/lib/sales-items";
+import { canonicalCurrency, normalizeCurrency } from "@/lib/currency-code";
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,6 +33,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "每条主产品都必须填写报价金额" }, { status: 400 });
     }
 
+    // 币种服务端白名单：拒绝小写/中文/未支持代码原样落库
+    const quoteCurrency = normalizeCurrency(body.currency);
+    if (!quoteCurrency) {
+      return NextResponse.json({ error: "币种无效，仅支持 CNY / USD / EUR" }, { status: 400 });
+    }
+    // 混币种拦截：报价内所有产品币种必须与报价币种一致
+    const productIds: string[] = [...new Set<string>(rawItems.map((item: any) => String(item.productId || "")).filter(Boolean))];
+    const pickedProducts = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+      select: { id: true, currency: true },
+    });
+    const productCurrencyById = new Map(pickedProducts.map((product) => [product.id, canonicalCurrency(product.currency)]));
+    for (const item of rawItems) {
+      const productCurrency = productCurrencyById.get(String(item.productId));
+      if (!productCurrency) {
+        return NextResponse.json({ error: "所选产品不存在或币种无效，请检查产品币种" }, { status: 400 });
+      }
+      if (productCurrency !== quoteCurrency) {
+        return NextResponse.json(
+          { error: `同一份报价只能包含同一币种的产品（报价币种 ${quoteCurrency}，产品币种 ${productCurrency}）` },
+          { status: 400 }
+        );
+      }
+    }
+
     const customer = await prisma.customer.findFirst({
       where: { id: body.customerId, deletedAt: null },
     });
@@ -52,7 +78,7 @@ export async function POST(request: NextRequest) {
           productId: mainItem.productId,
           quotedPrice: totalAmount,
           factoryPriceSnapshot: mainItem.factoryPriceSnapshot,
-          currency: body.currency || "CNY",
+          currency: quoteCurrency,
           remark: body.remark || null,
           createdById: user.id,
           items: {

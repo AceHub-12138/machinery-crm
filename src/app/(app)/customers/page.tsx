@@ -32,6 +32,7 @@ function CustomersContent() {
   const [businessLine, setBusinessLine] = useState("");
   const [status, setStatus] = useState(searchParams.get("status") || "");
   const [level, setLevel] = useState("");
+  const [followUp, setFollowUp] = useState(searchParams.get("followUp") || "");
   const [tag, setTag] = useState("");
   const [assignedUserId, setAssignedUserId] = useState(initialSalesFilter.salesUserId);
   const [kpiSalesUserId, setKpiSalesUserId] = useState(initialSalesFilter.kpiSalesUserId);
@@ -52,6 +53,7 @@ function CustomersContent() {
     if (businessLine) params.set("businessLine", businessLine);
     if (status) params.set("status", status);
     if (level) params.set("level", level);
+    if (followUp) params.set("followUp", followUp);
     if (tag) params.set("tag", tag);
     appendSalesUserFilter(params, assignedUserId, kpiSalesUserId, "assignedUserId");
     appendDateFilters(params, { start: createdStart, end: createdEnd }, "createdStart", "createdEnd");
@@ -72,7 +74,7 @@ function CustomersContent() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, province, businessLine, status, level, tag, assignedUserId, kpiSalesUserId, createdStart, createdEnd]);
+  }, [page, search, province, businessLine, status, level, followUp, tag, assignedUserId, kpiSalesUserId, createdStart, createdEnd]);
 
   useEffect(() => {
     fetchCustomers();
@@ -171,6 +173,14 @@ function CustomersContent() {
           <select value={level} onChange={(event) => { setLevel(event.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
             <option value="">全部等级</option>
             {CUSTOMER_LEVELS.map((item) => <option key={item} value={item}>{item}级</option>)}
+          </select>
+
+          <select value={followUp} onChange={(event) => { setFollowUp(event.target.value); setPage(1); }} aria-label="跟进提醒筛选" className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+            <option value="">全部跟进状态</option>
+            <option value="today">今日待跟进</option>
+            <option value="upcoming">7 天内到期</option>
+            <option value="overdue">逾期未跟进</option>
+            <option value="due">全部待跟进</option>
           </select>
 
           <select value={assignedUserId} onChange={(event) => { setAssignedUserId(event.target.value); setKpiSalesUserId(""); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">

@@ -5,6 +5,9 @@ import { getSessionUser, canAccessERP, canManageInventory } from "@/lib/permissi
 import { enqueueKitRechecks } from "@/lib/kit-recheck";
 import { buildCheckAdjustRemark, resolveActualQuantities } from "@/lib/stock-check";
 
+/** 盘点提交业务校验错误：返回 400 而不是 500 */
+class StockCheckSubmitError extends Error {}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -79,6 +82,25 @@ export async function PUT(
   try {
     const stockCheck = await prisma.$transaction(
       async (tx) => {
+        // 提交时复检仓库与物料状态：创建后到提交前可能已被停用/删除
+        const warehouse = await tx.warehouse.findUnique({
+          where: { id: existing.warehouseId },
+          select: { isActive: true },
+        });
+        if (!warehouse) throw new StockCheckSubmitError("盘点仓库不存在，无法提交盘点");
+        if (warehouse.isActive === false) throw new StockCheckSubmitError("仓库已停用，不能提交盘点");
+        const materialIds = [...new Set(existing.items.map((item) => item.materialId))];
+        const materials = await tx.material.findMany({
+          where: { id: { in: materialIds } },
+          select: { id: true, isActive: true, deletedAt: true },
+        });
+        if (materials.length !== materialIds.length) {
+          throw new StockCheckSubmitError("盘点明细包含已删除的物料，无法提交盘点");
+        }
+        if (materials.some((material) => material.isActive === false || material.deletedAt)) {
+          throw new StockCheckSubmitError("盘点明细包含已停用或已删除的物料，无法提交盘点");
+        }
+
         // 按最终生效的实盘数逐项处理（提交值或已存值），避免只处理提交项导致漏调整
         for (const checkItem of existing.items) {
           {
@@ -199,6 +221,9 @@ export async function PUT(
 
     return NextResponse.json(stockCheck);
   } catch (e: any) {
+    if (e instanceof StockCheckSubmitError) {
+      return NextResponse.json({ error: e.message }, { status: 400 });
+    }
     if (e?.code === "P2034" || /deadlock|serialization/i.test(String(e?.message))) {
       return NextResponse.json({ error: "操作太频繁，请重试" }, { status: 409 });
     }

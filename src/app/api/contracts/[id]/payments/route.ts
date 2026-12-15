@@ -34,7 +34,7 @@ export async function GET(
   const include = { createdBy: { select: { id: true, name: true } } };
   if (paging.enabled) {
     const [payments, total] = await Promise.all([
-      prisma.contractPayment.findMany({ where: { contractId: id }, include, orderBy: { paymentDate: "desc" }, skip: paging.skip, take: paging.pageSize }),
+      prisma.contractPayment.findMany({ where: { contractId: id }, include, orderBy: [{ paymentDate: "desc" }, { id: "desc" }], skip: paging.skip, take: paging.pageSize }),
       prisma.contractPayment.count({ where: { contractId: id } }),
     ]);
     return NextResponse.json({ items: payments, pagination: paginationMeta(paging.page, paging.pageSize, total) });
@@ -42,7 +42,7 @@ export async function GET(
   const payments = await prisma.contractPayment.findMany({
     where: { contractId: id },
     include,
-    orderBy: { paymentDate: "desc" },
+    orderBy: [{ paymentDate: "desc" }, { id: "desc" }],
   });
   return NextResponse.json(payments);
 }

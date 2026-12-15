@@ -262,3 +262,64 @@ button {
 .dark .border-green-200, .dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.35); }
 .dark .border-yellow-200, .dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.35); }
 .dark .border-blue-200 { border-color: rgba(59, 130, 246, 0.35); }
+
+
+/* 深色模式：深灰主按钮在深色背景上反转为浅色按钮，避免边界消失 */
+.dark .bg-gray-900 { background-color: #e5e7eb; color: #111827; }
+.dark .hover\:bg-gray-800:hover { background-color: #d1d5db; }
+.dark .bg-gray-800 { background-color: #d1d5db; color: #111827; }
+.dark .border-gray-900 { border-color: #e5e7eb; }
+.dark .hover\:border-gray-400:hover { border-color: #9ca3af; }
+
+/* 深色模式：输入框焦点环改为浅色，否则深色环在深色背景上不可见 */
+.dark .focus\:ring-gray-900:focus { --tw-ring-color: rgba(255, 255, 255, 0.45); }
+
+/* 登录页是固定的品牌浅色页（左右分栏插画 + 橙灰品牌色），显式隔离深色主题变量 */
+.login-scope {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #111827;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-muted: #f8f9fb;
+  --surface-hover: #f3f4f6;
+  --text-primary: #17181b;
+  --text-secondary: #62656d;
+  --text-tertiary: #9397a1;
+  --border: rgba(20, 24, 33, 0.10);
+  --border-strong: rgba(20, 24, 33, 0.16);
+  --app-bg: #ffffff;
+  --app-bg-glow: none;
+}
+
+/* 打印：无论当前是否深色模式，强制回滚为浅色纸面，状态条保持可读 */
+@media print {
+  :root,
+  .dark,
+  [data-theme="dark"] {
+    color-scheme: light !important;
+    --background: #ffffff !important;
+    --foreground: #111827 !important;
+    --surface: #ffffff !important;
+    --surface-solid: #ffffff !important;
+    --surface-muted: #ffffff !important;
+    --surface-hover: #ffffff !important;
+    --text-primary: #111827 !important;
+    --text-secondary: #374151 !important;
+    --text-tertiary: #6b7280 !important;
+    --border: #d1d5db !important;
+    --border-strong: #9ca3af !important;
+    --app-bg: #ffffff !important;
+    --app-bg-glow: none !important;
+  }
+  body { background: #ffffff !important; color: #111827 !important; }
+  .dark .bg-red-50 { background-color: #fef2f2 !important; }
+  .dark .bg-green-50, .dark .bg-emerald-50 { background-color: #ecfdf5 !important; }
+  .dark .bg-yellow-50, .dark .bg-amber-50 { background-color: #fffbeb !important; }
+  .dark .bg-blue-50, .dark .bg-cyan-50 { background-color: #eff6ff !important; }
+  .dark .text-red-700, .dark .text-red-600, .dark .text-red-900 { color: #b91c1c !important; }
+  .dark .text-green-700, .dark .text-emerald-700, .dark .text-emerald-800 { color: #047857 !important; }
+  .dark .text-yellow-700, .dark .text-amber-700, .dark .text-amber-800 { color: #b45309 !important; }
+  .dark .text-blue-700, .dark .text-blue-900 { color: #1d4ed8 !important; }
+  .dark .bg-gray-900 { background-color: #111827 !important; color: #ffffff !important; }
+}

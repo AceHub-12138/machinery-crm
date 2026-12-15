@@ -117,6 +117,9 @@ export default function CustomerDetailPage() {
       .then((data) => {
         setQuotes(data.items);
         setQuotesPagination(data.pagination);
+        if (data.pagination && data.pagination.totalPages >= 1 && quotesPage > data.pagination.totalPages) {
+          setQuotesPage(data.pagination.totalPages);
+        }
       })
       .catch((err) => setQuotesLoadError((err as Error).message));
     fetch(`/api/customers/${params.id}/contracts`)

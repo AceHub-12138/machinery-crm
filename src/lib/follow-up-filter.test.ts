@@ -28,10 +28,10 @@ describe("buildFollowUpWhere", () => {
     expect(new Date(lt!).getTime()).toBe(new Date(2026, 11, 16, 0, 0, 0).getTime());
   });
 
-  it("upcoming 为 [明日0点, 今日+7天0点] 闭区间", () => {
-    const { gte, lte } = bounds(buildFollowUpWhere("upcoming", NOW));
+  it("upcoming 为 [明日0点, 今日+7天0点) 开区间，与工作台统计一致", () => {
+    const { gte, lt } = bounds(buildFollowUpWhere("upcoming", NOW));
     expect(new Date(gte!).getTime()).toBe(new Date(2026, 11, 16, 0, 0, 0).getTime());
-    expect(new Date(lte!).getTime()).toBe(new Date(2026, 11, 22, 0, 0, 0).getTime());
+    expect(new Date(lt!).getTime()).toBe(new Date(2026, 11, 22, 0, 0, 0).getTime());
   });
 
   it("overdue 为早于今日0点", () => {
@@ -39,8 +39,8 @@ describe("buildFollowUpWhere", () => {
     expect(new Date(lt!).getTime()).toBe(new Date(2026, 11, 15, 0, 0, 0).getTime());
   });
 
-  it("due 覆盖三组并集（<= 今日+7天0点）", () => {
-    const { lte } = bounds(buildFollowUpWhere("due", NOW));
-    expect(new Date(lte!).getTime()).toBe(new Date(2026, 11, 22, 0, 0, 0).getTime());
+  it("due 覆盖三组并集（< 今日+7天0点）", () => {
+    const { lt } = bounds(buildFollowUpWhere("due", NOW));
+    expect(new Date(lt!).getTime()).toBe(new Date(2026, 11, 22, 0, 0, 0).getTime());
   });
 });

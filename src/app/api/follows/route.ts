@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
   const include = { user: { select: { id: true, name: true } } };
   if (paging.enabled) {
     const [records, total] = await Promise.all([
-      prisma.followRecord.findMany({ where: { customerId }, include, orderBy: { createdAt: "desc" }, skip: paging.skip, take: paging.pageSize }),
+      prisma.followRecord.findMany({ where: { customerId }, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: paging.skip, take: paging.pageSize }),
       prisma.followRecord.count({ where: { customerId } }),
     ]);
     return NextResponse.json({ items: records, pagination: paginationMeta(paging.page, paging.pageSize, total) });
@@ -112,7 +112,7 @@ export async function GET(request: NextRequest) {
   const records = await prisma.followRecord.findMany({
     where: { customerId },
     include,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
 
   return NextResponse.json(records);

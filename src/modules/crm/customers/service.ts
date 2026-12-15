@@ -54,7 +54,9 @@ export async function listCustomers(user: SessionUser, searchParams: URLSearchPa
   const kpiSalesUserId = searchParams.get("kpiSalesUserId") || "";
   const createdStart = searchParams.get("createdStart") || "";
   const createdEnd = searchParams.get("createdEnd") || "";
-  const followUp = parseFollowUpFilter(searchParams.get("followUp"));
+  const rawFollowUp = searchParams.get("followUp");
+  const followUp = parseFollowUpFilter(rawFollowUp);
+  if (rawFollowUp && !followUp) throw new DomainError("跟进提醒筛选值无效", 400);
   const where: Prisma.CustomerWhereInput = buildCustomerWhereClause(user);
 
   const andConditions: Prisma.CustomerWhereInput[] = [];
@@ -111,7 +113,10 @@ export async function listCustomers(user: SessionUser, searchParams: URLSearchPa
         },
         _count: { select: { contracts: true, customerQuotes: true, followRecords: true } },
       },
-      orderBy: { updatedAt: "desc" },
+      // 跟进提醒筛选按到期日升序（最紧急在前）；其它情况按最近更新倒序，均带 id 兜底保证翻页稳定
+      orderBy: followUp
+        ? [{ nextFollowDate: "asc" as const }, { id: "asc" as const }]
+        : [{ updatedAt: "desc" as const }, { id: "desc" as const }],
       skip,
       take: pageSize,
     }),

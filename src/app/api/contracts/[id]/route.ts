@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
+import { canonicalCurrency, normalizeCurrency } from "@/lib/currency-code";
+import { isOwnedUploadUrl } from "@/lib/upload-url";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
 import { resolveContractAssignee } from "@/lib/contract-assignee";
@@ -134,14 +136,22 @@ export async function PUT(
     body.attachmentUrl
     && body.attachmentUrl !== contract.attachmentUrl
     && !isSuperAdmin(user)
-    && !String(body.attachmentUrl).startsWith(`/uploads/contracts/crm/${user.id}/`)
+    && !isOwnedUploadUrl(body.attachmentUrl, `/uploads/contracts/crm/${user.id}/`)
   ) {
     return NextResponse.json({ error: "合同附件地址无效，请重新上传附件" }, { status: 400 });
   }
 
-  // 币种创建后不可改：原实现静默忽略却返回成功，客户端误以为改成功
-  if (body.currency !== undefined && String(body.currency).trim().toUpperCase() !== contract.currency) {
-    return NextResponse.json({ error: "合同币种创建后不可修改，如需其他币种请新建合同" }, { status: 400 });
+  // 币种创建后不可改：按规范化后的币种比较，兼容历史小写/带空格脏值；
+  // 存量脏到无法识别的币种（如中文）不阻断其它字段保存（PUT 不会写 currency）。
+  if (body.currency !== undefined && body.currency !== null && String(body.currency).trim() !== "") {
+    const requestedCurrency = normalizeCurrency(body.currency);
+    if (!requestedCurrency) {
+      return NextResponse.json({ error: "币种无效，仅支持 CNY / USD / EUR" }, { status: 400 });
+    }
+    const storedCurrency = canonicalCurrency(contract.currency);
+    if (storedCurrency && requestedCurrency !== storedCurrency) {
+      return NextResponse.json({ error: "合同币种创建后不可修改，如需其他币种请新建合同" }, { status: 400 });
+    }
   }
 
 
