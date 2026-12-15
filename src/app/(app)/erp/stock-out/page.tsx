@@ -191,7 +191,7 @@ export default function StockOutPage() {
   return (
     <PageContainer variant="data" className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">出库单</h1>
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">出库单</h1>
         <button type="button" onClick={handlePrint} disabled={printing} className="print-hidden rounded border px-3 py-2 text-sm disabled:opacity-50">{printing ? "准备打印..." : "打印当前筛选结果"}</button>
         {canEdit && (
           <button
@@ -203,41 +203,41 @@ export default function StockOutPage() {
         )}
       </div>
 
-      <div className="flex gap-1 bg-gray-100 rounded-lg p-1 w-fit">
-        <button onClick={() => setTab("history")} className={`px-4 py-2 rounded-md text-sm font-medium ${tab === "history" ? "bg-white shadow" : "text-gray-600"}`}>出库记录</button>
-        <button onClick={() => setTab("form")} className={`px-4 py-2 rounded-md text-sm font-medium ${tab === "form" ? "bg-white shadow" : "text-gray-600"}`}>新增出库</button>
+      <div className="flex gap-1 bg-[var(--surface-muted)] rounded-lg p-1 w-fit">
+        <button onClick={() => setTab("history")} className={`px-4 py-2 rounded-md text-sm font-medium ${tab === "history" ? "bg-[var(--surface-solid)] shadow" : "text-[var(--text-secondary)]"}`}>出库记录</button>
+        <button onClick={() => setTab("form")} className={`px-4 py-2 rounded-md text-sm font-medium ${tab === "form" ? "bg-[var(--surface-solid)] shadow" : "text-[var(--text-secondary)]"}`}>新增出库</button>
       </div>
 
       {tab === "form" && canEdit && (
-        <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+        <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div><label className="block text-xs font-medium text-gray-600 mb-1">出库单号（选填）</label><input value={batchNo} onChange={(e) => setBatchNo(e.target.value)} placeholder="留空自动生成" className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" /></div>
+            <div><label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">出库单号（选填）</label><input value={batchNo} onChange={(e) => setBatchNo(e.target.value)} placeholder="留空自动生成" className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" /></div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">仓库 *</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">仓库 *</label>
               <select value={warehouseId} onChange={(e) => { setWarehouseId(e.target.value); setItems([{ materialId: "", quantity: "" }]); }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
                 <option value="">请选择仓库</option>
                 {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">出库类型</label>
-              <select value={stockOutType} onChange={(e) => setStockOutType(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">出库类型</label>
+              <select value={stockOutType} onChange={(e) => setStockOutType(e.target.value)} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
                 <option value="PRODUCTION">生产领用</option>
                 <option value="CHECK_OUT">盘亏出库</option>
                 <option value="OTHER">其他</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">备注</label>
-              <input value={remark} onChange={(e) => setRemark(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">备注</label>
+              <input value={remark} onChange={(e) => setRemark(e.target.value)} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-semibold text-gray-700">出库明细</h3>
-              <button onClick={addItem} className="text-xs text-gray-600 hover:text-gray-900 border px-2 py-1 rounded">+ 添加行</button>
+              <h3 className="text-sm font-semibold text-[var(--text-secondary)]">出库明细</h3>
+              <button onClick={addItem} className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] border px-2 py-1 rounded">+ 添加行</button>
             </div>
             <div className="space-y-2">
               {items.map((item, idx) => (
@@ -248,8 +248,8 @@ export default function StockOutPage() {
                     onChange={(materialId) => updateItem(idx, "materialId", materialId)}
                   />
                   <input type="number" placeholder="数量" value={item.quantity} onChange={(e) => updateItem(idx, "quantity", e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm sm:w-24" />
-                  <span className="w-full text-xs text-gray-500 sm:w-16">
+                    className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm sm:w-24" />
+                  <span className="w-full text-xs text-[var(--text-tertiary)] sm:w-16">
                     {item.materialId && parseFloat(item.quantity || "0") > getAvailableQty(item.materialId) ? (
                       <span className="text-red-500">超库存!</span>
                     ) : item.materialId ? (
@@ -257,7 +257,7 @@ export default function StockOutPage() {
                     ) : null}
                   </span>
                   {items.length > 1 && (
-                    <button onClick={() => removeItem(idx)} className="text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                    <button onClick={() => removeItem(idx)} className="text-[var(--text-tertiary)] hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
                   )}
                 </div>
               ))}
@@ -267,7 +267,7 @@ export default function StockOutPage() {
           <PendingErpAttachments files={pendingAttachments} onChange={setPendingAttachments} />
 
           <div className="flex justify-end gap-2">
-            <button onClick={() => { setPendingAttachments([]); setTab("history"); }} className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg">取消</button>
+            <button onClick={() => { setPendingAttachments([]); setTab("history"); }} className="px-4 py-2 text-sm text-[var(--text-secondary)] border border-[var(--border-strong)] rounded-lg">取消</button>
             <button onClick={handleSubmit} disabled={saving || !warehouseId || items.filter(i => i.materialId && i.quantity).length === 0}
               className="px-4 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50">
               {saving ? "保存中..." : "确认出库"}
@@ -279,50 +279,50 @@ export default function StockOutPage() {
       {tab === "history" && (
         <>
           <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)]">
-            <div className="mb-3 text-sm font-medium text-gray-700">筛选出库记录</div>
+            <div className="mb-3 text-sm font-medium text-[var(--text-secondary)]">筛选出库记录</div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(180px,1fr)_150px_150px_150px_minmax(220px,1.4fr)_auto]">
-              <select value={filterWarehouse} onChange={(e) => { setFilterWarehouse(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm"><option value="">全部仓库</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select>
-              <select value={filterType} onChange={(e) => { setFilterType(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm"><option value="">全部类型</option><option value="PRODUCTION">生产领用</option><option value="CHECK_OUT">盘亏出库</option><option value="OTHER">其他</option></select>
-              <input type="date" aria-label="开始日期" value={filterDateFrom} onChange={(e) => { setFilterDateFrom(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
-              <input type="date" aria-label="结束日期" value={filterDateTo} onChange={(e) => { setFilterDateTo(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
-              <input value={filterSearch} onChange={(e) => { setFilterSearch(e.target.value); setPage(1); }} placeholder="物料名称、编码或出库单号" className="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
-              <select value={filterCreatorId} onChange={(e) => { setFilterCreatorId(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm"><option value="">全部创建人</option>{creators.map((creator) => <option key={creator.id} value={creator.id}>{creator.name || "未命名用户"}</option>)}</select>
-              <select value={filterStatus} onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm"><option value="">全部状态</option><option value="CONFIRMED">已确认</option></select>
-              <button type="button" onClick={() => { setFilterWarehouse(""); setFilterType(""); setFilterDateFrom(""); setFilterDateTo(""); setFilterSearch(""); setFilterCreatorId(""); setFilterStatus(""); setPage(1); }} className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50">清空</button>
+              <select value={filterWarehouse} onChange={(e) => { setFilterWarehouse(e.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm"><option value="">全部仓库</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select>
+              <select value={filterType} onChange={(e) => { setFilterType(e.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm"><option value="">全部类型</option><option value="PRODUCTION">生产领用</option><option value="CHECK_OUT">盘亏出库</option><option value="OTHER">其他</option></select>
+              <input type="date" aria-label="开始日期" value={filterDateFrom} onChange={(e) => { setFilterDateFrom(e.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
+              <input type="date" aria-label="结束日期" value={filterDateTo} onChange={(e) => { setFilterDateTo(e.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
+              <input value={filterSearch} onChange={(e) => { setFilterSearch(e.target.value); setPage(1); }} placeholder="物料名称、编码或出库单号" className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
+              <select value={filterCreatorId} onChange={(e) => { setFilterCreatorId(e.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm"><option value="">全部创建人</option>{creators.map((creator) => <option key={creator.id} value={creator.id}>{creator.name || "未命名用户"}</option>)}</select>
+              <select value={filterStatus} onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm"><option value="">全部状态</option><option value="CONFIRMED">已确认</option></select>
+              <button type="button" onClick={() => { setFilterWarehouse(""); setFilterType(""); setFilterDateFrom(""); setFilterDateTo(""); setFilterSearch(""); setFilterCreatorId(""); setFilterStatus(""); setPage(1); }} className="rounded-lg border border-[var(--border-strong)] px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]">清空</button>
             </div>
           </div>
 
           {loading ? (
-            <p className="text-center py-8 text-sm text-gray-500">加载中...</p>
+            <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">加载中...</p>
           ) : visibleStockOuts.length === 0 ? (
-            <p className="text-center py-8 text-sm text-gray-500">暂无出库记录</p>
+            <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">暂无出库记录</p>
           ) : (
             <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] shadow-[var(--shadow-card)]">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 border-b border-[var(--border)] bg-[var(--surface-muted)]">
                   <tr>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">单号</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">仓库</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">类型</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">明细数</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">日期</th>
-                    <th className="text-center px-4 py-3 font-medium text-gray-600">详情</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">单号</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">仓库</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">类型</th>
+                    <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">明细数</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">日期</th>
+                    <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">详情</th>
                   </tr>
                 </thead>
                 <tbody>
                   {visibleStockOuts.map((so) => (
                     <tr key={so.id} className="h-12 border-b border-[var(--border)] hover:bg-[var(--surface-hover)]">
                       <td className="px-4 py-3 font-mono text-xs">{so.batchNo}</td>
-                      <td className="px-4 py-3 text-gray-500">{so.warehouse?.name}</td>
+                      <td className="px-4 py-3 text-[var(--text-tertiary)]">{so.warehouse?.name}</td>
                       <td className="px-4 py-3">
                         <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">
                           {so.type === "PRODUCTION" ? "生产领用" : so.type === "CHECK_OUT" ? "盘亏" : "其他"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right">{so.items?.length || 0} 项</td>
-                      <td className="px-4 py-3 text-gray-500">{new Date(so.createdAt).toLocaleDateString("zh-CN")}</td>
+                      <td className="px-4 py-3 text-[var(--text-tertiary)]">{new Date(so.createdAt).toLocaleDateString("zh-CN")}</td>
                       <td className="px-4 py-3 text-center">
-                        <button onClick={() => viewDetail(so.id)} className="text-gray-400 hover:text-gray-700"><Eye className="w-4 h-4" /></button>
+                        <button onClick={() => viewDetail(so.id)} className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"><Eye className="w-4 h-4" /></button>
                       </td>
                     </tr>
                   ))}
@@ -334,7 +334,7 @@ export default function StockOutPage() {
           {pagination.totalPages > 1 && (
             <div className="flex items-center justify-center gap-2">
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-40">上一页</button>
-              <span className="text-sm text-gray-500">第 {page} / {pagination.totalPages} 页</span>
+              <span className="text-sm text-[var(--text-tertiary)]">第 {page} / {pagination.totalPages} 页</span>
               <button onClick={() => setPage(p => Math.min(pagination.totalPages, p + 1))} disabled={page >= pagination.totalPages} className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-40">下一页</button>
             </div>
           )}
@@ -344,16 +344,16 @@ export default function StockOutPage() {
       {/* Detail Modal */}
       {detailId && detail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setDetailId(null)}>
-          <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-xl max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--surface-solid)] rounded-xl p-6 w-full max-w-2xl shadow-xl max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-semibold mb-4">出库单详情 - {detail.batchNo}</h2>
             <div className="grid grid-cols-2 gap-2 mb-4 text-sm">
-              <p><span className="text-gray-500">仓库：</span>{detail.warehouse?.name}</p>
-              <p><span className="text-gray-500">类型：</span>{detail.type}</p>
-              <p><span className="text-gray-500">日期：</span>{new Date(detail.createdAt).toLocaleDateString("zh-CN")}</p>
-              <p><span className="text-gray-500">备注：</span>{detail.remark || "-"}</p>
+              <p><span className="text-[var(--text-tertiary)]">仓库：</span>{detail.warehouse?.name}</p>
+              <p><span className="text-[var(--text-tertiary)]">类型：</span>{detail.type}</p>
+              <p><span className="text-[var(--text-tertiary)]">日期：</span>{new Date(detail.createdAt).toLocaleDateString("zh-CN")}</p>
+              <p><span className="text-[var(--text-tertiary)]">备注：</span>{detail.remark || "-"}</p>
             </div>
             <table className="w-full text-sm border">
-              <thead className="bg-gray-50">
+              <thead className="bg-[var(--surface-muted)]">
                 <tr>
                   <th className="px-3 py-2 text-left">物料</th>
                   <th className="px-3 py-2 text-right">数量</th>
@@ -362,15 +362,15 @@ export default function StockOutPage() {
               <tbody>
                 {detail.items?.map((item: any) => (
                   <tr key={item.id} className="border-t">
-                    <td className="px-3 py-2">{item.materialNameSnapshot || item.material?.name} <span className="text-gray-400 text-xs">({item.materialCodeSnapshot || item.material?.code})</span><div className="text-xs text-gray-400">{item.materialSpecSnapshot || item.material?.spec || "—"}</div></td>
-                    <td className="px-3 py-2 text-right">{Number(item.quantity).toLocaleString()} {item.unitSnapshot || item.material?.unit}<div className="text-xs text-gray-400">库存 {Number(item.beforeQty ?? 0)} → {Number(item.afterQty ?? 0)}</div></td>
+                    <td className="px-3 py-2">{item.materialNameSnapshot || item.material?.name} <span className="text-[var(--text-tertiary)] text-xs">({item.materialCodeSnapshot || item.material?.code})</span><div className="text-xs text-[var(--text-tertiary)]">{item.materialSpecSnapshot || item.material?.spec || "—"}</div></td>
+                    <td className="px-3 py-2 text-right">{Number(item.quantity).toLocaleString()} {item.unitSnapshot || item.material?.unit}<div className="text-xs text-[var(--text-tertiary)]">库存 {Number(item.beforeQty ?? 0)} → {Number(item.afterQty ?? 0)}</div></td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <ErpAttachments entityType="STOCK_OUT" entityId={detail.id} />
             <div className="text-right mt-2">
-              <button onClick={() => setDetailId(null)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg">关闭</button>
+              <button onClick={() => setDetailId(null)} className="px-4 py-2 text-sm border border-[var(--border-strong)] rounded-lg">关闭</button>
             </div>
           </div>
         </div>

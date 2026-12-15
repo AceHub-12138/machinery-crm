@@ -48,7 +48,7 @@ export function TerritoryPicker({
 
   return (
     <div
-      className={`border border-gray-200 rounded-lg p-3 max-h-72 overflow-auto space-y-1 ${
+      className={`border border-[var(--border)] rounded-lg p-3 max-h-72 overflow-auto space-y-1 ${
         disabled ? "opacity-50 pointer-events-none" : ""
       }`}
     >
@@ -64,7 +64,7 @@ export function TerritoryPicker({
                 <input type="checkbox" checked={checked} disabled={disabled} onChange={() => toggleProvince(p)} />
                 <span>{p}</span>
                 {checked && hasCities && (
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-[var(--text-tertiary)]">
                     {selCities.length === 0 ? "整省" : `${selCities.length} 个市`}
                   </span>
                 )}
@@ -92,7 +92,7 @@ export function TerritoryPicker({
                     <span>{c}</span>
                   </label>
                 ))}
-                <div className="col-span-2 sm:col-span-3 text-[11px] text-gray-400 mt-1">
+                <div className="col-span-2 sm:col-span-3 text-[11px] text-[var(--text-tertiary)] mt-1">
                   不勾选任何市 = 负责整省
                 </div>
               </div>

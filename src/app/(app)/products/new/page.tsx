@@ -84,34 +84,34 @@ export default function NewProductPage() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-xl font-semibold text-gray-900 mb-6">新增产品</h1>
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-6">
+      <h1 className="text-xl font-semibold text-[var(--text-primary)] mb-6">新增产品</h1>
+      <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-6 space-y-6">
         {/* 基础信息 */}
         <div className="space-y-4">
-          <h2 className="text-sm font-semibold text-gray-700">产品基本信息</h2>
+          <h2 className="text-sm font-semibold text-[var(--text-secondary)]">产品基本信息</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">产品型号 *</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">产品型号 *</label>
               <input type="text" value={form.model} onChange={e => setForm({...form, model: e.target.value})} placeholder="如：BK5030"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+                className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">产品分类 *</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">产品分类 *</label>
               <select value={form.category} onChange={e => setForm({...form, category: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+                className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
                 {PRODUCT_CATEGORIES.map(c => (<option key={c} value={c}>{c}</option>))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">出厂价格</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">出厂价格</label>
               <input type="number" value={form.factoryPrice} onChange={e => setForm({...form, factoryPrice: e.target.value})} placeholder="0.00"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
-              <p className="text-xs text-gray-400 mt-1">币种：{form.currency}</p>
+                className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+              <p className="text-xs text-[var(--text-tertiary)] mt-1">币种：{form.currency}</p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">币种</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">币种</label>
               <select value={form.currency} onChange={e => setForm({...form, currency: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+                className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
                 <option value="CNY">CNY 人民币</option><option value="USD">USD 美元</option>
               </select>
             </div>
@@ -120,67 +120,67 @@ export default function NewProductPage() {
 
         {/* 产品图片上传 */}
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-gray-700">产品图片</h2>
+          <h2 className="text-sm font-semibold text-[var(--text-secondary)]">产品图片</h2>
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 cursor-pointer hover:bg-gray-50">
+            <label className="flex items-center gap-2 px-4 py-2 border border-[var(--border-strong)] rounded-lg text-sm text-[var(--text-secondary)] cursor-pointer hover:bg-[var(--surface-hover)]">
               <ImageIcon className="w-4 h-4" />选择图片
               <input type="file" accept=".jpg,.jpeg,.png,.webp" className="hidden" onChange={e => { if (e.target.files?.[0]) uploadFile(e.target.files[0], "imageUrl"); }} />
             </label>
             {form.imageUrl && <img src={toProtectedUploadUrl(form.imageUrl)} alt="预览" className="w-16 h-16 object-cover rounded-lg border" />}
           </div>
-          {uploadStatus.imageUrl && <p className="text-xs text-gray-500">{uploadStatus.imageUrl}</p>}
+          {uploadStatus.imageUrl && <p className="text-xs text-[var(--text-tertiary)]">{uploadStatus.imageUrl}</p>}
         </div>
 
         {/* 产品视频上传 */}
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-gray-700">产品视频</h2>
-          <label className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 cursor-pointer hover:bg-gray-50 w-fit">
+          <h2 className="text-sm font-semibold text-[var(--text-secondary)]">产品视频</h2>
+          <label className="flex items-center gap-2 px-4 py-2 border border-[var(--border-strong)] rounded-lg text-sm text-[var(--text-secondary)] cursor-pointer hover:bg-[var(--surface-hover)] w-fit">
             <Film className="w-4 h-4" />选择视频
             <input type="file" accept=".mp4,.mov,.avi,.webm" className="hidden" onChange={e => { if (e.target.files?.[0]) uploadFile(e.target.files[0], "videoUrl"); }} />
           </label>
-          {uploadStatus.videoUrl && <p className="text-xs text-gray-500">{uploadStatus.videoUrl}</p>}
+          {uploadStatus.videoUrl && <p className="text-xs text-[var(--text-tertiary)]">{uploadStatus.videoUrl}</p>}
         </div>
 
         {/* 多语言资料 */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-700">多语言资料</h2>
+            <h2 className="text-sm font-semibold text-[var(--text-secondary)]">多语言资料</h2>
             <div className="flex gap-2">
               {Object.entries(LANGUAGE_LABELS).map(([k, v]) => (
                 <button key={k} type="button" onClick={() => addTranslation(k)} disabled={translations.some(t => t.language === k)}
-                  className="text-xs px-2 py-1 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed">+ {v}</button>
+                  className="text-xs px-2 py-1 rounded border border-[var(--border-strong)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed">+ {v}</button>
               ))}
             </div>
           </div>
 
           {translations.map((t, index) => (
-            <div key={t.language} className="border border-gray-200 rounded-lg p-4 space-y-3">
+            <div key={t.language} className="border border-[var(--border)] rounded-lg p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-gray-700">{LANGUAGE_LABELS[t.language]}</span>
+                <span className="text-xs font-medium text-[var(--text-secondary)]">{LANGUAGE_LABELS[t.language]}</span>
                 {translations.length > 1 && <button type="button" onClick={() => removeTranslation(index)} className="text-xs text-red-500 hover:text-red-700">移除</button>}
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">产品名称</label>
+                <label className="block text-xs text-[var(--text-tertiary)] mb-1">产品名称</label>
                 <input type="text" value={t.name} onChange={e => updateTranslation(index, "name", e.target.value)} placeholder="如：数控插床"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+                  className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">产品描述</label>
+                <label className="block text-xs text-[var(--text-tertiary)] mb-1">产品描述</label>
                 <textarea value={t.description} onChange={e => updateTranslation(index, "description", e.target.value)} rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 resize-none" />
+                  className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 resize-none" />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">技术参数 (JSON)</label>
+                <label className="block text-xs text-[var(--text-tertiary)] mb-1">技术参数 (JSON)</label>
                 <input type="text" value={t.specs} onChange={e => updateTranslation(index, "specs", e.target.value)} placeholder='{"最大插削长度":"300mm"}'
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+                  className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">PDF/Word 资料</label>
-                <label className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 cursor-pointer hover:bg-gray-50 w-fit">
+                <label className="block text-xs text-[var(--text-tertiary)] mb-1">PDF/Word 资料</label>
+                <label className="flex items-center gap-2 px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm text-[var(--text-secondary)] cursor-pointer hover:bg-[var(--surface-hover)] w-fit">
                   <FileText className="w-4 h-4" />上传资料
                   <input type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={e => { if (e.target.files?.[0]) uploadFile(e.target.files[0], "pdfUrl", index); }} />
                 </label>
-                {uploadStatus[`pdfUrl_${index}`] && <p className="text-xs text-gray-500 mt-1">{uploadStatus[`pdfUrl_${index}`]}</p>}
+                {uploadStatus[`pdfUrl_${index}`] && <p className="text-xs text-[var(--text-tertiary)] mt-1">{uploadStatus[`pdfUrl_${index}`]}</p>}
                 {t.pdfUrl && !uploadStatus[`pdfUrl_${index}`] && <p className="text-xs text-green-600 mt-1">已有资料: {t.pdfUrl}</p>}
               </div>
             </div>
@@ -195,7 +195,7 @@ export default function NewProductPage() {
             {loading ? "保存中..." : "保存产品"}
           </button>
           <button onClick={() => router.back()}
-            className="px-6 py-2.5 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50">取消</button>
+            className="px-6 py-2.5 bg-[var(--surface-solid)] text-[var(--text-secondary)] text-sm font-medium rounded-lg border border-[var(--border-strong)] hover:bg-[var(--surface-hover)]">取消</button>
         </div>
       </div>
     </div>

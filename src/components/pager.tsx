@@ -12,7 +12,7 @@ export interface PagerProps {
 export function Pager({ page, totalPages, total, onChange, className = "" }: PagerProps) {
   if (totalPages <= 1) return null;
   return (
-    <div className={`flex flex-wrap items-center justify-center gap-3 py-4 text-sm text-gray-600 ${className}`}>
+    <div className={`flex flex-wrap items-center justify-center gap-3 py-4 text-sm text-[var(--text-secondary)] ${className}`}>
       <span>
         共 {total ?? "—"} 条 · 第 {page}/{totalPages} 页
       </span>
@@ -20,7 +20,7 @@ export function Pager({ page, totalPages, total, onChange, className = "" }: Pag
         type="button"
         disabled={page <= 1}
         onClick={() => onChange(Math.max(1, page - 1))}
-        className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
+        className="rounded-lg border border-[var(--border-strong)] px-3 py-1.5 disabled:opacity-40"
       >
         上一页
       </button>
@@ -28,7 +28,7 @@ export function Pager({ page, totalPages, total, onChange, className = "" }: Pag
         type="button"
         disabled={page >= totalPages}
         onClick={() => onChange(Math.min(totalPages, page + 1))}
-        className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
+        className="rounded-lg border border-[var(--border-strong)] px-3 py-1.5 disabled:opacity-40"
       >
         下一页
       </button>

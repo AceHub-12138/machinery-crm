@@ -273,14 +273,14 @@ export default function UsersPage() {
   return (
     <PageContainer variant="data" className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">用户管理</h1>
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">用户管理</h1>
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => {
               clearMessages();
               setShowInactiveUsers((value) => !value);
             }}
-            className={`px-3 py-2 text-sm rounded-lg border ${showInactiveUsers ? "border-gray-900 bg-gray-900 text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}
+            className={`px-3 py-2 text-sm rounded-lg border ${showInactiveUsers ? "border-gray-900 bg-gray-900 text-white" : "border-[var(--border-strong)] bg-[var(--surface-solid)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"}`}
           >
             {showInactiveUsers ? "隐藏已禁用" : "显示已禁用"}
           </button>
@@ -302,7 +302,7 @@ export default function UsersPage() {
 
       {showCreateForm && (
         <div className="space-y-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-5 shadow-[var(--shadow-card)]">
-          <h2 className="text-sm font-semibold text-gray-700">新增用户</h2>
+          <h2 className="text-sm font-semibold text-[var(--text-secondary)]">新增用户</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormInput label="姓名 *" value={createForm.name} onChange={(value) => setCreateForm({ ...createForm, name: value })} />
             <FormInput label="账号 *" value={createForm.email} onChange={(value) => setCreateForm({ ...createForm, email: value })} />
@@ -319,16 +319,16 @@ export default function UsersPage() {
             <button onClick={handleCreate} disabled={saving} className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 disabled:opacity-50">
               {saving ? "创建中..." : "创建用户"}
             </button>
-            <button onClick={() => setShowCreateForm(false)} className="px-4 py-2 bg-white text-gray-700 text-sm rounded-lg border border-gray-300 hover:bg-gray-50">取消</button>
+            <button onClick={() => setShowCreateForm(false)} className="px-4 py-2 bg-[var(--surface-solid)] text-[var(--text-secondary)] text-sm rounded-lg border border-[var(--border-strong)] hover:bg-[var(--surface-hover)]">取消</button>
           </div>
         </div>
       )}
 
       {editingUser && (
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-700">编辑账号：{editingUser.email}</h2>
-            <button onClick={() => setEditingUser(null)} className="p-1.5 text-gray-400 hover:text-gray-600" title="关闭"><X className="w-4 h-4" /></button>
+            <h2 className="text-sm font-semibold text-[var(--text-secondary)]">编辑账号：{editingUser.email}</h2>
+            <button onClick={() => setEditingUser(null)} className="p-1.5 text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]" title="关闭"><X className="w-4 h-4" /></button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormInput label="姓名 *" value={editForm.name} onChange={(value) => setEditForm({ ...editForm, name: value })} />
@@ -344,16 +344,16 @@ export default function UsersPage() {
             <button onClick={handleEdit} disabled={saving} className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 disabled:opacity-50">
               {saving ? "保存中..." : "保存修改"}
             </button>
-            <button onClick={() => setEditingUser(null)} className="px-4 py-2 bg-white text-gray-700 text-sm rounded-lg border border-gray-300 hover:bg-gray-50">取消</button>
+            <button onClick={() => setEditingUser(null)} className="px-4 py-2 bg-[var(--surface-solid)] text-[var(--text-secondary)] text-sm rounded-lg border border-[var(--border-strong)] hover:bg-[var(--surface-hover)]">取消</button>
           </div>
         </div>
       )}
 
       {resetPasswordUser && (
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-700">重置密码：{resetPasswordUser.email}</h2>
-            <button onClick={() => setResetPasswordUser(null)} className="p-1.5 text-gray-400 hover:text-gray-600" title="关闭"><X className="w-4 h-4" /></button>
+            <h2 className="text-sm font-semibold text-[var(--text-secondary)]">重置密码：{resetPasswordUser.email}</h2>
+            <button onClick={() => setResetPasswordUser(null)} className="p-1.5 text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]" title="关闭"><X className="w-4 h-4" /></button>
           </div>
           <div className="max-w-sm">
             <FormInput label="新密码，至少 8 位 *" type="password" value={newPassword} onChange={setNewPassword} />
@@ -362,26 +362,26 @@ export default function UsersPage() {
             <button onClick={handleResetPassword} disabled={saving} className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 disabled:opacity-50">
               {saving ? "重置中..." : "确认重置"}
             </button>
-            <button onClick={() => setResetPasswordUser(null)} className="px-4 py-2 bg-white text-gray-700 text-sm rounded-lg border border-gray-300 hover:bg-gray-50">取消</button>
+            <button onClick={() => setResetPasswordUser(null)} className="px-4 py-2 bg-[var(--surface-solid)] text-[var(--text-secondary)] text-sm rounded-lg border border-[var(--border-strong)] hover:bg-[var(--surface-hover)]">取消</button>
           </div>
         </div>
       )}
 
       {transferUser && (
-        <div className="bg-white rounded-xl border border-amber-200 p-5 space-y-4">
+        <div className="bg-[var(--surface-solid)] rounded-xl border border-amber-200 p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900">删除账号前转移数据</h2>
-            <button onClick={() => setTransferUser(null)} className="p-1.5 text-gray-400 hover:text-gray-600"><X className="w-4 h-4" /></button>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">删除账号前转移数据</h2>
+            <button onClick={() => setTransferUser(null)} className="p-1.5 text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]"><X className="w-4 h-4" /></button>
           </div>
           <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
             {transferMessage || "该账号名下已有客户、合同、发货或跟进记录。删除该账号前，请选择一个接收账号，系统会将该账号名下数据转移到接收账号。"}
           </p>
           <div className="max-w-md">
-            <label className="block text-xs font-medium text-gray-600 mb-1">接收账号 *</label>
+            <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">接收账号 *</label>
             <select
               value={transferToUserId}
               onChange={(event) => setTransferToUserId(event.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+              className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             >
               <option value="">请选择启用状态账号</option>
               {receiverOptions.map((item) => (
@@ -393,7 +393,7 @@ export default function UsersPage() {
             <button onClick={confirmTransferAndDisable} disabled={saving} className="px-4 py-2 bg-gray-900 text-white text-sm rounded-lg hover:bg-gray-800 disabled:opacity-50">
               {saving ? "处理中..." : "转移并禁用"}
             </button>
-            <button onClick={() => setTransferUser(null)} className="px-4 py-2 border border-gray-300 text-sm rounded-lg hover:bg-gray-50">取消</button>
+            <button onClick={() => setTransferUser(null)} className="px-4 py-2 border border-[var(--border-strong)] text-sm rounded-lg hover:bg-[var(--surface-hover)]">取消</button>
           </div>
         </div>
       )}
@@ -402,26 +402,26 @@ export default function UsersPage() {
         <table className="w-full min-w-[980px] table-fixed">
           <thead className="sticky top-0 bg-[var(--surface-muted)] border-b border-[var(--border)]">
             <tr>
-              <th className="w-[120px] text-left px-4 py-3 text-xs font-medium text-gray-500">姓名</th>
-              <th className="w-[220px] text-left px-4 py-3 text-xs font-medium text-gray-500">账号</th>
-              <th className="w-[110px] text-left px-4 py-3 text-xs font-medium text-gray-500">角色</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500">负责范围</th>
-              <th className="w-[80px] whitespace-nowrap text-left px-4 py-3 text-xs font-medium text-gray-500">状态</th>
-              <th className="w-[220px] whitespace-nowrap text-left px-4 py-3 text-xs font-medium text-gray-500">操作</th>
+              <th className="w-[120px] text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)]">姓名</th>
+              <th className="w-[220px] text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)]">账号</th>
+              <th className="w-[110px] text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)]">角色</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)]">负责范围</th>
+              <th className="w-[80px] whitespace-nowrap text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)]">状态</th>
+              <th className="w-[220px] whitespace-nowrap text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)]">操作</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-[var(--border)]">
             {loading ? (
-              <tr><td colSpan={6} className="text-center py-8 text-sm text-gray-500">加载中...</td></tr>
+              <tr><td colSpan={6} className="text-center py-8 text-sm text-[var(--text-tertiary)]">加载中...</td></tr>
             ) : users.length === 0 ? (
-              <tr><td colSpan={6} className="text-center py-8 text-sm text-gray-500">暂无用户</td></tr>
+              <tr><td colSpan={6} className="text-center py-8 text-sm text-[var(--text-tertiary)]">暂无用户</td></tr>
             ) : (
               users.map((target) => (
                 <tr key={target.id} className="h-12 hover:bg-[var(--surface-hover)]">
-                  <td className="truncate px-4 py-3 text-sm font-medium text-gray-900">{target.name}</td>
-                  <td className="truncate px-4 py-3 text-sm text-gray-600">{target.email}</td>
-                  <td className="whitespace-nowrap px-4 py-3"><span className="whitespace-nowrap text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{ROLE_LABELS[target.role]}</span></td>
-                  <td className="truncate px-4 py-3 text-sm text-gray-600" title={regionScopeTitle(target)}>{compactRegionScope(target)}</td>
+                  <td className="truncate px-4 py-3 text-sm font-medium text-[var(--text-primary)]">{target.name}</td>
+                  <td className="truncate px-4 py-3 text-sm text-[var(--text-secondary)]">{target.email}</td>
+                  <td className="whitespace-nowrap px-4 py-3"><span className="whitespace-nowrap text-xs px-2 py-0.5 rounded-full bg-[var(--surface-muted)] text-[var(--text-secondary)]">{ROLE_LABELS[target.role]}</span></td>
+                  <td className="truncate px-4 py-3 text-sm text-[var(--text-secondary)]" title={regionScopeTitle(target)}>{compactRegionScope(target)}</td>
                   <td className="whitespace-nowrap px-4 py-3">
                     <span className={`whitespace-nowrap text-xs px-2 py-0.5 rounded-full ${target.isActive ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
                       {target.isActive ? "启用" : "禁用"}
@@ -429,9 +429,9 @@ export default function UsersPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-nowrap items-center gap-3 whitespace-nowrap">
-                      <button onClick={() => openEdit(target)} className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-gray-900"><Edit2 className="w-3.5 h-3.5" />编辑</button>
-                      <button onClick={() => openResetPassword(target)} className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-gray-900"><KeyRound className="w-3.5 h-3.5" />重置密码</button>
-                      <button onClick={() => toggleActive(target)} disabled={saving} className="text-xs text-gray-600 hover:text-gray-900 disabled:opacity-50">{target.isActive ? "禁用" : "启用"}</button>
+                      <button onClick={() => openEdit(target)} className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"><Edit2 className="w-3.5 h-3.5" />编辑</button>
+                      <button onClick={() => openResetPassword(target)} className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"><KeyRound className="w-3.5 h-3.5" />重置密码</button>
+                      <button onClick={() => toggleActive(target)} disabled={saving} className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50">{target.isActive ? "禁用" : "启用"}</button>
                       <button onClick={() => deleteUser(target)} disabled={saving} className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700 disabled:opacity-50"><Trash2 className="w-3.5 h-3.5" />删除</button>
                     </div>
                   </td>
@@ -448,8 +448,8 @@ export default function UsersPage() {
 function FormInput({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1">{label}</label>
-      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+      <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">{label}</label>
+      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
     </div>
   );
 }
@@ -457,8 +457,8 @@ function FormInput({ label, value, onChange, type = "text" }: { label: string; v
 function RoleSelect({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1">角色 *</label>
-      <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+      <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">角色 *</label>
+      <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
         <option value="SALES">销售</option>
         <option value="FOREIGN_TRADE">外贸业务</option>
         <option value="SUPER_ADMIN">超级管理员</option>
@@ -496,7 +496,7 @@ function TerritoryField({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-gray-600">负责范围 *</label>
+      <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">负责范围 *</label>
       <TerritoryPicker value={territories} onChange={(next) => { onViewScope("TERRITORY"); onTerritories(next); }} />
       {viewScope !== "ALL" && territories.length === 0 && (
         <p className="mt-1 text-[11px] text-amber-600">销售和外贸销售必须选择至少一个负责省市</p>

@@ -221,7 +221,7 @@ export function SalesScreenConfigPanel({
     <section className={cardClass} aria-label="展厅大屏配置">
       <div>
         <h2 className="font-medium">展厅大屏配置</h2>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-[var(--text-tertiary)]">
           配置展厅 LED 大屏展示的板块、展示倍率与隐私口径。
           <span className="ml-1 font-medium text-[var(--brand-orange)]">仅改变公开大屏显示，不修改 CRM/ERP 真实数据。</span>
         </p>
@@ -229,12 +229,12 @@ export function SalesScreenConfigPanel({
 
       {error ? <p className="mt-3 text-sm text-red-600" role="alert">{error}</p> : null}
       {notice ? <p className="mt-3 text-sm text-emerald-600" role="status">{notice}</p> : null}
-      {loading ? <p className="mt-3 text-sm text-gray-500">正在加载大屏配置…</p> : null}
+      {loading ? <p className="mt-3 text-sm text-[var(--text-tertiary)]">正在加载大屏配置…</p> : null}
 
       <label className="mt-4 flex items-center justify-between gap-3 text-sm">
         <span>
           <span className="font-medium">大屏总开关</span>
-          <span className="ml-2 text-xs text-gray-500">关闭后共享链接打开的大屏统一显示「大屏不可用」。</span>
+          <span className="ml-2 text-xs text-[var(--text-tertiary)]">关闭后共享链接打开的大屏统一显示「大屏不可用」。</span>
         </span>
         <input
           type="checkbox"
@@ -248,13 +248,13 @@ export function SalesScreenConfigPanel({
 
       <div className="mt-4">
         <h3 className="text-sm font-medium">展示板块</h3>
-        <p className="mt-1 text-xs text-gray-500">至少启用一个板块；关闭的板块在大屏上消失，其余板块自动重排。</p>
+        <p className="mt-1 text-xs text-[var(--text-tertiary)]">至少启用一个板块；关闭的板块在大屏上消失，其余板块自动重排。</p>
         <div className="mt-2 space-y-2">
           {MODULE_OPTIONS.map((option) => (
             <label key={option.key} className="flex items-center justify-between gap-3 text-sm">
               <span>
                 <span className="font-medium">{option.label}</span>
-                <span className="ml-2 text-xs text-gray-500">{option.description}</span>
+                <span className="ml-2 text-xs text-[var(--text-tertiary)]">{option.description}</span>
               </span>
               <input
                 type="checkbox"
@@ -271,13 +271,13 @@ export function SalesScreenConfigPanel({
 
       <div className="mt-4">
         <h3 className="text-sm font-medium">展示倍率</h3>
-        <p className="mt-1 text-xs text-gray-500">只作用于大屏展示数值，整数 1～100；平台内部统计始终为真实数据。</p>
+        <p className="mt-1 text-xs text-[var(--text-tertiary)]">只作用于大屏展示数值，整数 1～100；平台内部统计始终为真实数据。</p>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {MULTIPLIER_OPTIONS.map((option) => (
             <label key={option.key} className="flex items-center justify-between gap-3 text-sm">
               <span>
                 <span className="font-medium">{option.label}</span>
-                <span className="ml-2 text-xs text-gray-500">{option.description}</span>
+                <span className="ml-2 text-xs text-[var(--text-tertiary)]">{option.description}</span>
               </span>
               <input
                 type="number"
@@ -329,7 +329,7 @@ export function SalesScreenConfigPanel({
       <label className="mt-4 flex items-center justify-between gap-3 text-sm">
         <span>
           <span className="font-medium">展厅演示数据</span>
-          <span className="ml-2 text-xs text-gray-500">在大屏角落显示「展厅演示数据，仅供展示」标识。</span>
+          <span className="ml-2 text-xs text-[var(--text-tertiary)]">在大屏角落显示「展厅演示数据，仅供展示」标识。</span>
         </span>
         <input
           type="checkbox"
@@ -422,20 +422,20 @@ export function SalesScreenSharePanel({
     <section className={cardClass} aria-label="展厅大屏共享链接">
       <div>
         <h2 className="font-medium">展厅大屏共享链接</h2>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-[var(--text-tertiary)]">
           生成后 LED 屏电脑无需登录 CRM，打开链接即可展示；链接可随时重新生成或撤销。
         </p>
       </div>
 
       {error ? <p className="mt-3 text-sm text-red-600" role="alert">{error}</p> : null}
       {notice ? <p className="mt-3 text-sm text-emerald-600" role="status">{notice}</p> : null}
-      {loading ? <p className="mt-3 text-sm text-gray-500">正在加载共享状态…</p> : null}
+      {loading ? <p className="mt-3 text-sm text-[var(--text-tertiary)]">正在加载共享状态…</p> : null}
 
       {!loading && hasLink ? (
         <div className="mt-3">
           <p className="text-sm font-medium text-emerald-600" role="status">共享链接生效中</p>
           <code className="mt-1 block break-all rounded border border-[var(--border)] bg-[var(--surface-muted)] p-2 text-xs">{view?.path}</code>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-[var(--text-tertiary)]">
             {view?.share.createdAt ? `生成于 ${formatShareTime(view.share.createdAt)}` : null}
             {view?.share.rotatedAt ? ` · 轮换于 ${formatShareTime(view.share.rotatedAt)}` : null}
           </p>
@@ -445,12 +445,12 @@ export function SalesScreenSharePanel({
       {!loading && isRevoked ? (
         <div className="mt-3">
           <p className="text-sm font-medium text-red-600">共享链接已撤销</p>
-          <p className="mt-1 text-xs text-gray-500">{view?.share.revokedAt ? `撤销于 ${formatShareTime(view.share.revokedAt)}` : null}</p>
+          <p className="mt-1 text-xs text-[var(--text-tertiary)]">{view?.share.revokedAt ? `撤销于 ${formatShareTime(view.share.revokedAt)}` : null}</p>
         </div>
       ) : null}
 
       {!loading && !hasLink && !isRevoked ? (
-        <p className="mt-3 text-sm text-gray-500">尚未生成共享链接。</p>
+        <p className="mt-3 text-sm text-[var(--text-tertiary)]">尚未生成共享链接。</p>
       ) : null}
 
       <div className="mt-4 flex flex-wrap gap-2">

@@ -63,7 +63,7 @@ describe("CustomerLifecycleBar", () => {
     );
     const headerEnd = page.indexOf("</div>", page.indexOf('className="flex items-center gap-4"'));
     const lifecycle = page.indexOf("<CustomerLifecycleBar");
-    const tabs = page.indexOf('className="flex gap-1 bg-white');
+    const tabs = page.indexOf('className="flex gap-1 bg-[var(--surface-solid)]');
 
     expect(page).toContain(
       'import { CustomerLifecycleBar } from "@/components/customers/customer-lifecycle-bar"',

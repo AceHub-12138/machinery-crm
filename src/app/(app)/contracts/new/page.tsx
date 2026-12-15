@@ -17,7 +17,7 @@ function NewContractContent() {
 
 export default function NewContractPage() {
   return (
-    <Suspense fallback={<div className="text-center py-8 text-gray-500">加载中...</div>}>
+    <Suspense fallback={<div className="text-center py-8 text-[var(--text-tertiary)]">加载中...</div>}>
       <NewContractContent />
     </Suspense>
   );

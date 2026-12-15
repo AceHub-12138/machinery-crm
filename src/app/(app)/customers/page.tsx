@@ -126,7 +126,7 @@ function CustomersContent() {
   return (
     <PageContainer variant="data" className="space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">客户管理</h1>
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">客户管理</h1>
         <Link href="/customers/new" className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
           <Plus className="w-4 h-4" />
           新增客户
@@ -140,99 +140,99 @@ function CustomersContent() {
         <form onSubmit={handleSearch} className="flex flex-wrap gap-3">
           <div className="flex-1 min-w-[220px]">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]" />
               <input
                 type="text"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="搜索公司名称、联系人、电话、邮箱"
-                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                className="w-full pl-9 pr-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
               />
             </div>
           </div>
 
-          <select value={province} onChange={(event) => { setProvince(event.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+          <select value={province} onChange={(event) => { setProvince(event.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
             <option value="">全部省份</option>
             {PROVINCE_OPTIONS.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
 
           {userRole === "SUPER_ADMIN" && (
-            <select value={businessLine} onChange={(event) => { setBusinessLine(event.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+            <select value={businessLine} onChange={(event) => { setBusinessLine(event.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
               <option value="">全部业务线</option>
               {BUSINESS_LINES.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           )}
 
-          <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+          <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
             <option value="">全部状态</option>
             {Object.entries(CUSTOMER_STATUS_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select>
 
-          <select value={level} onChange={(event) => { setLevel(event.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+          <select value={level} onChange={(event) => { setLevel(event.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
             <option value="">全部等级</option>
             {CUSTOMER_LEVELS.map((item) => <option key={item} value={item}>{item}级</option>)}
           </select>
 
-          <select value={assignedUserId} onChange={(event) => { setAssignedUserId(event.target.value); setKpiSalesUserId(""); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+          <select value={assignedUserId} onChange={(event) => { setAssignedUserId(event.target.value); setKpiSalesUserId(""); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
             <option value="">全部业务员</option>
             {activeUsers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
 
-          <select value={tag} onChange={(event) => { setTag(event.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+          <select value={tag} onChange={(event) => { setTag(event.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
             <option value="">全部标签</option>
             {INTEREST_TAGS.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
 
-          <label className="flex items-center gap-2 text-sm text-gray-600">
+          <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
             创建开始日期
-            <input type="date" value={createdStart} onChange={(event) => { setCreatedStart(event.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+            <input type="date" value={createdStart} onChange={(event) => { setCreatedStart(event.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
           </label>
 
-          <label className="flex items-center gap-2 text-sm text-gray-600">
+          <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
             创建结束日期
-            <input type="date" value={createdEnd} onChange={(event) => { setCreatedEnd(event.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+            <input type="date" value={createdEnd} onChange={(event) => { setCreatedEnd(event.target.value); setPage(1); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
           </label>
         </form>
       </div>
 
       <div className="hidden overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] shadow-[var(--shadow-card)] lg:block">
         <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-[var(--surface-muted)] border-b border-[var(--border)]">
             <tr>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">公司名称</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">联系人</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">区域</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">负责人</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">状态</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">成交</th>
-              <th className="text-right px-4 py-3 text-xs font-medium text-gray-500 uppercase">合同金额</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">回款</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">操作</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase">公司名称</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase">联系人</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase">区域</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase">负责人</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase">状态</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase">成交</th>
+              <th className="text-right px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase">合同金额</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase">回款</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase">操作</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-[var(--border)]">
             {loading ? (
-              <tr><td colSpan={9} className="text-center py-8 text-sm text-gray-500">加载中...</td></tr>
+              <tr><td colSpan={9} className="text-center py-8 text-sm text-[var(--text-tertiary)]">加载中...</td></tr>
             ) : customers.length === 0 ? (
-              <tr><td colSpan={9} className="text-center py-8 text-sm text-gray-500">暂无客户数据</td></tr>
+              <tr><td colSpan={9} className="text-center py-8 text-sm text-[var(--text-tertiary)]">暂无客户数据</td></tr>
             ) : (
               customers.map((customer) => {
                 const isWon = customer.status === "WON" || customer.contracts?.some((contract: any) => contract.contractStatus === "SIGNED");
                 const payStatus = contractPaymentLabel(customer.contracts || []);
-                const payColor = payStatus === "已回款" ? "bg-green-50 text-green-700" : payStatus === "部分回款" ? "bg-yellow-50 text-yellow-700" : payStatus === "未回款" ? "bg-red-50 text-red-700" : "bg-gray-50 text-gray-500";
+                const payColor = payStatus === "已回款" ? "bg-green-50 text-green-700" : payStatus === "部分回款" ? "bg-yellow-50 text-yellow-700" : payStatus === "未回款" ? "bg-red-50 text-red-700" : "bg-[var(--surface-muted)] text-[var(--text-tertiary)]";
                 return (
                   <tr key={customer.id} className="h-12 hover:bg-[var(--surface-hover)] transition-colors">
-                    <td className="px-4 py-3"><Link href={`/customers/${customer.id}`} className="text-sm font-medium text-gray-900 hover:underline">{customer.companyName}</Link></td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{customer.contactName}</td>
-                    <td className="px-4 py-3"><span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{customer.province || customer.businessLine}</span></td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{customer.assignedUser?.name || "-"}</td>
+                    <td className="px-4 py-3"><Link href={`/customers/${customer.id}`} className="text-sm font-medium text-[var(--text-primary)] hover:underline">{customer.companyName}</Link></td>
+                    <td className="px-4 py-3 text-sm text-[var(--text-secondary)]">{customer.contactName}</td>
+                    <td className="px-4 py-3"><span className="text-xs px-2 py-0.5 rounded-full bg-[var(--surface-muted)] text-[var(--text-secondary)]">{customer.province || customer.businessLine}</span></td>
+                    <td className="px-4 py-3 text-sm text-[var(--text-secondary)]">{customer.assignedUser?.name || "-"}</td>
                     <td className="px-4 py-3"><span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">{CUSTOMER_STATUS_LABELS[customer.status]}</span></td>
-                    <td className="px-4 py-3"><span className={`text-xs px-2 py-0.5 rounded-full ${isWon ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"}`}>{isWon ? "已成交" : "未成交"}</span></td>
-                    <td className="px-4 py-3 text-sm text-right font-medium text-gray-900">{sumByCurrency(customer.contracts || []).map(row => <span key={row.currency} className="block whitespace-nowrap tabular-nums">{formatMoney(row.amount, row.currency)}</span>)}</td>
+                    <td className="px-4 py-3"><span className={`text-xs px-2 py-0.5 rounded-full ${isWon ? "bg-green-50 text-green-700" : "bg-[var(--surface-muted)] text-[var(--text-tertiary)]"}`}>{isWon ? "已成交" : "未成交"}</span></td>
+                    <td className="px-4 py-3 text-sm text-right font-medium text-[var(--text-primary)]">{sumByCurrency(customer.contracts || []).map(row => <span key={row.currency} className="block whitespace-nowrap tabular-nums">{formatMoney(row.amount, row.currency)}</span>)}</td>
                     <td className="px-4 py-3"><span className={`text-xs px-2 py-0.5 rounded-full ${payColor}`}>{payStatus}</span></td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <Link href={`/customers/${customer.id}/edit`} className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-gray-900"><Edit2 className="w-3.5 h-3.5" />编辑</Link>
+                        <Link href={`/customers/${customer.id}/edit`} className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"><Edit2 className="w-3.5 h-3.5" />编辑</Link>
                         {canDelete(customer) && (
                           <button onClick={() => deleteCustomer(customer)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700"><Trash2 className="w-3.5 h-3.5" />删除</button>
                         )}
@@ -248,31 +248,31 @@ function CustomersContent() {
 
       <div className="lg:hidden space-y-3">
         {loading ? (
-          <p className="text-center py-8 text-sm text-gray-500">加载中...</p>
+          <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">加载中...</p>
         ) : customers.length === 0 ? (
-          <p className="text-center py-8 text-sm text-gray-500">暂无客户数据</p>
+          <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">暂无客户数据</p>
         ) : (
           customers.map((customer) => {
             const isWon = customer.status === "WON" || customer.contracts?.some((contract: any) => contract.contractStatus === "SIGNED");
             const groupedPayLabel = contractPaymentLabel(customer.contracts || []);
             const payLabel = groupedPayLabel === "-" ? "" : groupedPayLabel;
             return (
-              <div key={customer.id} className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-sm transition-shadow">
+              <div key={customer.id} className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-4 hover:shadow-sm transition-shadow">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <Link href={`/customers/${customer.id}`} className="text-sm font-medium text-gray-900 hover:underline">{customer.companyName}</Link>
-                    <p className="text-xs text-gray-500 mt-0.5">{customer.contactName} · {customer.province || customer.businessLine}</p>
+                    <Link href={`/customers/${customer.id}`} className="text-sm font-medium text-[var(--text-primary)] hover:underline">{customer.companyName}</Link>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-0.5">{customer.contactName} · {customer.province || customer.businessLine}</p>
                   </div>
                   <div className="flex gap-1">
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${isWon ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"}`}>{isWon ? "已成交" : "未成交"}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${isWon ? "bg-green-50 text-green-700" : "bg-[var(--surface-muted)] text-[var(--text-tertiary)]"}`}>{isWon ? "已成交" : "未成交"}</span>
                     {payLabel && <span className={`text-xs px-2 py-0.5 rounded-full ${payLabel === "已回款" ? "bg-green-50 text-green-700" : payLabel === "部分回款" ? "bg-yellow-50 text-yellow-700" : "bg-red-50 text-red-700"}`}>{payLabel}</span>}
                   </div>
                 </div>
                 <div className="flex items-center justify-between mt-3">
-                  <span className="text-xs text-gray-500">{CUSTOMER_STATUS_LABELS[customer.status]} · {customer.assignedUser?.name || "未分配"}</span>
+                  <span className="text-xs text-[var(--text-tertiary)]">{CUSTOMER_STATUS_LABELS[customer.status]} · {customer.assignedUser?.name || "未分配"}</span>
                   <div className="flex items-center gap-2">
-                    {customer.phone && <a href={`tel:${customer.phone}`} className="p-2 text-gray-400 hover:text-gray-600"><Phone className="w-4 h-4" /></a>}
-                    <Link href={`/customers/${customer.id}/edit`} className="p-2 text-gray-400 hover:text-gray-700"><Edit2 className="w-4 h-4" /></Link>
+                    {customer.phone && <a href={`tel:${customer.phone}`} className="p-2 text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]"><Phone className="w-4 h-4" /></a>}
+                    <Link href={`/customers/${customer.id}/edit`} className="p-2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"><Edit2 className="w-4 h-4" /></Link>
                     {canDelete(customer) && <button onClick={() => deleteCustomer(customer)} className="p-2 text-red-500 hover:text-red-700"><Trash2 className="w-4 h-4" /></button>}
                   </div>
                 </div>
@@ -283,13 +283,13 @@ function CustomersContent() {
       </div>
 
       {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between bg-white rounded-xl border border-gray-200 px-4 py-3">
-          <p className="text-xs text-gray-500">共 {pagination.total} 条，第 {pagination.page}/{pagination.totalPages} 页</p>
+        <div className="flex items-center justify-between bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] px-4 py-3">
+          <p className="text-xs text-[var(--text-tertiary)]">共 {pagination.total} 条，第 {pagination.page}/{pagination.totalPages} 页</p>
           <div className="flex items-center gap-2">
-            <button onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} className="p-1.5 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+            <button onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} className="p-1.5 rounded border border-[var(--border-strong)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] disabled:opacity-50 disabled:cursor-not-allowed">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <button onClick={() => setPage(Math.min(pagination.totalPages, page + 1))} disabled={page >= pagination.totalPages} className="p-1.5 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+            <button onClick={() => setPage(Math.min(pagination.totalPages, page + 1))} disabled={page >= pagination.totalPages} className="p-1.5 rounded border border-[var(--border-strong)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] disabled:opacity-50 disabled:cursor-not-allowed">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -301,7 +301,7 @@ function CustomersContent() {
 
 export default function CustomersPage() {
   return (
-    <Suspense fallback={<div className="text-center py-8 text-gray-500">加载中...</div>}>
+    <Suspense fallback={<div className="text-center py-8 text-[var(--text-tertiary)]">加载中...</div>}>
       <CustomersContent />
     </Suspense>
   );

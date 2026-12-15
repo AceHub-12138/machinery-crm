@@ -131,7 +131,7 @@ export default function AfterSalesDetailPage() {
   };
 
   if (error && !item) return <PageContainer variant="data"><p className="rounded border border-red-200 bg-red-50 p-3 text-red-700">{error}</p></PageContainer>;
-  if (!item) return <PageContainer variant="data"><p className="text-gray-500">加载中...</p></PageContainer>;
+  if (!item) return <PageContainer variant="data"><p className="text-[var(--text-tertiary)]">加载中...</p></PageContainer>;
 
   const editable = ["PENDING_DISPATCH", "DISPATCHED"].includes(item.status);
   const canDelete = (session?.user as { role?: string } | undefined)?.role === "SUPER_ADMIN";
@@ -140,7 +140,7 @@ export default function AfterSalesDetailPage() {
     <PageContainer variant="data" className="max-w-5xl space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-gray-500">售后服务工单</p>
+          <p className="text-sm text-[var(--text-tertiary)]">售后服务工单</p>
           <h1 className="text-xl font-semibold">{item.orderNo}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -164,7 +164,7 @@ export default function AfterSalesDetailPage() {
       <section className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-5 shadow-[var(--shadow-card)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-medium">基本信息</h2>
-          <span className="rounded-full bg-gray-100 px-3 py-1 text-sm">
+          <span className="rounded-full bg-[var(--surface-muted)] px-3 py-1 text-sm">
             {item.urgency === "URGENT" ? "紧急 · " : ""}
             {AFTER_SALES_STATUS_LABELS[item.status as keyof typeof AFTER_SALES_STATUS_LABELS]}
           </span>
@@ -222,15 +222,15 @@ export default function AfterSalesDetailPage() {
               {item.serviceAmount !== null && <Info label="服务金额（仅记录）" value={formatMoney(item.serviceAmount)} />}
             </div>
             <div className="mt-4">
-              <p className="text-sm text-gray-500">工单说明</p>
+              <p className="text-sm text-[var(--text-tertiary)]">工单说明</p>
               <p className="mt-1 whitespace-pre-wrap break-words text-sm">{item.description}</p>
             </div>
             <div className="mt-4">
-              <p className="text-sm text-gray-500">涉及配件</p>
+              <p className="text-sm text-[var(--text-tertiary)]">涉及配件</p>
               <div className="mt-1 flex flex-wrap gap-2">
                 {item.parts.length
                   ? item.parts.map((part: any) => <span key={part.id} className="rounded-full bg-orange-50 px-2 py-1 text-xs text-orange-700">{part.partName}</span>)
-                  : <span className="text-sm text-gray-500">未填写</span>}
+                  : <span className="text-sm text-[var(--text-tertiary)]">未填写</span>}
               </div>
             </div>
             {editable && <button type="button" onClick={() => setEditing(true)} className="mt-4 rounded border px-3 py-2 text-sm">编辑工单</button>}
@@ -277,7 +277,7 @@ export default function AfterSalesDetailPage() {
             <Info label="问题分类" value={item.problemCategory ? AFTER_SALES_PROBLEM_CATEGORY_LABELS[item.problemCategory as keyof typeof AFTER_SALES_PROBLEM_CATEGORY_LABELS] : "—"} />
             <Info label="满意度" value={item.satisfaction ? AFTER_SALES_SATISFACTION_LABELS[item.satisfaction as keyof typeof AFTER_SALES_SATISFACTION_LABELS] : "未评价"} />
             {item.otherReason && <Info label="其他原因" value={item.otherReason} />}
-            <p className="whitespace-pre-wrap break-words rounded bg-gray-50 p-3">{item.receiptContent || "—"}</p>
+            <p className="whitespace-pre-wrap break-words rounded bg-[var(--surface-muted)] p-3">{item.receiptContent || "—"}</p>
             {item.status === "COMPLETED" && <button onClick={() => void changeStatus("CLOSED")} className="rounded bg-[var(--brand-orange)] px-3 py-2 text-sm text-white">已上传签字附件，关闭工单</button>}
           </div>
         )}
@@ -285,7 +285,7 @@ export default function AfterSalesDetailPage() {
 
       <section className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-5 shadow-[var(--shadow-card)]">
         <h2 className="font-medium">客户签字附件</h2>
-        <p className="mt-1 text-xs text-gray-500">已完成工单上传客户签字纸质单照片或扫描件后，才能关闭。</p>
+        <p className="mt-1 text-xs text-[var(--text-tertiary)]">已完成工单上传客户签字纸质单照片或扫描件后，才能关闭。</p>
         <ErpAttachments entityType="AFTER_SALES_ORDER" entityId={item.id} />
       </section>
     </PageContainer>
@@ -293,5 +293,5 @@ export default function AfterSalesDetailPage() {
 }
 
 function Info({ label, value }: { label: string; value?: string | null }) {
-  return <div><p className="text-xs text-gray-500">{label}</p><p className="mt-1 break-words">{value || "—"}</p></div>;
+  return <div><p className="text-xs text-[var(--text-tertiary)]">{label}</p><p className="mt-1 break-words">{value || "—"}</p></div>;
 }

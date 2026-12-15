@@ -34,7 +34,7 @@ function ActionButton({
       title={label}
       onClick={onClick}
       className={cn(
-        "rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
+        "rounded-md p-1.5 text-[var(--text-tertiary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
         active && "bg-orange-50 text-[#ee7d2c] dark:bg-orange-500/10",
       )}
     >

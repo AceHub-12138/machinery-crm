@@ -87,7 +87,7 @@ const quickActions = {
 const movementMeta: Record<string, { label: string; className: string }> = {
   STOCK_IN: { label: "入库", className: "bg-green-100 text-green-700" },
   STOCK_OUT: { label: "出库", className: "bg-red-100 text-red-700" },
-  CHECK_ADJUST: { label: "盘点调整", className: "bg-gray-100 text-gray-600" },
+  CHECK_ADJUST: { label: "盘点调整", className: "bg-[var(--surface-muted)] text-[var(--text-secondary)]" },
   TRANSFER_IN: { label: "调拨入库", className: "bg-blue-100 text-blue-700" },
   TRANSFER_OUT: { label: "调拨出库", className: "bg-blue-100 text-blue-700" },
 };
@@ -337,7 +337,7 @@ export default function ErpDashboardPage() {
           ) : (
             <div className="space-y-2">
               {movementItems.map((item) => {
-                const meta = movementMeta[item.type] || { label: item.type, className: "bg-gray-100 text-gray-600" };
+                const meta = movementMeta[item.type] || { label: item.type, className: "bg-[var(--surface-muted)] text-[var(--text-secondary)]" };
                 return (
                   <div key={item.id} className="dashboard-subcard flex items-center justify-between gap-3 rounded-[var(--radius-sm)] px-4 py-3 backdrop-blur-md backdrop-saturate-[1.04]">
                     <div className="flex min-w-0 items-center gap-3">

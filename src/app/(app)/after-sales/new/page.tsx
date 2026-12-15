@@ -164,7 +164,7 @@ export default function NewAfterSalesOrderPage() {
     <PageContainer variant="data" className="max-w-4xl space-y-5">
       <div>
         <h1 className="text-xl font-semibold">新建售后工单</h1>
-        <p className="mt-1 text-sm text-gray-500">合同选择后会固化客户、合同编号和设备型号快照。</p>
+        <p className="mt-1 text-sm text-[var(--text-tertiary)]">合同选择后会固化客户、合同编号和设备型号快照。</p>
       </div>
       {error && <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <form onSubmit={submit} className="space-y-5 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-5 shadow-[var(--shadow-card)]">
@@ -175,7 +175,7 @@ export default function NewAfterSalesOrderPage() {
               aria-controls="after-sales-contract-options"
               aria-expanded={contractMenuOpen}
               aria-haspopup="dialog"
-              className="flex w-full items-center justify-between rounded border bg-white p-2 text-left text-sm"
+              className="flex w-full items-center justify-between rounded border bg-[var(--surface-solid)] p-2 text-left text-sm"
               id="after-sales-contract-trigger"
               onClick={() => {
                 if (contractMenuOpen) closeContractMenu();
@@ -183,16 +183,16 @@ export default function NewAfterSalesOrderPage() {
               }}
               type="button"
             >
-              <span className={selectedContract ? "text-gray-900" : "text-gray-500"}>
+              <span className={selectedContract ? "text-[var(--text-primary)]" : "text-[var(--text-tertiary)]"}>
                 {selectedContract
                   ? `${selectedContract.contractNo} · ${selectedContract.customer.companyName} · ${selectedContract.equipmentModel}`
                   : "请选择当前权限内的合同"}
               </span>
-              <span aria-hidden="true" className="ml-3 text-gray-500">⌄</span>
+              <span aria-hidden="true" className="ml-3 text-[var(--text-tertiary)]">⌄</span>
             </button>
             {contractMenuOpen && (
-              <div aria-label="选择合同" className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded border bg-white shadow-lg" id="after-sales-contract-options" role="dialog">
-                <div className="sticky top-0 z-10 border-b bg-white p-2 shadow-sm">
+              <div aria-label="选择合同" className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded border bg-[var(--surface-solid)] shadow-lg" id="after-sales-contract-options" role="dialog">
+                <div className="sticky top-0 z-10 border-b bg-[var(--surface-solid)] p-2 shadow-sm">
                   <input
                     autoFocus
                     onChange={(event) => setQuery(event.target.value)}
@@ -204,9 +204,9 @@ export default function NewAfterSalesOrderPage() {
                     className="w-full rounded border p-2 text-sm"
                   />
                 </div>
-                {contractLoading && <p className="px-3 py-2 text-sm text-gray-500">正在加载合同…</p>}
+                {contractLoading && <p className="px-3 py-2 text-sm text-[var(--text-tertiary)]">正在加载合同…</p>}
                 {!contractLoading && contractLoadError && <p className="px-3 py-2 text-sm text-red-700">{contractLoadError}</p>}
-                {!contractLoading && !contractLoadError && contracts.length === 0 && <p className="px-3 py-2 text-sm text-gray-500">没有符合条件的合同</p>}
+                {!contractLoading && !contractLoadError && contracts.length === 0 && <p className="px-3 py-2 text-sm text-[var(--text-tertiary)]">没有符合条件的合同</p>}
                 {!contractLoading && contracts.map((contract) => (
                   <button
                     className="block w-full border-b px-3 py-2 text-left text-sm last:border-b-0 hover:bg-orange-50"
@@ -221,7 +221,7 @@ export default function NewAfterSalesOrderPage() {
             )}
           </div>
           {selectedContract && (
-            <div className="mt-3 grid gap-2 rounded bg-gray-50 p-3 text-sm md:grid-cols-3">
+            <div className="mt-3 grid gap-2 rounded bg-[var(--surface-muted)] p-3 text-sm md:grid-cols-3">
               <span>客户：{selectedContract.customer.companyName}</span>
               <span>机型：{selectedContract.equipmentModel}</span>
               <span>销售：{selectedContract.salesUser?.name || "—"}</span>
@@ -273,7 +273,7 @@ export default function NewAfterSalesOrderPage() {
                 className="w-full rounded border p-2"
               />
               {partInput.trim() && (
-                <div className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded border bg-white shadow-lg" role="listbox">
+                <div className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded border bg-[var(--surface-solid)] shadow-lg" role="listbox">
                   {matchingParts.length > 0 ? matchingParts.map((part) => (
                     <button
                       className="block w-full border-b px-3 py-2 text-left text-sm last:border-b-0 hover:bg-orange-50"
@@ -284,7 +284,7 @@ export default function NewAfterSalesOrderPage() {
                     >
                       {part}
                     </button>
-                  )) : <p className="px-3 py-2 text-sm text-gray-500">无匹配配件，可直接加入作为新名称</p>}
+                  )) : <p className="px-3 py-2 text-sm text-[var(--text-tertiary)]">无匹配配件，可直接加入作为新名称</p>}
                 </div>
               )}
             </div>

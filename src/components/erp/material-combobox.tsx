@@ -97,22 +97,22 @@ export function MaterialCombobox({
     setActiveIndex(0);
   };
 
-  const dropdown = <div ref={dropdownRef} style={{ top: position.top, left: position.left, width: position.width, maxHeight: position.maxHeight }} className="fixed z-[100] flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl">
-    <div className="border-b border-gray-100 p-2">
+  const dropdown = <div ref={dropdownRef} style={{ top: position.top, left: position.left, width: position.width, maxHeight: position.maxHeight }} className="fixed z-[100] flex flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-solid)] shadow-xl">
+    <div className="border-b border-[var(--border)] p-2">
       <div className="relative">
-        <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+        <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-tertiary)]" />
         <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
           if (event.key === "ArrowDown") { event.preventDefault(); if (filtered.length) setActiveIndex((idx) => Math.min(idx + 1, filtered.length - 1)); }
           else if (event.key === "ArrowUp") { event.preventDefault(); if (filtered.length) setActiveIndex((idx) => Math.max(idx - 1, 0)); }
           else if (event.key === "Enter" && filtered[activeIndex]) { event.preventDefault(); choose(filtered[activeIndex].id); }
           else if (event.key === "Escape") { setOpen(false); setQuery(""); setActiveIndex(0); }
-        }} placeholder={placeholder} className="w-full rounded-md border border-gray-300 py-1.5 pl-8 pr-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+        }} placeholder={placeholder} className="w-full rounded-md border border-[var(--border-strong)] py-1.5 pl-8 pr-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
       </div>
     </div>
     <ul className="min-h-0 flex-1 overflow-auto py-1">
-      {filtered.length === 0 ? <li className="px-3 py-2 text-sm text-gray-400">未找到匹配的物料</li> : filtered.map((material, index) => <li key={material.id}><button type="button" onMouseEnter={() => setActiveIndex(index)} onClick={() => choose(material.id)} className={`w-full px-3 py-2 text-left text-sm hover:bg-gray-50 ${material.id === value || index === activeIndex ? "bg-gray-100 text-gray-900" : "text-gray-700"}`}><span className="font-medium">{material.code}</span><span className="text-gray-600"> - {material.name}</span>{material.spec && <span className="block text-xs text-gray-400">{material.spec}</span>}</button></li>)}
+      {filtered.length === 0 ? <li className="px-3 py-2 text-sm text-[var(--text-tertiary)]">未找到匹配的物料</li> : filtered.map((material, index) => <li key={material.id}><button type="button" onMouseEnter={() => setActiveIndex(index)} onClick={() => choose(material.id)} className={`w-full px-3 py-2 text-left text-sm hover:bg-[var(--surface-hover)] ${material.id === value || index === activeIndex ? "bg-[var(--surface-muted)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}><span className="font-medium">{material.code}</span><span className="text-[var(--text-secondary)]"> - {material.name}</span>{material.spec && <span className="block text-xs text-[var(--text-tertiary)]">{material.spec}</span>}</button></li>)}
     </ul>
-    {materials.length > maxVisible && !query.trim() && <p className="border-t border-gray-100 px-3 py-1.5 text-xs text-gray-400">仅显示前 {maxVisible} 条，输入关键词可精确筛选</p>}
+    {materials.length > maxVisible && !query.trim() && <p className="border-t border-[var(--border)] px-3 py-1.5 text-xs text-[var(--text-tertiary)]">仅显示前 {maxVisible} 条，输入关键词可精确筛选</p>}
   </div>;
 
   return (
@@ -121,22 +121,22 @@ export function MaterialCombobox({
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm text-left focus:outline-none focus:ring-2 focus:ring-gray-900"
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm text-left focus:outline-none focus:ring-2 focus:ring-gray-900"
       >
-        <span className={selected ? "text-gray-900 truncate" : "text-gray-400"}>
+        <span className={selected ? "text-[var(--text-primary)] truncate" : "text-[var(--text-tertiary)]"}>
           {selected ? optionLabel(selected) : "选择物料"}
         </span>
         <span className="flex items-center gap-1 shrink-0">
           {selected && (
             <X
-              className="w-3.5 h-3.5 text-gray-400 hover:text-gray-700"
+              className="w-3.5 h-3.5 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
               onClick={(event) => {
                 event.stopPropagation();
                 choose("");
               }}
             />
           )}
-          <ChevronDown className="w-4 h-4 text-gray-400" />
+          <ChevronDown className="w-4 h-4 text-[var(--text-tertiary)]" />
         </span>
       </button>
 

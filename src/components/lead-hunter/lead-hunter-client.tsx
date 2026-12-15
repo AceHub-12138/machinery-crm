@@ -12,13 +12,13 @@ import { PageContainer } from "@/components/layout/page-container";
 const cardClass = "rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)]";
 const primaryButtonClass = "rounded-[var(--radius-md)] bg-[var(--brand-orange)] px-4 py-2 text-sm text-white hover:bg-[var(--brand-orange-hover)] disabled:opacity-50";
 const secondaryButtonClass = "rounded-[var(--radius-md)] border border-[var(--border)] px-3 py-1.5 text-sm hover:bg-[var(--surface-hover)] disabled:opacity-50";
-const inputClass = "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-[#EE7D2C] focus:ring-2 focus:ring-[#EE7D2C]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
+const inputClass = "w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3 py-2 text-sm outline-none transition focus:border-[#EE7D2C] focus:ring-2 focus:ring-[#EE7D2C]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
 
 const TASK_STATUS_LABELS: Record<string, { text: string; className: string }> = {
   running: { text: "进行中", className: "bg-blue-50 text-blue-700" },
   done: { text: "已完成", className: "bg-emerald-50 text-emerald-700" },
   failed: { text: "失败", className: "bg-red-50 text-red-700" },
-  cancelled: { text: "已取消", className: "bg-gray-100 text-gray-600" },
+  cancelled: { text: "已取消", className: "bg-[var(--surface-muted)] text-[var(--text-secondary)]" },
 };
 
 const CANDIDATE_STATUS_LABELS: Record<string, { text: string; className: string }> = {
@@ -27,7 +27,7 @@ const CANDIDATE_STATUS_LABELS: Record<string, { text: string; className: string 
   NO_CONTACT: { text: "无联系方式-待反查", className: "bg-sky-50 text-sky-700" },
   LOOKING_UP: { text: "反查中", className: "bg-indigo-50 text-indigo-700" },
   LOOKUP_FOUND: { text: "反查成功", className: "bg-emerald-50 text-emerald-700" },
-  LOOKUP_FAILED: { text: "反查无果", className: "bg-gray-100 text-gray-600" },
+  LOOKUP_FAILED: { text: "反查无果", className: "bg-[var(--surface-muted)] text-[var(--text-secondary)]" },
   DISCARDED: { text: "低分归档", className: "bg-red-50 text-red-600" },
 };
 
@@ -125,7 +125,7 @@ function formatTime(value: string | null) {
 }
 
 function Badge({ status, labels }: { status: string; labels: Record<string, { text: string; className: string }> }) {
-  const label = labels[status] ?? { text: status, className: "bg-gray-100 text-gray-600" };
+  const label = labels[status] ?? { text: status, className: "bg-[var(--surface-muted)] text-[var(--text-secondary)]" };
   return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${label.className}`}>{label.text}</span>;
 }
 
@@ -305,7 +305,7 @@ export function LeadHunterClient() {
     <PageContainer variant="data" className="space-y-5">
       <div>
         <h1 className="text-xl font-semibold">获客助手</h1>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-[var(--text-tertiary)]">
           按目标客户描述自动「AI 关键词 → 百度搜索 → AI 评分」，评分达标的公司人工确认后入池 AI 线索池，并按省份自动分配给对应销售。
         </p>
       </div>
@@ -368,7 +368,7 @@ export function LeadHunterClient() {
             <button type="button" className={primaryButtonClass} disabled={busy || form.goal.trim().length < 5} onClick={() => void createTask()}>
               创建并开始执行
             </button>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-[var(--text-tertiary)]">
               {fakeSearchMode
                 ? "当前为演示假搜索模式：不消耗百度额度，返回固定样例数据。"
                 : "真实搜索：每次任务约消耗百度搜索「轮数 × 每轮关键词数(3~5)」次，请留意每日免费额度。"}
@@ -386,11 +386,11 @@ export function LeadHunterClient() {
         </div>
         <div className="mt-3 overflow-x-auto">
           {tasks.length < 1 ? (
-            <p className="py-6 text-center text-sm text-gray-500">还没有任务，先在上面创建一个。</p>
+            <p className="py-6 text-center text-sm text-[var(--text-tertiary)]">还没有任务，先在上面创建一个。</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[var(--border)] text-left text-xs text-gray-500">
+                <tr className="border-b border-[var(--border)] text-left text-xs text-[var(--text-tertiary)]">
                   <th className="py-2 pr-3 font-medium">状态</th>
                   <th className="py-2 pr-3 font-medium">目标客户描述</th>
                   <th className="py-2 pr-3 font-medium">候选/入池</th>
@@ -409,7 +409,7 @@ export function LeadHunterClient() {
                       {task.error && <p className="text-xs text-red-600">{task.error}</p>}
                     </td>
                     <td className="py-2 pr-3">{task._count.candidates} / {task.admittedCount}</td>
-                    <td className="py-2 pr-3 whitespace-nowrap text-gray-500">{formatTime(task.createdAt)}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap text-[var(--text-tertiary)]">{formatTime(task.createdAt)}</td>
                     <td className="py-2">
                       <div className="flex gap-2">
                         <button type="button" className={secondaryButtonClass} onClick={() => selectTask(task.id)}>查看详情</button>
@@ -444,7 +444,7 @@ export function LeadHunterClient() {
               )}
             </div>
           </div>
-          <p className="mt-1 text-sm text-gray-500">{detail.task.config.goal}</p>
+          <p className="mt-1 text-sm text-[var(--text-tertiary)]">{detail.task.config.goal}</p>
           {detail.task.error && <p className="mt-2 rounded-lg border border-red-200 bg-red-50/60 p-3 text-sm text-red-700">{detail.task.error}</p>}
 
           {/* 轮次进展 */}
@@ -455,12 +455,12 @@ export function LeadHunterClient() {
                 : `共 ${progress?.roundSummaries.length ?? 0} 轮`}
             </p>
             {progress?.currentKeywords && progress.currentKeywords.length > 0 && (
-              <p className="mt-1 text-xs text-gray-500">当前关键词：{progress.currentKeywords.join("、")}</p>
+              <p className="mt-1 text-xs text-[var(--text-tertiary)]">当前关键词：{progress.currentKeywords.join("、")}</p>
             )}
             {progress && progress.roundSummaries.length > 0 && (
               <table className="mt-2 w-full text-xs">
                 <thead>
-                  <tr className="text-left text-gray-500">
+                  <tr className="text-left text-[var(--text-tertiary)]">
                     <th className="py-1 pr-3 font-medium">轮次</th>
                     <th className="py-1 pr-3 font-medium">关键词</th>
                     <th className="py-1 pr-3 font-medium">候选</th>
@@ -498,13 +498,13 @@ export function LeadHunterClient() {
           </div>
           <div className="mt-2 overflow-x-auto">
             {candidates.length < 1 ? (
-              <p className="py-6 text-center text-sm text-gray-500">
+              <p className="py-6 text-center text-sm text-[var(--text-tertiary)]">
                 {detail.task.status === "running" ? "正在搜索，候选会实时出现在这里…" : "该任务没有产出候选。"}
               </p>
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--border)] text-left text-xs text-gray-500">
+                  <tr className="border-b border-[var(--border)] text-left text-xs text-[var(--text-tertiary)]">
                     <th className="py-2 pr-2 font-medium"><span className="sr-only">勾选</span></th>
                     <th className="py-2 pr-3 font-medium">公司</th>
                     <th className="py-2 pr-3 font-medium">评分</th>
@@ -535,11 +535,11 @@ export function LeadHunterClient() {
                             : candidate.companyName}
                         </td>
                         <td className="py-2 pr-3 font-medium">{candidate.score ?? "—"}</td>
-                        <td className="max-w-64 py-2 pr-3 text-xs text-gray-500">{candidate.scoreReason ?? "—"}</td>
+                        <td className="max-w-64 py-2 pr-3 text-xs text-[var(--text-tertiary)]">{candidate.scoreReason ?? "—"}</td>
                         <td className="py-2 pr-3 whitespace-nowrap">{candidate.phone ?? "—"}</td>
-                        <td className="py-2 pr-3 whitespace-nowrap text-gray-500">{[candidate.province, candidate.city].filter(Boolean).join(" ") || "—"}</td>
+                        <td className="py-2 pr-3 whitespace-nowrap text-[var(--text-tertiary)]">{[candidate.province, candidate.city].filter(Boolean).join(" ") || "—"}</td>
                         <td className="py-2 pr-3"><Badge status={candidate.status} labels={CANDIDATE_STATUS_LABELS} /></td>
-                        <td className="py-2 text-gray-500">{candidate.round ?? "—"}</td>
+                        <td className="py-2 text-[var(--text-tertiary)]">{candidate.round ?? "—"}</td>
                       </tr>
                     );
                   })}

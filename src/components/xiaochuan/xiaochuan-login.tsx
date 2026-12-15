@@ -133,7 +133,7 @@ export function XiaochuanLogin() {
                   autoComplete="username"
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
-                  className="h-12 w-full rounded-md border border-gray-300 bg-white px-3.5 text-sm text-gray-900 outline-none transition focus:border-[#EE7D2C] focus:ring-2 focus:ring-[#EE7D2C]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                  className="h-12 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[#EE7D2C] focus:ring-2 focus:ring-[#EE7D2C]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                   placeholder="请输入账号"
                   required
                 />
@@ -151,7 +151,7 @@ export function XiaochuanLogin() {
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="h-12 w-full rounded-md border border-gray-300 bg-white px-3.5 pr-12 text-sm text-gray-900 outline-none transition focus:border-[#EE7D2C] focus:ring-2 focus:ring-[#EE7D2C]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="h-12 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3.5 pr-12 text-sm text-[var(--text-primary)] outline-none transition focus:border-[#EE7D2C] focus:ring-2 focus:ring-[#EE7D2C]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                     placeholder="请输入密码"
                     required
                   />
@@ -172,7 +172,7 @@ export function XiaochuanLogin() {
                   type="checkbox"
                   checked={remember}
                   onChange={(event) => setRemember(event.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 accent-[#EE7D2C]"
+                  className="h-4 w-4 rounded border-[var(--border-strong)] accent-[#EE7D2C]"
                 />
                 记住账号
               </label>

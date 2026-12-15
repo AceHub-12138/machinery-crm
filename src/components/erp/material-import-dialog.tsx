@@ -215,21 +215,21 @@ export function MaterialImportDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={resetAndClose}>
-      <div className="flex h-[82vh] w-[90vw] max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-xl" onClick={(event) => event.stopPropagation()}>
-        <div className="flex items-start justify-between gap-4 border-b border-gray-200 p-5">
+      <div className="flex h-[82vh] w-[90vw] max-w-6xl flex-col overflow-hidden rounded-xl bg-[var(--surface-solid)] shadow-xl" onClick={(event) => event.stopPropagation()}>
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] p-5">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Excel 导入物料</h2>
-            <p className="mt-1 text-xs text-gray-500">只导入物料基础信息，不修改库存数量，不生成出入库流水。</p>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Excel 导入物料</h2>
+            <p className="mt-1 text-xs text-[var(--text-tertiary)]">只导入物料基础信息，不修改库存数量，不生成出入库流水。</p>
           </div>
-          <button onClick={resetAndClose} className="text-gray-400 hover:text-gray-700">
+          <button onClick={resetAndClose} className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
-            <label className="flex min-w-[260px] flex-1 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
-              <Upload className="h-4 w-4 text-gray-400" />
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3">
+            <label className="flex min-w-[260px] flex-1 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3 py-2 text-sm">
+              <Upload className="h-4 w-4 text-[var(--text-tertiary)]" />
               <input
                 type="file"
                 accept=".xlsx,.xls"
@@ -239,7 +239,7 @@ export function MaterialImportDialog({
             </label>
             <button
               onClick={downloadMaterialImportTemplate}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
             >
               <FileDown className="h-4 w-4" />下载模板
             </button>
@@ -261,61 +261,61 @@ export function MaterialImportDialog({
 
           {summary && (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <div className="rounded-lg border border-gray-200 p-3 text-sm">
-                <p className="text-xs text-gray-500">新增</p>
-                <p className="mt-1 font-semibold text-gray-900">{summary.create}</p>
+              <div className="rounded-lg border border-[var(--border)] p-3 text-sm">
+                <p className="text-xs text-[var(--text-tertiary)]">新增</p>
+                <p className="mt-1 font-semibold text-[var(--text-primary)]">{summary.create}</p>
               </div>
-              <div className="rounded-lg border border-gray-200 p-3 text-sm">
-                <p className="text-xs text-gray-500">更新</p>
-                <p className="mt-1 font-semibold text-gray-900">{summary.update}</p>
+              <div className="rounded-lg border border-[var(--border)] p-3 text-sm">
+                <p className="text-xs text-[var(--text-tertiary)]">更新</p>
+                <p className="mt-1 font-semibold text-[var(--text-primary)]">{summary.update}</p>
               </div>
-              <div className="rounded-lg border border-gray-200 p-3 text-sm">
-                <p className="text-xs text-gray-500">缺少图号待处理</p>
+              <div className="rounded-lg border border-[var(--border)] p-3 text-sm">
+                <p className="text-xs text-[var(--text-tertiary)]">缺少图号待处理</p>
                 <p className="mt-1 font-semibold text-amber-700">{summary.missingCode}</p>
               </div>
-              <div className="rounded-lg border border-gray-200 p-3 text-sm">
-                <p className="text-xs text-gray-500">错误</p>
+              <div className="rounded-lg border border-[var(--border)] p-3 text-sm">
+                <p className="text-xs text-[var(--text-tertiary)]">错误</p>
                 <p className="mt-1 font-semibold text-red-700">{summary.error}</p>
               </div>
-              <div className="rounded-lg border border-gray-200 p-3 text-sm">
-                <p className="text-xs text-gray-500">总行数</p>
-                <p className="mt-1 font-semibold text-gray-900">{summary.total}</p>
+              <div className="rounded-lg border border-[var(--border)] p-3 text-sm">
+                <p className="text-xs text-[var(--text-tertiary)]">总行数</p>
+                <p className="mt-1 font-semibold text-[var(--text-primary)]">{summary.total}</p>
               </div>
             </div>
           )}
 
           {rows.length > 0 && (
-            <div className="overflow-x-auto rounded-lg border border-gray-200">
+            <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
               <table className="w-full min-w-[1100px] text-sm">
-                <thead className="bg-gray-50">
+                <thead className="bg-[var(--surface-muted)]">
                   <tr>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">行号</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">处理结果</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">图号/编号</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">名称</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">分类</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">规格</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">单位</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">待处理方式</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">错误原因</th>
+                    <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">行号</th>
+                    <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">处理结果</th>
+                    <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">图号/编号</th>
+                    <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">名称</th>
+                    <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">分类</th>
+                    <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">规格</th>
+                    <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">单位</th>
+                    <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">待处理方式</th>
+                    <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">错误原因</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((row) => {
                     const materialChoices = uniqueMaterials([...(row.suggestedMatches || []), ...materials]);
                     return (
-                      <tr key={row.rowNumber} className="border-t border-gray-100">
-                        <td className="px-3 py-2 text-gray-500">{row.rowNumber}</td>
+                      <tr key={row.rowNumber} className="border-t border-[var(--border)]">
+                        <td className="px-3 py-2 text-[var(--text-tertiary)]">{row.rowNumber}</td>
                         <td className="px-3 py-2">
                           <span className={`rounded-full px-2 py-0.5 text-xs ${statusClass(row.status)}`}>
                             {row.actionLabel}
                           </span>
                         </td>
                         <td className="px-3 py-2 font-mono text-xs">{row.code || "-"}</td>
-                        <td className="px-3 py-2 font-medium text-gray-900">{row.name || "-"}</td>
-                        <td className="px-3 py-2 text-gray-600">{row.categoryName || "-"}</td>
-                        <td className="px-3 py-2 text-gray-600">{row.spec || "-"}</td>
-                        <td className="px-3 py-2 text-gray-600">{row.unit || "-"}</td>
+                        <td className="px-3 py-2 font-medium text-[var(--text-primary)]">{row.name || "-"}</td>
+                        <td className="px-3 py-2 text-[var(--text-secondary)]">{row.categoryName || "-"}</td>
+                        <td className="px-3 py-2 text-[var(--text-secondary)]">{row.spec || "-"}</td>
+                        <td className="px-3 py-2 text-[var(--text-secondary)]">{row.unit || "-"}</td>
                         <td className="px-3 py-2">
                           {row.status === "MISSING_CODE" ? (
                             <div className="min-w-[340px] space-y-2">
@@ -362,11 +362,11 @@ export function MaterialImportDialog({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-gray-200 p-4">
+        <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] p-4">
           {unresolvedMissingRows.length > 0 && (
             <span className="mr-auto text-xs text-amber-700">还有 {unresolvedMissingRows.length} 行缺少图号/编号需要选择处理方式</span>
           )}
-          <button onClick={resetAndClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">关闭</button>
+          <button onClick={resetAndClose} className="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]">关闭</button>
           <button
             onClick={confirmImport}
             disabled={rows.length === 0 || unresolvedMissingRows.length > 0 || confirming}

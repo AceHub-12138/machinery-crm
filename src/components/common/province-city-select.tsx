@@ -5,7 +5,7 @@ import { PROVINCE_CITY_MAP, PROVINCE_OPTIONS } from "@/lib/region-data";
 type Territory = { province: string; cities: string[] };
 
 const baseCls =
-  "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:bg-gray-100 disabled:text-gray-400";
+  "w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:bg-[var(--surface-muted)] disabled:text-[var(--text-tertiary)]";
 
 /**
  * 省 → 市 级联选择。
@@ -48,7 +48,7 @@ export function ProvinceCitySelect({
   return (
     <>
       <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">省份 *</label>
+        <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">省份 *</label>
         <select
           value={province}
           disabled={disabled}
@@ -64,7 +64,7 @@ export function ProvinceCitySelect({
         </select>
       </div>
       <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">城市</label>
+        <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">城市</label>
         <select
           value={city}
           disabled={cityDisabled}

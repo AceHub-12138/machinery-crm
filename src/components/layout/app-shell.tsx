@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="relative isolate min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)] transition-colors print:bg-white print:text-black">
+    <div className="relative isolate min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)] transition-colors print:bg-[var(--surface-solid)] print:text-black">
       <div
         aria-hidden="true"
         className="sidebar-backdrop-glow pointer-events-none fixed inset-y-0 left-0 z-0 hidden w-[360px] md:block print:hidden"

@@ -363,8 +363,8 @@ export default function BomPage() {
     <PageContainer variant="data" className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">整机用料清单</h1>
-          <p className="text-sm text-gray-500 mt-1">用于维护每台机床生产所需的标准物料，原行业术语为 BOM。</p>
+          <h1 className="text-xl font-semibold text-[var(--text-primary)]">整机用料清单</h1>
+          <p className="text-sm text-[var(--text-tertiary)] mt-1">用于维护每台机床生产所需的标准物料，原行业术语为 BOM。</p>
         </div>
         {canEdit && (
           <button
@@ -378,19 +378,19 @@ export default function BomPage() {
 
       <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)]">
         <div className="relative flex-1 min-w-[240px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]" />
           <input
             type="text"
             placeholder="搜索产品型号 / 名称..."
             value={search}
             onChange={(event) => { setSearch(event.target.value); setPage(1); }}
-            className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+            className="w-full pl-9 pr-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
           />
         </div>
         <select
           value={active}
           onChange={(event) => { setActive(event.target.value); setPage(1); }}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
         >
           <option value="1">仅启用</option>
           <option value="">全部版本</option>
@@ -401,20 +401,20 @@ export default function BomPage() {
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.05fr)_minmax(380px,0.95fr)] gap-4">
         <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] shadow-[var(--shadow-card)]">
           {loading ? (
-            <p className="text-center py-8 text-sm text-gray-500">加载中...</p>
+            <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">加载中...</p>
           ) : boms.length === 0 ? (
-            <p className="text-center py-8 text-sm text-gray-500">暂无整机用料清单</p>
+            <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">暂无整机用料清单</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 border-b border-[var(--border)] bg-[var(--surface-muted)]">
                   <tr>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">产品</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">版本</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">物料数</th>
-                    <th className="text-center px-4 py-3 font-medium text-gray-600">状态</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">更新</th>
-                    <th className="text-center px-4 py-3 font-medium text-gray-600">操作</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">产品</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">版本</th>
+                    <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">物料数</th>
+                    <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">状态</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">更新</th>
+                    <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">操作</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -425,29 +425,29 @@ export default function BomPage() {
                       onClick={() => loadDetail(bom.id)}
                     >
                       <td className="px-4 py-3">
-                        <p className="font-medium text-gray-900">{productLabel(bom.product)}</p>
-                        <p className="text-xs text-gray-500">{bom.remark || "-"}</p>
+                        <p className="font-medium text-[var(--text-primary)]">{productLabel(bom.product)}</p>
+                        <p className="text-xs text-[var(--text-tertiary)]">{bom.remark || "-"}</p>
                       </td>
                       <td className="px-4 py-3 font-mono text-xs">{bom.version}</td>
                       <td className="px-4 py-3 text-right">{bom.items?.length || 0}</td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${bom.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${bom.isActive ? "bg-green-100 text-green-700" : "bg-[var(--surface-muted)] text-[var(--text-tertiary)]"}`}>
                           {bom.isActive ? "启用" : "停用"}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-gray-500">{new Date(bom.updatedAt).toLocaleDateString("zh-CN")}</td>
+                      <td className="px-4 py-3 text-[var(--text-tertiary)]">{new Date(bom.updatedAt).toLocaleDateString("zh-CN")}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-2">
-                          <button onClick={(event) => { event.stopPropagation(); loadDetail(bom.id); }} className="text-gray-400 hover:text-gray-700">
+                          <button onClick={(event) => { event.stopPropagation(); loadDetail(bom.id); }} className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">
                             <Eye className="w-4 h-4" />
                           </button>
                           {canEdit && (
                             <>
-                              <button onClick={(event) => { event.stopPropagation(); openEdit(bom.id); }} className="text-gray-400 hover:text-gray-700">
+                              <button onClick={(event) => { event.stopPropagation(); openEdit(bom.id); }} className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">
                                 <Pencil className="w-4 h-4" />
                               </button>
                               {bom.isActive && (
-                                <button onClick={(event) => { event.stopPropagation(); disableBom(bom.id); }} className="text-gray-400 hover:text-red-600">
+                                <button onClick={(event) => { event.stopPropagation(); disableBom(bom.id); }} className="text-[var(--text-tertiary)] hover:text-red-600">
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               )}
@@ -466,27 +466,27 @@ export default function BomPage() {
         <div className="space-y-4">
           <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)]">
             {!selectedId ? (
-              <p className="text-sm text-gray-500 text-center py-8">选择一张清单查看明细</p>
+              <p className="text-sm text-[var(--text-tertiary)] text-center py-8">选择一张清单查看明细</p>
             ) : detailLoading ? (
-              <p className="text-sm text-gray-500 text-center py-8">明细加载中...</p>
+              <p className="text-sm text-[var(--text-tertiary)] text-center py-8">明细加载中...</p>
             ) : detail ? (
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-semibold text-gray-900">{productModel(detail.product)} 用料清单</h2>
-                    <p className="text-xs text-gray-500 mt-1">版本 {detail.version} · {detail.isActive ? "启用" : "停用"}</p>
-                    <p className="mt-1 text-xs text-gray-500">零件包是分组；缩进的子物料数量会与零件包数量、生产台数相乘，用于工单缺料测算。</p>
+                    <h2 className="text-base font-semibold text-[var(--text-primary)]">{productModel(detail.product)} 用料清单</h2>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-1">版本 {detail.version} · {detail.isActive ? "启用" : "停用"}</p>
+                    <p className="mt-1 text-xs text-[var(--text-tertiary)]">零件包是分组；缩进的子物料数量会与零件包数量、生产台数相乘，用于工单缺料测算。</p>
                   </div>
-                  <Boxes className="w-5 h-5 text-gray-400" />
+                  <Boxes className="w-5 h-5 text-[var(--text-tertiary)]" />
                 </div>
 
-                <div className="max-h-[65vh] overflow-auto rounded-lg border border-gray-200">
+                <div className="max-h-[65vh] overflow-auto rounded-lg border border-[var(--border)]">
                   <table className="w-full text-sm">
-                    <thead className="sticky top-0 z-10 border-b border-gray-200 bg-gray-50">
+                    <thead className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--surface-muted)]">
                       <tr>
-                        <th className="text-left px-3 py-2 font-medium text-gray-600">物料</th>
-                        <th className="text-right px-3 py-2 font-medium text-gray-600">单台用量</th>
-                        <th className="text-center px-3 py-2 font-medium text-gray-600">结构</th>
+                        <th className="text-left px-3 py-2 font-medium text-[var(--text-secondary)]">物料</th>
+                        <th className="text-right px-3 py-2 font-medium text-[var(--text-secondary)]">单台用量</th>
+                        <th className="text-center px-3 py-2 font-medium text-[var(--text-secondary)]">结构</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -494,13 +494,13 @@ export default function BomPage() {
                         const hasChildren = detail.items.some((candidate: any) => candidate.parentItemId === item.id);
                         const depth = Math.max(Number(item.level || 1) - 1, 0);
                         return (
-                        <tr key={item.id} className="border-b border-gray-100">
+                        <tr key={item.id} className="border-b border-[var(--border)]">
                           <td className="px-3 py-2" style={{ paddingLeft: 12 + depth * 20 }}>
-                            <p className="font-medium text-gray-900">{item.material?.name}</p>
-                            <p className="text-xs text-gray-500">{item.material?.code} {item.material?.spec || ""}</p>
+                            <p className="font-medium text-[var(--text-primary)]">{item.material?.name}</p>
+                            <p className="text-xs text-[var(--text-tertiary)]">{item.material?.code} {item.material?.spec || ""}</p>
                           </td>
                           <td className="px-3 py-2 text-right">{quantity(item.quantity)} {item.material?.unit}</td>
-                          <td className="px-3 py-2 text-center"><span className={`rounded px-1.5 py-0.5 text-[11px] ${hasChildren ? "bg-blue-50 text-blue-700" : depth > 0 ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-600"}`}>{hasChildren ? "零件包" : depth > 0 ? "子物料" : "整机物料"}</span></td>
+                          <td className="px-3 py-2 text-center"><span className={`rounded px-1.5 py-0.5 text-[11px] ${hasChildren ? "bg-blue-50 text-blue-700" : depth > 0 ? "bg-amber-50 text-amber-700" : "bg-[var(--surface-muted)] text-[var(--text-secondary)]"}`}>{hasChildren ? "零件包" : depth > 0 ? "子物料" : "整机物料"}</span></td>
                         </tr>
                         );
                       })}
@@ -517,30 +517,30 @@ export default function BomPage() {
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">
           <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-40">上一页</button>
-          <span className="text-sm text-gray-500">第 {page} / {pagination.totalPages} 页</span>
+          <span className="text-sm text-[var(--text-tertiary)]">第 {page} / {pagination.totalPages} 页</span>
           <button onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))} disabled={page >= pagination.totalPages} className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-40">下一页</button>
         </div>
       )}
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowModal(false)}>
-          <div className="flex h-[82vh] max-h-[85vh] w-[80vw] max-w-[1100px] flex-col overflow-hidden rounded-xl bg-white shadow-xl" onClick={(event) => event.stopPropagation()}>
-            <div className="flex items-start justify-between gap-4 border-b border-gray-200 p-6">
+          <div className="flex h-[82vh] max-h-[85vh] w-[80vw] max-w-[1100px] flex-col overflow-hidden rounded-xl bg-[var(--surface-solid)] shadow-xl" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] p-6">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">{editId ? "编辑整机清单" : "新建整机清单"}</h2>
-                <p className="text-xs text-gray-500 mt-1">先选择产品型号，再批量加入物料并填写单台用量。</p>
+                <h2 className="text-lg font-semibold text-[var(--text-primary)]">{editId ? "编辑整机清单" : "新建整机清单"}</h2>
+                <p className="text-xs text-[var(--text-tertiary)] mt-1">先选择产品型号，再批量加入物料并填写单台用量。</p>
               </div>
-              <button onClick={() => setShowModal(false)} className="text-sm text-gray-500 hover:text-gray-900">关闭</button>
+              <button onClick={() => setShowModal(false)} className="text-sm text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">关闭</button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-gray-600 mb-1">产品型号 *</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">产品型号 *</label>
                   <select
                     value={form.productId}
                     onChange={(event) => setForm((current) => ({ ...current, productId: event.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm"
                   >
                     <option value="">请选择产品型号</option>
                     {products.map((product) => (
@@ -549,30 +549,30 @@ export default function BomPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">版本 *</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">版本 *</label>
                   <input
                     value={form.version}
                     onChange={(event) => setForm((current) => ({ ...current, version: event.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm"
                   />
                 </div>
-                <label className="flex items-center gap-2 text-sm text-gray-700 pt-6">
+                <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] pt-6">
                   <input
                     type="checkbox"
                     checked={form.isActive}
                     onChange={(event) => setForm((current) => ({ ...current, isActive: event.target.checked }))}
-                    className="rounded border-gray-300"
+                    className="rounded border-[var(--border-strong)]"
                   />
                   设为启用版本
                 </label>
               </div>
 
               <div className="mb-4">
-                <label className="block text-xs font-medium text-gray-600 mb-1">备注</label>
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">备注</label>
                 <input
                   value={form.remark}
                   onChange={(event) => setForm((current) => ({ ...current, remark: event.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm"
                   placeholder="例如：BK5030 标准配置"
                 />
               </div>
@@ -580,34 +580,34 @@ export default function BomPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-semibold text-gray-700">清单明细</h3>
-                    <p className="text-xs text-gray-500 mt-0.5">已加入 {form.items.length} 项物料</p>
+                    <h3 className="text-sm font-semibold text-[var(--text-secondary)]">清单明细</h3>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-0.5">已加入 {form.items.length} 项物料</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={() => openMaterialPicker("", true)} className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"><Plus className="w-4 h-4" />新建零件包分组</button>
-                    <button onClick={() => openMaterialPicker()} className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"><Plus className="w-4 h-4" />批量选择物料</button>
+                    <button onClick={() => openMaterialPicker("", true)} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"><Plus className="w-4 h-4" />新建零件包分组</button>
+                    <button onClick={() => openMaterialPicker()} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"><Plus className="w-4 h-4" />批量选择物料</button>
                   </div>
                 </div>
 
                 {form.items.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-gray-300 py-10 text-center text-sm text-gray-500">
+                  <div className="rounded-lg border border-dashed border-[var(--border-strong)] py-10 text-center text-sm text-[var(--text-tertiary)]">
                     请选择产品型号后，点击“批量选择物料”加入清单。
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-lg border border-gray-200">
+                  <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
                     <table className="w-full min-w-[820px] text-sm">
-                      <thead className="bg-gray-50">
+                      <thead className="bg-[var(--surface-muted)]">
                         <tr>
-                          <th className="px-3 py-2 text-left font-medium text-gray-600">物料编号</th>
-                          <th className="px-3 py-2 text-left font-medium text-gray-600">物料名称</th>
-                          <th className="px-3 py-2 text-left font-medium text-gray-600">分类</th>
-                          <th className="px-3 py-2 text-left font-medium text-gray-600">规格</th>
-                          <th className="px-3 py-2 text-left font-medium text-gray-600">单位</th>
-                          <th className="px-3 py-2 text-right font-medium text-gray-600">
+                          <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">物料编号</th>
+                          <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">物料名称</th>
+                          <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">分类</th>
+                          <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">规格</th>
+                          <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">单位</th>
+                          <th className="px-3 py-2 text-right font-medium text-[var(--text-secondary)]">
                             单台用量
-                            <span className="block text-[11px] font-normal text-gray-400">生产一台整机需要消耗该物料的数量，默认 1。</span>
+                            <span className="block text-[11px] font-normal text-[var(--text-tertiary)]">生产一台整机需要消耗该物料的数量，默认 1。</span>
                           </th>
-                          <th className="px-3 py-2 text-center font-medium text-gray-600">操作</th>
+                          <th className="px-3 py-2 text-center font-medium text-[var(--text-secondary)]">操作</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -619,17 +619,17 @@ export default function BomPage() {
                           const integerUnit = ["件", "个", "台", "套", "包", "组", "根"].includes(material?.unit || "件");
                           const depth = lineDepth(item);
                           return (
-                            <tr key={item.clientKey} className="border-t border-gray-100">
+                            <tr key={item.clientKey} className="border-t border-[var(--border)]">
                               <td className="px-3 py-2 font-mono text-xs">{material?.code || "-"}</td>
-                              <td className="px-3 py-2 font-medium text-gray-900"><div className="flex items-center gap-1" style={{ paddingLeft: depth * 20 }}>{isGroup ? <button onClick={() => setCollapsedKeys((current) => { const next = new Set(current); if (next.has(item.clientKey)) next.delete(item.clientKey); else next.add(item.clientKey); return next; })}>{collapsedKeys.has(item.clientKey) ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</button> : <span className="w-5" />}{material?.name || "未选择物料"}{isGroup && <span className="ml-1 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] text-blue-700">虚拟零件包</span>}</div></td>
-                              <td className="px-3 py-2 text-gray-600">{material?.category?.name || "-"}</td>
-                              <td className="px-3 py-2 text-gray-600">{material?.spec || "-"}</td>
-                              <td className="px-3 py-2 text-gray-600">{material?.unit || "件"}</td>
+                              <td className="px-3 py-2 font-medium text-[var(--text-primary)]"><div className="flex items-center gap-1" style={{ paddingLeft: depth * 20 }}>{isGroup ? <button onClick={() => setCollapsedKeys((current) => { const next = new Set(current); if (next.has(item.clientKey)) next.delete(item.clientKey); else next.add(item.clientKey); return next; })}>{collapsedKeys.has(item.clientKey) ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</button> : <span className="w-5" />}{material?.name || "未选择物料"}{isGroup && <span className="ml-1 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] text-blue-700">虚拟零件包</span>}</div></td>
+                              <td className="px-3 py-2 text-[var(--text-secondary)]">{material?.category?.name || "-"}</td>
+                              <td className="px-3 py-2 text-[var(--text-secondary)]">{material?.spec || "-"}</td>
+                              <td className="px-3 py-2 text-[var(--text-secondary)]">{material?.unit || "件"}</td>
                               <td className="px-3 py-2 text-right">
-                                <div className="inline-flex items-center overflow-hidden rounded-lg border border-gray-300"><button type="button" onClick={() => updateLine(index, "quantity", String(Math.max(1, Number(item.quantity || 1) - (integerUnit ? 1 : 0.01))))} className="px-2 py-2 hover:bg-gray-50">−</button><input type="number" min="1" step={integerUnit ? "1" : "0.01"} value={item.quantity} onChange={(event) => updateLine(index, "quantity", event.target.value)} className="w-20 border-x border-gray-300 px-2 py-2 text-right text-sm outline-none" /><button type="button" onClick={() => updateLine(index, "quantity", String(Number(item.quantity || 0) + (integerUnit ? 1 : 0.01)))} className="px-2 py-2 hover:bg-gray-50">+</button></div>
+                                <div className="inline-flex items-center overflow-hidden rounded-lg border border-[var(--border-strong)]"><button type="button" onClick={() => updateLine(index, "quantity", String(Math.max(1, Number(item.quantity || 1) - (integerUnit ? 1 : 0.01))))} className="px-2 py-2 hover:bg-[var(--surface-hover)]">−</button><input type="number" min="1" step={integerUnit ? "1" : "0.01"} value={item.quantity} onChange={(event) => updateLine(index, "quantity", event.target.value)} className="w-20 border-x border-[var(--border-strong)] px-2 py-2 text-right text-sm outline-none" /><button type="button" onClick={() => updateLine(index, "quantity", String(Number(item.quantity || 0) + (integerUnit ? 1 : 0.01)))} className="px-2 py-2 hover:bg-[var(--surface-hover)]">+</button></div>
                               </td>
                               <td className="px-3 py-2 text-center">
-                                <div className="inline-flex items-center gap-2"><button title="上移" onClick={() => moveLine(index, -1)} className="text-gray-400 hover:text-gray-900"><ArrowUp className="h-4 w-4" /></button><button title="下移" onClick={() => moveLine(index, 1)} className="text-gray-400 hover:text-gray-900"><ArrowDown className="h-4 w-4" /></button>{canHaveChildren && <button title="向零件包添加子物料" onClick={() => openMaterialPicker(item.clientKey)} className="text-blue-600 hover:text-blue-800"><Plus className="h-4 w-4" /></button>}<button title="删除" onClick={() => removeLine(index)} className="text-gray-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button></div>
+                                <div className="inline-flex items-center gap-2"><button title="上移" onClick={() => moveLine(index, -1)} className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"><ArrowUp className="h-4 w-4" /></button><button title="下移" onClick={() => moveLine(index, 1)} className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"><ArrowDown className="h-4 w-4" /></button>{canHaveChildren && <button title="向零件包添加子物料" onClick={() => openMaterialPicker(item.clientKey)} className="text-blue-600 hover:text-blue-800"><Plus className="h-4 w-4" /></button>}<button title="删除" onClick={() => removeLine(index)} className="text-[var(--text-tertiary)] hover:text-red-600"><Trash2 className="w-4 h-4" /></button></div>
                               </td>
                             </tr>
                           );
@@ -641,8 +641,8 @@ export default function BomPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-gray-200 p-4">
-              <button onClick={() => setShowModal(false)} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg">取消</button>
+            <div className="flex justify-end gap-2 border-t border-[var(--border)] p-4">
+              <button onClick={() => setShowModal(false)} className="px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] rounded-lg">取消</button>
               <button
                 onClick={saveBom}
                 disabled={saving || !form.productId || form.items.filter((item) => item.materialId && item.quantity).length === 0}
@@ -655,31 +655,31 @@ export default function BomPage() {
 
           {showMaterialPicker && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={() => setShowMaterialPicker(false)}>
-              <div className="flex h-[76vh] w-[78vw] max-w-5xl flex-col overflow-hidden rounded-xl bg-white shadow-xl" onClick={(event) => event.stopPropagation()}>
-                <div className="flex items-start justify-between gap-4 border-b border-gray-200 p-5">
+              <div className="flex h-[76vh] w-[78vw] max-w-5xl flex-col overflow-hidden rounded-xl bg-[var(--surface-solid)] shadow-xl" onClick={(event) => event.stopPropagation()}>
+                <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] p-5">
                   <div>
-                    <h3 className="text-base font-semibold text-gray-900">{pickerParentMaterial ? `向“${pickerParentMaterial.name}”添加子物料` : "批量选择物料"}</h3>
-                    <p className="text-xs text-gray-500 mt-1">已选 {selectedMaterialIds.length} 项；同一层级不重复加入，同一子物料可用于不同零件包。</p>
+                    <h3 className="text-base font-semibold text-[var(--text-primary)]">{pickerParentMaterial ? `向“${pickerParentMaterial.name}”添加子物料` : "批量选择物料"}</h3>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-1">已选 {selectedMaterialIds.length} 项；同一层级不重复加入，同一子物料可用于不同零件包。</p>
                     {pickerParentMaterial && <p className="mt-1 text-xs text-amber-700">只有物料管理中独立存在的物料才能单独设置数量；零件包规格中的文字说明不会自动拆成子物料。</p>}
                   </div>
-                  <button onClick={() => setShowMaterialPicker(false)} className="text-sm text-gray-500 hover:text-gray-900">关闭</button>
+                  <button onClick={() => setShowMaterialPicker(false)} className="text-sm text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">关闭</button>
                 </div>
 
-                <div className="border-b border-gray-200 p-4">
+                <div className="border-b border-[var(--border)] p-4">
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_220px_auto]">
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-tertiary)]" />
                       <input
                         value={materialSearch}
                         onChange={(event) => setMaterialSearch(event.target.value)}
                         placeholder="按物料名称、编号/图号、规格搜索"
-                        className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+                        className="w-full rounded-lg border border-[var(--border-strong)] py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                       />
                     </div>
                     <select
                       value={materialCategoryId}
                       onChange={(event) => setMaterialCategoryId(event.target.value)}
-                      className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+                      className="rounded-lg border border-[var(--border-strong)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
                     >
                       <option value="">全部分类</option>
                       {flatCategories.map((category) => (
@@ -694,7 +694,7 @@ export default function BomPage() {
                             .map((material) => material.id)
                         )
                       }
-                      className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                      className="rounded-lg border border-[var(--border-strong)] px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
                     >
                       全选当前筛选结果
                     </button>
@@ -703,15 +703,15 @@ export default function BomPage() {
 
                 <div className="flex-1 overflow-auto">
                   <table className="w-full min-w-[760px] text-sm">
-                    <thead className="sticky top-0 bg-gray-50">
+                    <thead className="sticky top-0 bg-[var(--surface-muted)]">
                       <tr>
-                        <th className="px-3 py-2 text-left font-medium text-gray-600">选择</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-600">物料编号</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-600">物料名称</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-600">分类</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-600">规格</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-600">单位</th>
-                        <th className="px-3 py-2 text-right font-medium text-gray-600">加入数量</th>
+                        <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">选择</th>
+                        <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">物料编号</th>
+                        <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">物料名称</th>
+                        <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">分类</th>
+                        <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">规格</th>
+                        <th className="px-3 py-2 text-left font-medium text-[var(--text-secondary)]">单位</th>
+                        <th className="px-3 py-2 text-right font-medium text-[var(--text-secondary)]">加入数量</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -719,7 +719,7 @@ export default function BomPage() {
                         const alreadyAdded = addedInPickerTargetSet.has(material.id);
                         const checked = selectedMaterialIds.includes(material.id);
                         return (
-                          <tr key={material.id} className={`border-t border-gray-100 ${alreadyAdded ? "bg-gray-50 text-gray-400" : ""}`}>
+                          <tr key={material.id} className={`border-t border-[var(--border)] ${alreadyAdded ? "bg-[var(--surface-muted)] text-[var(--text-tertiary)]" : ""}`}>
                             <td className="px-3 py-2">
                               <input
                                 type="checkbox"
@@ -729,21 +729,21 @@ export default function BomPage() {
                               />
                             </td>
                             <td className="px-3 py-2 font-mono text-xs">{material.code}</td>
-                            <td className="px-3 py-2 font-medium text-gray-900">{material.name}</td>
+                            <td className="px-3 py-2 font-medium text-[var(--text-primary)]">{material.name}</td>
                             <td className="px-3 py-2">{material.category?.name || "-"}</td>
                             <td className="px-3 py-2">{material.spec || "-"}</td>
                             <td className="px-3 py-2">{material.unit || "件"}</td>
-                            <td className="px-3 py-2 text-right"><input type="number" min={["件", "个", "台", "套", "包", "组", "根"].includes(material.unit || "件") ? "1" : "0.01"} step={["件", "个", "台", "套", "包", "组", "根"].includes(material.unit || "件") ? "1" : "0.01"} disabled={alreadyAdded || !checked} value={checked ? selectedMaterialQuantities[material.id] || "1" : ""} onChange={(event) => setSelectedMaterialQuantities((current) => ({ ...current, [material.id]: event.target.value }))} placeholder="1" className="w-24 rounded border px-2 py-1.5 text-right disabled:bg-gray-50" /></td>
+                            <td className="px-3 py-2 text-right"><input type="number" min={["件", "个", "台", "套", "包", "组", "根"].includes(material.unit || "件") ? "1" : "0.01"} step={["件", "个", "台", "套", "包", "组", "根"].includes(material.unit || "件") ? "1" : "0.01"} disabled={alreadyAdded || !checked} value={checked ? selectedMaterialQuantities[material.id] || "1" : ""} onChange={(event) => setSelectedMaterialQuantities((current) => ({ ...current, [material.id]: event.target.value }))} placeholder="1" className="w-24 rounded border px-2 py-1.5 text-right disabled:bg-[var(--surface-muted)]" /></td>
                           </tr>
                         );
                       })}
-                      {filteredMaterials.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-gray-500">未找到独立物料。请先在“物料管理”中新建该物料，再返回添加并设置数量。</td></tr>}
+                      {filteredMaterials.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-[var(--text-tertiary)]">未找到独立物料。请先在“物料管理”中新建该物料，再返回添加并设置数量。</td></tr>}
                     </tbody>
                   </table>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 border-t border-gray-200 p-4">
-                  <button onClick={() => setShowMaterialPicker(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">取消</button>
+                <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] p-4">
+                  <button onClick={() => setShowMaterialPicker(false)} className="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]">取消</button>
                   <button
                     onClick={addSelectedMaterials}
                     disabled={selectedMaterialIds.length === 0 || selectedMaterialIds.some((materialId) => Number(selectedMaterialQuantities[materialId] || 1) <= 0)}

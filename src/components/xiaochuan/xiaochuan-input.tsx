@@ -99,7 +99,7 @@ export function XiaochuanInput({
               key={`${attachment.url}-${index}`}
               className={cn(
                 "group inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px]",
-                "border-gray-200 bg-white text-gray-600 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
+                "border-[var(--border)] bg-[var(--surface-solid)] text-[var(--text-secondary)] shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
               )}
             >
               {attachment.kind === "image" ? (
@@ -113,7 +113,7 @@ export function XiaochuanInput({
                 <FileText className="size-3.5 shrink-0 text-[#ee7d2c]" />
               )}
               <span className="max-w-36 truncate">{attachment.name}</span>
-              <span className="text-gray-400">{attachment.kind === "image" ? formatSize(attachment.size) : KIND_LABELS[attachment.kind]}</span>
+              <span className="text-[var(--text-tertiary)]">{attachment.kind === "image" ? formatSize(attachment.size) : KIND_LABELS[attachment.kind]}</span>
               <button
                 type="button"
                 aria-label={`移除附件 ${attachment.name}`}
@@ -125,7 +125,7 @@ export function XiaochuanInput({
             </span>
           ))}
           {uploadingCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-gray-300 px-2 py-1 text-[11px] text-gray-400 dark:border-zinc-600">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[var(--border-strong)] px-2 py-1 text-[11px] text-[var(--text-tertiary)] dark:border-zinc-600">
               <Loader2 className="size-3.5 animate-spin" />
               正在上传 {uploadingCount} 个文件……
             </span>
@@ -141,8 +141,8 @@ export function XiaochuanInput({
         className={cn(
           "flex items-center gap-1.5 rounded-2xl border p-2 shadow-sm transition-colors",
           isHero
-            ? "border-gray-200 bg-white focus-within:border-[#ee7d2c] dark:border-white/15 dark:bg-white/[0.06] dark:focus-within:border-[#ee7d2c]/70"
-            : "border-gray-200 bg-white focus-within:border-[#ee7d2c] dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-[#ee7d2c]/70",
+            ? "border-[var(--border)] bg-[var(--surface-solid)] focus-within:border-[#ee7d2c] dark:border-white/15 dark:bg-white/[0.06] dark:focus-within:border-[#ee7d2c]/70"
+            : "border-[var(--border)] bg-[var(--surface-solid)] focus-within:border-[#ee7d2c] dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-[#ee7d2c]/70",
         )}
       >
         <input
@@ -165,7 +165,7 @@ export function XiaochuanInput({
           onClick={() => fileInputRef.current?.click()}
           className={cn(
             "rounded-lg p-2 transition-colors",
-            "text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200",
+            "text-[var(--text-tertiary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200",
           )}
         >
           <Paperclip className="size-4" />
@@ -184,7 +184,7 @@ export function XiaochuanInput({
           aria-label="向小川提问"
           className={cn(
             "max-h-36 min-h-[40px] flex-1 resize-y bg-transparent py-2 text-sm outline-none",
-            "text-gray-800 placeholder:text-gray-400 dark:text-white dark:placeholder:text-zinc-500",
+            "text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] dark:text-white dark:placeholder:text-zinc-500",
           )}
         />
         {/* 思考程度选择（按拍板：不展示模型名称） */}
@@ -197,7 +197,7 @@ export function XiaochuanInput({
             title={currentTier.hint}
             className={cn(
               "flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-colors",
-              "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/10 dark:text-zinc-200 dark:hover:bg-white/20",
+              "bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] dark:bg-white/10 dark:text-zinc-200 dark:hover:bg-white/20",
             )}
           >
             <span aria-hidden="true">{TIER_ICONS[tier]}</span>
@@ -208,7 +208,7 @@ export function XiaochuanInput({
             <div
               role="menu"
               aria-label="选择思考程度"
-              className="absolute bottom-11 right-0 z-20 w-52 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
+              className="absolute bottom-11 right-0 z-20 w-52 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
             >
               {TIER_OPTIONS.map((option) => (
                 <button
@@ -221,7 +221,7 @@ export function XiaochuanInput({
                     setTierMenuOpen(false);
                   }}
                   className={cn(
-                    "flex w-full items-start gap-2 px-3 py-2.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800",
+                    "flex w-full items-start gap-2 px-3 py-2.5 text-left transition-colors hover:bg-[var(--surface-hover)] dark:hover:bg-zinc-800",
                     tier === option.value && "bg-orange-50/70 dark:bg-orange-500/10",
                   )}
                 >
@@ -229,11 +229,11 @@ export function XiaochuanInput({
                   <span>
                     <span className={cn(
                       "block text-xs font-medium",
-                      tier === option.value ? "text-[#ee7d2c]" : "text-gray-800 dark:text-zinc-100",
+                      tier === option.value ? "text-[#ee7d2c]" : "text-[var(--text-primary)] dark:text-zinc-100",
                     )}>
                       {option.label}
                     </span>
-                    <span className="block text-[10px] text-gray-400">{option.hint}</span>
+                    <span className="block text-[10px] text-[var(--text-tertiary)]">{option.hint}</span>
                   </span>
                 </button>
               ))}
@@ -246,7 +246,7 @@ export function XiaochuanInput({
             onClick={onStop}
             aria-label="停止回答"
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-50 dark:border-white/20 dark:bg-transparent dark:text-zinc-300 dark:hover:bg-white/10",
+              "flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--text-tertiary)] transition-colors hover:bg-[var(--surface-hover)] dark:border-white/20 dark:bg-transparent dark:text-zinc-300 dark:hover:bg-white/10",
             )}
           >
             <Square className="size-3.5" />

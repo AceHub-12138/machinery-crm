@@ -263,7 +263,7 @@ export function FloatingPet() {
         type="button"
         onClick={() => setMode("bubble")}
         aria-label="隐藏桌宠，显示悬浮头像"
-        className="absolute right-0 top-4 inline-flex size-7 items-center justify-center rounded-full border border-orange-100 bg-white/95 text-gray-500 opacity-0 shadow-sm transition-opacity hover:text-gray-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 group-hover:opacity-100"
+        className="absolute right-0 top-4 inline-flex size-7 items-center justify-center rounded-full border border-orange-100 bg-white/95 text-[var(--text-tertiary)] opacity-0 shadow-sm transition-opacity hover:text-[var(--text-primary)] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 group-hover:opacity-100"
       >
         <X className="size-4" aria-hidden="true" />
       </button>

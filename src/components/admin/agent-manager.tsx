@@ -32,7 +32,7 @@ type ModelConfig = {
 const cardClass = "rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)]";
 const primaryButtonClass = "rounded-[var(--radius-md)] bg-[var(--brand-orange)] px-4 py-2 text-sm text-white hover:bg-[var(--brand-orange-hover)] disabled:opacity-50";
 const secondaryButtonClass = "rounded-[var(--radius-md)] border border-[var(--border)] px-3 py-1.5 text-sm hover:bg-[var(--surface-hover)] disabled:opacity-50";
-const inputClass = "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-[#EE7D2C] focus:ring-2 focus:ring-[#EE7D2C]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
+const inputClass = "w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3 py-2 text-sm outline-none transition focus:border-[#EE7D2C] focus:ring-2 focus:ring-[#EE7D2C]/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
 
 export function AdminAgentManager() {
   const [tab, setTab] = useState<"accounts" | "model" | "external">("accounts");
@@ -41,7 +41,7 @@ export function AdminAgentManager() {
     <PageContainer variant="data" className="space-y-5">
       <div>
         <h1 className="text-xl font-semibold">Agent 管理</h1>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-[var(--text-tertiary)]">
           管理 Agent 平台（小川）的独立使用账号与模型服务配置；账号与 CRM 用户相互独立，只能登录 Agent 平台对话。
         </p>
       </div>
@@ -130,7 +130,7 @@ function AccountsTab() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-medium">Agent 使用账号</h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-[var(--text-tertiary)]">
               仅能登录 Agent 平台对话（默认每天 50 问），无法访问 CRM/ERP 任何业务数据。删除采用停用制，历史记录保留。
             </p>
           </div>
@@ -149,7 +149,7 @@ function AccountsTab() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-[var(--surface-muted)]">
-              <tr className="text-left text-gray-500">
+              <tr className="text-left text-[var(--text-tertiary)]">
                 <th className="px-3 py-2">账号</th>
                 <th className="px-3 py-2">姓名</th>
                 <th className="px-3 py-2">备注</th>
@@ -161,23 +161,23 @@ function AccountsTab() {
             </thead>
             <tbody>
               {accounts.length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-400">还没有 Agent 账号，点右上角「新增账号」创建第一个</td></tr>
+                <tr><td colSpan={7} className="px-3 py-8 text-center text-[var(--text-tertiary)]">还没有 Agent 账号，点右上角「新增账号」创建第一个</td></tr>
               )}
               {accounts.map((account) => (
                 <tr key={account.id} className="h-12 border-t border-[var(--border)] hover:bg-[var(--surface-hover)]">
                   <td className="px-3 py-2 font-mono text-xs">{account.username}</td>
                   <td className="px-3 py-2">{account.displayName}</td>
-                  <td className="px-3 py-2 text-gray-500">{account.remark || "—"}</td>
+                  <td className="px-3 py-2 text-[var(--text-tertiary)]">{account.remark || "—"}</td>
                   <td className="px-3 py-2">{account.dailyQuota} 问/天</td>
                   <td className="px-3 py-2">
                     <span className={account.isActive
                       ? "rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300"
-                      : "rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:bg-zinc-800 dark:text-zinc-400"}
+                      : "rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-xs text-[var(--text-tertiary)] dark:bg-zinc-800 dark:text-zinc-400"}
                     >
                       {account.isActive ? "启用中" : "已停用"}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-gray-500">{new Date(account.createdAt).toLocaleDateString("zh-CN")}</td>
+                  <td className="px-3 py-2 text-[var(--text-tertiary)]">{new Date(account.createdAt).toLocaleDateString("zh-CN")}</td>
                   <td className="px-3 py-2 text-right">
                     <div className="flex justify-end gap-2">
                       <button type="button" onClick={() => { setEditingId(editingId === account.id ? null : account.id); setCreating(false); }} className={secondaryButtonClass}>
@@ -363,7 +363,7 @@ function ModelTab() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-medium">模型服务配置</h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-[var(--text-tertiary)]">
               可保存多套（硅基流动 / 中转站 / 官方 API），一键切换生效，改完即时生效无需重新部署；
               环境变量中的配置始终作为兜底。API Key 加密存储，页面只显示尾四位。
             </p>
@@ -377,7 +377,7 @@ function ModelTab() {
           <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 text-sm dark:border-emerald-500/20 dark:bg-emerald-500/10">
             <span className="mr-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs text-white">当前生效</span>
             <strong>{activeConfig.name}</strong>
-            <span className="ml-2 text-gray-500 dark:text-zinc-400">
+            <span className="ml-2 text-[var(--text-tertiary)] dark:text-zinc-400">
               {activeConfig.baseUrl} · {activeConfig.model} · Key {activeConfig.apiKeyHint}
             </span>
           </div>
@@ -397,7 +397,7 @@ function ModelTab() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-[var(--surface-muted)]">
-              <tr className="text-left text-gray-500">
+              <tr className="text-left text-[var(--text-tertiary)]">
                 <th className="px-3 py-2">名称</th>
                 <th className="px-3 py-2">接口地址</th>
                 <th className="px-3 py-2">模型</th>
@@ -408,19 +408,19 @@ function ModelTab() {
             </thead>
             <tbody>
               {configs.length === 0 && (
-                <tr><td colSpan={6} className="px-3 py-8 text-center text-gray-400">还没有保存过配置；不配置也能用（走 .env 兜底）</td></tr>
+                <tr><td colSpan={6} className="px-3 py-8 text-center text-[var(--text-tertiary)]">还没有保存过配置；不配置也能用（走 .env 兜底）</td></tr>
               )}
               {configs.map((config) => (
                 <tr key={config.id} className="h-12 border-t border-[var(--border)] hover:bg-[var(--surface-hover)]">
                   <td className="px-3 py-2">{config.name}</td>
-                  <td className="max-w-56 truncate px-3 py-2 font-mono text-xs text-gray-500">{config.baseUrl}</td>
+                  <td className="max-w-56 truncate px-3 py-2 font-mono text-xs text-[var(--text-tertiary)]">{config.baseUrl}</td>
                   <td className="px-3 py-2 font-mono text-xs">{config.model}</td>
-                  <td className="px-3 py-2 font-mono text-xs text-gray-500">{config.apiKeyHint}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-[var(--text-tertiary)]">{config.apiKeyHint}</td>
                   <td className="px-3 py-2">
                     {config.isActive ? (
                       <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs text-white">生效中</span>
                     ) : (
-                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:bg-zinc-800 dark:text-zinc-400">备用</span>
+                      <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-xs text-[var(--text-tertiary)] dark:bg-zinc-800 dark:text-zinc-400">备用</span>
                     )}
                   </td>
                   <td className="px-3 py-2 text-right">
@@ -544,7 +544,7 @@ function ConfigForm({ config, onDone, onCancel }: {
           className={inputClass + " mt-1 font-mono text-xs"} placeholder="例如：Pro/moonshotai/Kimi-K2.6" />
       </label>
       <label className="text-sm">
-        API Key {isEdit && <span className="text-gray-400">（留空=保持 {config?.apiKeyHint} 不变）</span>}
+        API Key {isEdit && <span className="text-[var(--text-tertiary)]">（留空=保持 {config?.apiKeyHint} 不变）</span>}
         <input type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} autoComplete="off"
           required={!isEdit} className={inputClass + " mt-1 font-mono text-xs"} placeholder={isEdit ? "留空表示不修改" : "sk-..."} />
       </label>
@@ -650,7 +650,7 @@ function ExternalMcpTab() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-medium">外部 MCP 服务</h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-[var(--text-tertiary)]">
               给小川外接联网搜索、网页读取、企业信息、汇率查询等工具；启用后对全员（含 Agent 使用账号）生效。
               外部工具不接触平台业务数据，与业务权限隔离互不影响。
             </p>
@@ -661,7 +661,7 @@ function ExternalMcpTab() {
         </div>
 
         <div className="mt-4">
-          <p className="mb-2 text-xs text-gray-500">一键添加预置服务（点选后按提示填 API Key 保存即可）：</p>
+          <p className="mb-2 text-xs text-[var(--text-tertiary)]">一键添加预置服务（点选后按提示填 API Key 保存即可）：</p>
           <div className="flex flex-wrap gap-2">
             {EXTERNAL_MCP_PRESETS.map((item) => (
               <button
@@ -680,7 +680,7 @@ function ExternalMcpTab() {
         </div>
 
         {preset && (
-          <div className="mt-3 rounded-lg border border-[#EE7D2C]/40 bg-[#ee7d2c]/5 p-3 text-xs text-gray-500 dark:text-zinc-400">
+          <div className="mt-3 rounded-lg border border-[#EE7D2C]/40 bg-[#ee7d2c]/5 p-3 text-xs text-[var(--text-tertiary)] dark:text-zinc-400">
             {EXTERNAL_MCP_PRESETS.find((item) => item.key === preset)?.note}
           </div>
         )}
@@ -701,7 +701,7 @@ function ExternalMcpTab() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-[var(--surface-muted)]">
-              <tr className="text-left text-gray-500">
+              <tr className="text-left text-[var(--text-tertiary)]">
                 <th className="px-3 py-2">名称</th>
                 <th className="px-3 py-2">接口地址</th>
                 <th className="px-3 py-2">API Key</th>
@@ -711,17 +711,17 @@ function ExternalMcpTab() {
             </thead>
             <tbody>
               {servers.length === 0 && (
-                <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-400">还没有添加外部服务；点上方预置按钮或「自定义添加」开始</td></tr>
+                <tr><td colSpan={5} className="px-3 py-8 text-center text-[var(--text-tertiary)]">还没有添加外部服务；点上方预置按钮或「自定义添加」开始</td></tr>
               )}
               {servers.map((server) => (
                 <tr key={server.id} className="h-12 border-t border-[var(--border)] hover:bg-[var(--surface-hover)]">
                   <td className="px-3 py-2">{server.name}</td>
-                  <td className="max-w-64 truncate px-3 py-2 font-mono text-xs text-gray-500">{server.url}</td>
-                  <td className="px-3 py-2 font-mono text-xs text-gray-500">{server.apiKeyHint || "无需 Key"}</td>
+                  <td className="max-w-64 truncate px-3 py-2 font-mono text-xs text-[var(--text-tertiary)]">{server.url}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-[var(--text-tertiary)]">{server.apiKeyHint || "无需 Key"}</td>
                   <td className="px-3 py-2">
                     <span className={server.isEnabled
                       ? "rounded-full bg-emerald-600 px-2 py-0.5 text-xs text-white"
-                      : "rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:bg-zinc-800 dark:text-zinc-400"}
+                      : "rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-xs text-[var(--text-tertiary)] dark:bg-zinc-800 dark:text-zinc-400"}
                     >
                       {server.isEnabled ? "已启用" : "已停用"}
                     </span>
@@ -838,7 +838,7 @@ function ExternalMcpForm({ server, preset, onDone, onCancel }: {
           className={inputClass + " mt-1 font-mono text-xs"} placeholder="https://.../mcp?Authorization={API_KEY}" />
       </label>
       <label className="text-sm md:col-span-2">
-        API Key {isEdit && server?.apiKeyHint && <span className="text-gray-400">（留空=保持 {server.apiKeyHint} 不变）</span>}
+        API Key {isEdit && server?.apiKeyHint && <span className="text-[var(--text-tertiary)]">（留空=保持 {server.apiKeyHint} 不变）</span>}
         <input type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} autoComplete="off"
           required={Boolean(preset?.requiresKey) && !isEdit}
           className={inputClass + " mt-1 font-mono text-xs"}

@@ -169,7 +169,7 @@ export default function StockCheckPage() {
   return (
     <PageContainer variant="data" className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">盘点单</h1>
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">盘点单</h1>
         {canEdit && (
           <button
             onClick={() => setTab("form")}
@@ -180,9 +180,9 @@ export default function StockCheckPage() {
         )}
       </div>
 
-      <div className="flex gap-1 bg-gray-100 rounded-lg p-1 w-fit">
-        <button onClick={() => setTab("history")} className={`px-4 py-2 rounded-md text-sm font-medium ${tab === "history" ? "bg-white shadow" : "text-gray-600"}`}>盘点记录</button>
-        <button onClick={() => setTab("form")} className={`px-4 py-2 rounded-md text-sm font-medium ${tab === "form" ? "bg-white shadow" : "text-gray-600"}`}>新增盘点</button>
+      <div className="flex gap-1 bg-[var(--surface-muted)] rounded-lg p-1 w-fit">
+        <button onClick={() => setTab("history")} className={`px-4 py-2 rounded-md text-sm font-medium ${tab === "history" ? "bg-[var(--surface-solid)] shadow" : "text-[var(--text-secondary)]"}`}>盘点记录</button>
+        <button onClick={() => setTab("form")} className={`px-4 py-2 rounded-md text-sm font-medium ${tab === "form" ? "bg-[var(--surface-solid)] shadow" : "text-[var(--text-secondary)]"}`}>新增盘点</button>
       </div>
 
       <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
@@ -206,25 +206,25 @@ export default function StockCheckPage() {
           <div className="space-y-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-6 shadow-[var(--shadow-card)]">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">仓库 *</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">仓库 *</label>
               <select value={warehouseId} onChange={(e) => { setWarehouseId(e.target.value); loadInventoryForWarehouse(e.target.value); }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
                 <option value="">请选择仓库</option>
                 {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">备注</label>
-              <input value={remark} onChange={(e) => setRemark(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">备注</label>
+              <input value={remark} onChange={(e) => setRemark(e.target.value)} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
             </div>
           </div>
 
           {items.length > 0 && (
             <div>
-              <p className="text-sm text-gray-500 mb-2">以下为当前库存快照，请创建盘点单后再录入实盘数量。</p>
+              <p className="text-sm text-[var(--text-tertiary)] mb-2">以下为当前库存快照，请创建盘点单后再录入实盘数量。</p>
               <div className="overflow-x-auto max-h-64 border rounded-lg">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 sticky top-0">
+                  <thead className="bg-[var(--surface-muted)] sticky top-0">
                     <tr>
                       <th className="px-3 py-2 text-left">物料编码</th>
                       <th className="px-3 py-2 text-left">名称</th>
@@ -246,7 +246,7 @@ export default function StockCheckPage() {
           )}
 
           <div className="flex justify-end gap-2">
-            <button onClick={() => setTab("history")} className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg">取消</button>
+            <button onClick={() => setTab("history")} className="px-4 py-2 text-sm text-[var(--text-secondary)] border border-[var(--border-strong)] rounded-lg">取消</button>
             <button onClick={handleSubmitDraft} disabled={saving || !warehouseId || items.length === 0}
               className="px-4 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50">
               {saving ? "保存中..." : "创建草稿"}
@@ -257,48 +257,48 @@ export default function StockCheckPage() {
 
       {tab === "history" && (
         <>
-          <div className="bg-white rounded-xl border border-gray-200 p-4 flex gap-3">
+          <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-4 flex gap-3">
             <select value={filterWarehouse} onChange={(e) => { setFilterWarehouse(e.target.value); setPage(1); }}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+              className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
               <option value="">全部仓库</option>
               {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
             </select>
           </div>
 
           {loading ? (
-            <p className="text-center py-8 text-sm text-gray-500">加载中...</p>
+            <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">加载中...</p>
           ) : stockChecks.length === 0 ? (
-            <p className="text-center py-8 text-sm text-gray-500">暂无盘点记录</p>
+            <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">暂无盘点记录</p>
           ) : (
             <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] shadow-[var(--shadow-card)]">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 border-b border-[var(--border)] bg-[var(--surface-muted)]">
                   <tr>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">单号</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">仓库</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">状态</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">明细数</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">盘点日期</th>
-                    <th className="text-center px-4 py-3 font-medium text-gray-600">操作</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">单号</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">仓库</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">状态</th>
+                    <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">明细数</th>
+                    <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">盘点日期</th>
+                    <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">操作</th>
                   </tr>
                 </thead>
                 <tbody>
                   {stockChecks.map((sc) => (
                     <tr key={sc.id} className="h-12 border-b border-[var(--border)] hover:bg-[var(--surface-hover)]">
                       <td className="px-4 py-3 font-mono text-xs">{sc.batchNo}</td>
-                      <td className="px-4 py-3 text-gray-500">{sc.warehouse?.name}</td>
+                      <td className="px-4 py-3 text-[var(--text-tertiary)]">{sc.warehouse?.name}</td>
                       <td className="px-4 py-3">
                         <span className={`text-xs px-2 py-0.5 rounded-full ${
                           sc.status === "DONE" ? "bg-green-100 text-green-700" :
                           sc.status === "CHECKING" ? "bg-amber-100 text-amber-700" :
-                          "bg-gray-100 text-gray-600"
+                          "bg-[var(--surface-muted)] text-[var(--text-secondary)]"
                         }`}>{STOCK_CHECK_STATUS_LABELS[sc.status] || sc.status}</span>
                       </td>
                       <td className="px-4 py-3 text-right">{sc.items?.length || 0} 项</td>
-                      <td className="px-4 py-3 text-gray-500">{sc.checkDate ? new Date(sc.checkDate).toLocaleDateString("zh-CN") : "-"}</td>
+                      <td className="px-4 py-3 text-[var(--text-tertiary)]">{sc.checkDate ? new Date(sc.checkDate).toLocaleDateString("zh-CN") : "-"}</td>
                       <td className="px-4 py-3 text-center">
                         <div className="inline-flex items-center gap-3 whitespace-nowrap">
-                          <button onClick={() => viewDetail(sc.id)} className="text-xs text-gray-600 hover:text-gray-900">
+                          <button onClick={() => viewDetail(sc.id)} className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
                             修改
                           </button>
                           <button
@@ -321,7 +321,7 @@ export default function StockCheckPage() {
           {pagination.totalPages > 1 && (
             <div className="flex items-center justify-center gap-2">
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-40">上一页</button>
-              <span className="text-sm text-gray-500">第 {page} / {pagination.totalPages} 页</span>
+              <span className="text-sm text-[var(--text-tertiary)]">第 {page} / {pagination.totalPages} 页</span>
               <button onClick={() => setPage(p => Math.min(pagination.totalPages, p + 1))} disabled={page >= pagination.totalPages} className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-40">下一页</button>
             </div>
           )}
@@ -331,22 +331,22 @@ export default function StockCheckPage() {
       {/* Detail / Workflow Modal */}
       {detailId && detail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setDetailId(null)}>
-          <div className="bg-white rounded-xl p-6 w-full max-w-3xl shadow-xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--surface-solid)] rounded-xl p-6 w-full max-w-3xl shadow-xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold">盘点单 - {detail.batchNo}</h2>
               <span className={`text-xs px-2 py-0.5 rounded-full ${
-                detail.status === "DONE" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
+                detail.status === "DONE" ? "bg-green-100 text-green-700" : "bg-[var(--surface-muted)] text-[var(--text-secondary)]"
               }`}>{STOCK_CHECK_STATUS_LABELS[detail.status]}</span>
             </div>
             <div className="grid grid-cols-2 gap-2 mb-4 text-sm">
-              <p><span className="text-gray-500">仓库：</span>{detail.warehouse?.name}</p>
-              <p><span className="text-gray-500">盘点日期：</span>{detail.checkDate ? new Date(detail.checkDate).toLocaleDateString("zh-CN") : "-"}</p>
-              <p><span className="text-gray-500">备注：</span>{detail.remark || "-"}</p>
+              <p><span className="text-[var(--text-tertiary)]">仓库：</span>{detail.warehouse?.name}</p>
+              <p><span className="text-[var(--text-tertiary)]">盘点日期：</span>{detail.checkDate ? new Date(detail.checkDate).toLocaleDateString("zh-CN") : "-"}</p>
+              <p><span className="text-[var(--text-tertiary)]">备注：</span>{detail.remark || "-"}</p>
             </div>
 
             <div className="overflow-x-auto border rounded-lg">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50">
+                <thead className="bg-[var(--surface-muted)]">
                   <tr>
                     <th className="px-3 py-2 text-left">物料</th>
                     <th className="px-3 py-2 text-right">账面数量</th>
@@ -361,7 +361,7 @@ export default function StockCheckPage() {
                     const actualStr = item.actualQty !== null && item.actualQty !== undefined ? String(item.actualQty) : "";
                     return (
                       <tr key={item.id} className={`border-t ${diff !== null && diff !== 0 ? "bg-yellow-50" : ""}`}>
-                        <td className="px-3 py-2">{item.material?.name} <span className="text-gray-400 text-xs">({item.material?.code})</span></td>
+                        <td className="px-3 py-2">{item.material?.name} <span className="text-[var(--text-tertiary)] text-xs">({item.material?.code})</span></td>
                         <td className="px-3 py-2 text-right">{Number(item.bookQty).toLocaleString()} {item.material?.unit}</td>
                         <td className="px-3 py-2 text-right">
                           {detail.status === "DRAFT" && canEdit ? (
@@ -369,7 +369,7 @@ export default function StockCheckPage() {
                               type="number"
                               value={actualStr}
                               onChange={(e) => updateDetailItem(idx, "actualQty", e.target.value)}
-                              className="w-24 px-2 py-1 border border-gray-300 rounded text-sm text-right"
+                              className="w-24 px-2 py-1 border border-[var(--border-strong)] rounded text-sm text-right"
                             />
                           ) : (
                             actualStr ? `${Number(actualStr).toLocaleString()} ${item.material?.unit}` : "-"
@@ -377,7 +377,7 @@ export default function StockCheckPage() {
                         </td>
                         <td className={`px-3 py-2 text-right font-medium ${
                           diff !== null && diff > 0 ? "text-green-600" :
-                          diff !== null && diff < 0 ? "text-red-600" : "text-gray-500"
+                          diff !== null && diff < 0 ? "text-red-600" : "text-[var(--text-tertiary)]"
                         }`}>
                           {diff !== null ? (diff > 0 ? `+${diff}` : String(diff)) : "-"}
                         </td>
@@ -386,7 +386,7 @@ export default function StockCheckPage() {
                             <input
                               value={item.reason || ""}
                               onChange={(e) => updateDetailItem(idx, "reason", e.target.value)}
-                              className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                              className="w-full px-2 py-1 border border-[var(--border-strong)] rounded text-sm"
                               placeholder="差异原因"
                             />
                           ) : (
@@ -401,7 +401,7 @@ export default function StockCheckPage() {
             </div>
 
             <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setDetailId(null)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg">关闭</button>
+              <button onClick={() => setDetailId(null)} className="px-4 py-2 text-sm border border-[var(--border-strong)] rounded-lg">关闭</button>
               {detail.status === "DRAFT" && canEdit && (
                 <button onClick={() => handleSubmitDone(detail.id)}
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800">

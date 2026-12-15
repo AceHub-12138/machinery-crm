@@ -40,7 +40,7 @@ export default function KitCheckResultsPage() {
   return <PageContainer variant="data">
     <MotionPage className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h1 className="text-xl font-semibold">齐套检查结果</h1><p className="mt-1 text-sm text-gray-500">每次检查均独立留痕；在途采购仅展示，不计入齐套状态。</p></div>
+      <div><h1 className="text-xl font-semibold">齐套检查结果</h1><p className="mt-1 text-sm text-[var(--text-tertiary)]">每次检查均独立留痕；在途采购仅展示，不计入齐套状态。</p></div>
       {canExecute && <Link href="/erp/production-orders" className="rounded bg-gray-900 px-4 py-2 text-sm text-white">新建齐套检查</Link>}
     </div>
     <div className="grid gap-3 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)] md:grid-cols-3">

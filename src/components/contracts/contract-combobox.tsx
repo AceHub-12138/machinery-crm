@@ -72,7 +72,7 @@ export function ContractCombobox({
       <input
         readOnly
         value={selected ? optionLabel(selected) : ""}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-50 text-gray-600"
+        className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm bg-[var(--surface-muted)] text-[var(--text-secondary)]"
       />
     );
   }
@@ -82,42 +82,42 @@ export function ContractCombobox({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm text-left focus:outline-none focus:ring-2 focus:ring-gray-900"
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm text-left focus:outline-none focus:ring-2 focus:ring-gray-900"
       >
-        <span className={selected ? "text-gray-900 truncate" : "text-gray-400"}>
+        <span className={selected ? "text-[var(--text-primary)] truncate" : "text-[var(--text-tertiary)]"}>
           {selected ? optionLabel(selected) : "请选择合同"}
         </span>
         <span className="flex items-center gap-1 shrink-0">
           {selected && (
             <X
-              className="w-3.5 h-3.5 text-gray-400 hover:text-gray-700"
+              className="w-3.5 h-3.5 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
               onClick={(event) => {
                 event.stopPropagation();
                 onChange("");
               }}
             />
           )}
-          <ChevronDown className="w-4 h-4 text-gray-400" />
+          <ChevronDown className="w-4 h-4 text-[var(--text-tertiary)]" />
         </span>
       </button>
 
       {open && (
-        <div className="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg">
-          <div className="p-2 border-b border-gray-100">
+        <div className="absolute z-20 mt-1 w-full bg-[var(--surface-solid)] border border-[var(--border)] rounded-lg shadow-lg">
+          <div className="p-2 border-b border-[var(--border)]">
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-tertiary)]" />
               <input
                 autoFocus
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={placeholder}
-                className="w-full pl-8 pr-2 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+                className="w-full pl-8 pr-2 py-1.5 border border-[var(--border-strong)] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
               />
             </div>
           </div>
           <ul className="max-h-64 overflow-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-gray-400">未找到匹配的合同</li>
+              <li className="px-3 py-2 text-sm text-[var(--text-tertiary)]">未找到匹配的合同</li>
             ) : (
               filtered.map((c) => (
                 <li key={c.id}>
@@ -128,18 +128,18 @@ export function ContractCombobox({
                       setOpen(false);
                       setQuery("");
                     }}
-                    className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 ${c.id === value ? "bg-gray-100 text-gray-900" : "text-gray-700"}`}
+                    className={`w-full text-left px-3 py-2 text-sm hover:bg-[var(--surface-hover)] ${c.id === value ? "bg-[var(--surface-muted)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
                   >
                     <span className="font-medium">{c.contractNo}</span>
-                    <span className="text-gray-500"> · {c.customer?.companyName}</span>
-                    {contractEquipmentLabel(c) && <span className="block text-xs text-gray-400">{contractEquipmentLabel(c)}</span>}
+                    <span className="text-[var(--text-tertiary)]"> · {c.customer?.companyName}</span>
+                    {contractEquipmentLabel(c) && <span className="block text-xs text-[var(--text-tertiary)]">{contractEquipmentLabel(c)}</span>}
                   </button>
                 </li>
               ))
             )}
           </ul>
           {contracts.length > maxVisible && !query.trim() && (
-            <p className="px-3 py-1.5 text-xs text-gray-400 border-t border-gray-100">
+            <p className="px-3 py-1.5 text-xs text-[var(--text-tertiary)] border-t border-[var(--border)]">
               仅显示前 {maxVisible} 条，输入关键词可精确筛选
             </p>
           )}

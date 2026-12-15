@@ -116,7 +116,7 @@ function MessageAttachments({ attachments }: { attachments: AttachmentView[] }) 
             target="_blank"
             rel="noreferrer"
             title={`${attachment.name}（点击看原图）`}
-            className="block overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-700"
+            className="block overflow-hidden rounded-xl border border-[var(--border)] dark:border-zinc-700"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -133,13 +133,13 @@ function MessageAttachments({ attachments }: { attachments: AttachmentView[] }) 
             rel="noreferrer"
             title={`${attachment.name}（点击打开）`}
             className={cn(
-              "inline-flex max-w-56 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-600 shadow-sm transition-colors hover:border-[#ee7d2c]/60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
+              "inline-flex max-w-56 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-sm transition-colors hover:border-[#ee7d2c]/60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
             )}
           >
             <FileText className="size-4 shrink-0 text-[#ee7d2c]" />
             <span className="min-w-0">
               <span className="block truncate">{attachment.name}</span>
-              <span className="text-[10px] text-gray-400">
+              <span className="text-[10px] text-[var(--text-tertiary)]">
                 {ATTACHMENT_KIND_LABELS[attachment.kind]} · {formatAttachmentSize(attachment.size)}
               </span>
             </span>
@@ -164,14 +164,14 @@ function ReasoningPanel({ text, active }: { text: string; active: boolean }) {
           "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] transition-colors",
           active
             ? "bg-orange-50 text-[#b3591a] dark:bg-orange-500/10 dark:text-orange-300"
-            : "bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:bg-zinc-800",
+            : "bg-[var(--surface-muted)] text-[var(--text-tertiary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-secondary)] dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:bg-zinc-800",
         )}
       >
         {active ? <Loader2 className="size-3 animate-spin" /> : <ChevronDown className={cn("size-3 transition-transform", expanded && "rotate-180")} />}
         {active ? "小川正在思考…" : "思考过程"}
       </button>
       {open && (
-        <div className="mt-1.5 max-h-56 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-gray-100 bg-gray-50/80 px-3 py-2.5 text-xs leading-relaxed text-gray-500 dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-400">
+        <div className="mt-1.5 max-h-56 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/80 px-3 py-2.5 text-xs leading-relaxed text-[var(--text-tertiary)] dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-400">
           {text}
         </div>
       )}
@@ -575,14 +575,14 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
           "flex h-12 shrink-0 items-center gap-2 px-3 md:px-4",
           isEmpty
             ? "absolute inset-x-0 top-0 z-20 bg-transparent"
-            : "border-b border-gray-100 bg-[var(--app-bg)] dark:border-zinc-800",
+            : "border-b border-[var(--border)] bg-[var(--app-bg)] dark:border-zinc-800",
         )}>
         <button
           type="button"
           onClick={toggleSidebar}
           aria-label={sidebarOpen ? "收起对话记录" : "展开对话记录"}
           title={sidebarOpen ? "收起对话记录" : "展开对话记录"}
-          className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-zinc-800"
+          className="rounded-lg p-1.5 text-[var(--text-tertiary)] hover:bg-[var(--surface-hover)] dark:hover:bg-zinc-800"
         >
           <PanelLeft className="size-4" />
         </button>
@@ -592,7 +592,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
             <AgentAvatar expression={streaming ? "thinking" : "smile"} presence="online" alt="小川" className="size-7" />
             <div className="leading-tight">
               <h1 className="text-sm font-semibold">小川助手</h1>
-              <p className="text-[10px] text-gray-400 dark:text-zinc-500">DachuanPro 内部 AI 助手</p>
+              <p className="text-[10px] text-[var(--text-tertiary)] dark:text-zinc-500">DachuanPro 内部 AI 助手</p>
             </div>
           </>
         )}
@@ -610,7 +610,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
                 }
                 window.location.reload();
               }}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-tertiary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             >
               <LogOut className="size-3.5" />
               退出
@@ -618,7 +618,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
           ) : (
             <a
               href={PLATFORM_HOME_URL}
-              className="rounded-lg px-2.5 py-1.5 text-xs text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-tertiary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             >
               返回平台
             </a>
@@ -637,7 +637,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
       {/* 左侧：历史会话 */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-gray-200 bg-white p-3 pt-14 transition-transform dark:border-zinc-800 dark:bg-zinc-950 md:static md:z-auto md:h-auto md:shrink-0 md:overflow-hidden md:transition-[width,transform] md:duration-300",
+          "fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-[var(--border)] bg-[var(--surface-solid)] p-3 pt-14 transition-transform dark:border-zinc-800 dark:bg-zinc-950 md:static md:z-auto md:h-auto md:shrink-0 md:overflow-hidden md:transition-[width,transform] md:duration-300",
           // 首页时顶部栏是悬浮透明的，桌面侧栏要留出同高避免标题区叠在一起
           isEmpty ? "md:pt-14" : "md:pt-3",
           sidebarOpen
@@ -646,12 +646,12 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
         )}
       >
         <div className="flex items-center justify-between px-1 pb-2">
-          <span className="text-sm font-semibold text-gray-900 dark:text-zinc-100">对话记录</span>
+          <span className="text-sm font-semibold text-[var(--text-primary)] dark:text-zinc-100">对话记录</span>
           <button
             type="button"
             onClick={closeMobileDrawer}
             aria-label="关闭对话记录"
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 md:hidden"
+            className="rounded-lg p-1.5 text-[var(--text-tertiary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] dark:hover:bg-zinc-800 dark:hover:text-zinc-200 md:hidden"
           >
             <X className="size-4" />
           </button>
@@ -666,7 +666,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
         </button>
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
           {conversations.length === 0 && (
-            <p className="px-2 py-6 text-center text-xs text-gray-400 dark:text-zinc-500">还没有对话记录</p>
+            <p className="px-2 py-6 text-center text-xs text-[var(--text-tertiary)] dark:text-zinc-500">还没有对话记录</p>
           )}
           {conversations.map((conversation) => (
             <div
@@ -675,7 +675,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
                 "group flex items-center gap-1 rounded-lg px-2 py-1.5 transition-colors",
                 activeId === conversation.id
                   ? "bg-orange-50 dark:bg-orange-500/10"
-                  : "hover:bg-gray-100 dark:hover:bg-zinc-800",
+                  : "hover:bg-[var(--surface-hover)] dark:hover:bg-zinc-800",
               )}
             >
               <button
@@ -683,8 +683,8 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
                 onClick={() => openConversation(conversation.id)}
                 className="min-w-0 flex-1 text-left"
               >
-                <span className="block truncate text-xs font-medium text-gray-800 dark:text-zinc-200">{conversation.title}</span>
-                <span className="block text-[10px] text-gray-400 dark:text-zinc-500">{relativeTime(conversation.updatedAt)}</span>
+                <span className="block truncate text-xs font-medium text-[var(--text-primary)] dark:text-zinc-200">{conversation.title}</span>
+                <span className="block text-[10px] text-[var(--text-tertiary)] dark:text-zinc-500">{relativeTime(conversation.updatedAt)}</span>
               </button>
               <button
                 type="button"
@@ -700,7 +700,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
       </aside>
 
       {/* 右侧：对话主区（视图切换由 GSAP 做过渡） */}
-      <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-zinc-900">
+      <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--surface-solid)] dark:bg-zinc-900">
         <div ref={viewRef} className="flex min-h-0 flex-1 flex-col">
         {isEmpty ? (
           /* ===== 新对话：深色驾驶舱 hero ===== */
@@ -739,7 +739,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
                       key={suggestion}
                       type="button"
                       onClick={() => void sendMessage(suggestion)}
-                      className="rounded-full border border-gray-200 bg-white/80 px-3.5 py-1.5 text-xs text-gray-600 transition-colors hover:border-[#ee7d2c]/60 hover:bg-[#ee7d2c]/10 hover:text-[#b3591a] dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:text-orange-200"
+                      className="rounded-full border border-[var(--border)] bg-white/80 px-3.5 py-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[#ee7d2c]/60 hover:bg-[#ee7d2c]/10 hover:text-[#b3591a] dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:text-orange-200"
                     >
                       {suggestion}
                     </button>
@@ -807,7 +807,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
                             ? "rounded-br-md bg-[#ee7d2c] text-white"
                             : item.error
                               ? "rounded-bl-md border border-red-100 bg-red-50 text-red-600 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300"
-                              : "rounded-bl-md border border-gray-100 bg-white text-gray-800 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
+                              : "rounded-bl-md border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
                         )}
                       >
                         {item.role === "assistant" && !item.error && item.content ? (
@@ -847,7 +847,7 @@ export function XiaochuanChat({ viewer }: { viewer: XiaochuanViewerView }) {
                 ))}
               </div>
             </div>
-            <footer className="border-t border-gray-100 px-4 py-3 dark:border-zinc-800 md:px-6">
+            <footer className="border-t border-[var(--border)] px-4 py-3 dark:border-zinc-800 md:px-6">
               <div className="mx-auto max-w-3xl">
                 <XiaochuanInput
                   value={input}

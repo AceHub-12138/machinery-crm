@@ -14,7 +14,7 @@ import { Pager } from "@/components/pager";
 import { appendDateFilters, appendSalesUserFilter, readInitialDateFilters, readInitialSalesUserFilter } from "@/modules/crm/dashboard/kpi-linkage";
 
 const SHIPMENT_STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  NOT_SHIPPED: { label: "未发货", color: "bg-gray-100 text-gray-700" },
+  NOT_SHIPPED: { label: "未发货", color: "bg-[var(--surface-muted)] text-[var(--text-secondary)]" },
   PARTIAL_SHIPPED: { label: "部分发货", color: "bg-yellow-50 text-yellow-700" },
   SHIPPED: { label: "已发货", color: "bg-green-50 text-green-700" },
 };
@@ -304,7 +304,7 @@ function ShipmentsContent() {
   return (
     <PageContainer variant="data" className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">发货管理</h1>
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">发货管理</h1>
         <button
           onClick={() => {
             clearMessages();
@@ -322,36 +322,36 @@ function ShipmentsContent() {
       {notice && <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{notice}</div>}
 
       {showForm && (
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-gray-700">{editingShipment ? "修改发货记录" : "新增发货记录"}</h2>
+        <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-[var(--text-secondary)]">{editingShipment ? "修改发货记录" : "新增发货记录"}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">关联合同 *</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">关联合同 *</label>
               <ContractCombobox
                 contracts={contracts}
                 value={form.contractId}
                 onChange={handleContractChange}
                 disabled={!!editingShipment}
               />
-              {editingShipment && <p className="text-xs text-gray-400 mt-1">修改发货记录时不允许更换合同</p>}
+              {editingShipment && <p className="text-xs text-[var(--text-tertiary)] mt-1">修改发货记录时不允许更换合同</p>}
             </div>
             <FormInput label="发货日期 *" type="date" value={form.shipmentDate} onChange={(value) => setForm({ ...form, shipmentDate: value })} />
             <FormInput label="司机电话 *" value={form.driverPhone} onChange={(value) => setForm({ ...form, driverPhone: value })} />
             <FormInput label="发货设备 *" value={form.equipmentName} onChange={(value) => setForm({ ...form, equipmentName: value })} />
             <FormInput label="发货数量 *" type="number" value={form.quantity} onChange={(value) => setForm({ ...form, quantity: value })} />
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">发货状态 *</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">发货状态 *</label>
               <select value={form.shipmentStatus} onChange={(event) => setForm({ ...form, shipmentStatus: event.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+                className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
                 <option value="NOT_SHIPPED">未发货</option>
                 <option value="PARTIAL_SHIPPED">部分发货</option>
                 <option value="SHIPPED">已发货</option>
               </select>
             </div>
             <div className="sm:col-span-2 lg:col-span-3">
-              <label className="block text-xs font-medium text-gray-600 mb-1">收货地址 *</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">收货地址 *</label>
               <textarea value={form.receivingAddress} onChange={(event) => setForm({ ...form, receivingAddress: event.target.value })} rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 resize-none" />
+                className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 resize-none" />
             </div>
             <FileUpload label="发货单" url={form.deliveryNoteUrl} icon="doc" onChange={(file) => handleFileChange(file, "docs")} />
             <FileUpload label="发货照片" url={form.shipmentPhotoUrl} icon="image" onChange={(file) => handleFileChange(file, "photos")} />
@@ -361,85 +361,85 @@ function ShipmentsContent() {
             <button onClick={handleSave} disabled={saving} className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 disabled:opacity-50">
               {saving ? "保存中..." : editingShipment ? "保存修改" : "保存发货记录"}
             </button>
-            <button onClick={resetForm} className="px-4 py-2 bg-white text-gray-700 text-sm rounded-lg border border-gray-300 hover:bg-gray-50">取消</button>
+            <button onClick={resetForm} className="px-4 py-2 bg-[var(--surface-solid)] text-[var(--text-secondary)] text-sm rounded-lg border border-[var(--border-strong)] hover:bg-[var(--surface-hover)]">取消</button>
           </div>
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
+      <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-4 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           <div className="relative md:col-span-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="搜索合同编号、客户、联系人、设备、司机电话或地址"
-              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+              className="w-full pl-9 pr-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
           </div>
-          <select value={status} onChange={(event) => setStatus(event.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={status} onChange={(event) => setStatus(event.target.value)} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
             <option value="">全部发货状态</option>
             <option value="NOT_SHIPPED">未发货</option>
             <option value="PARTIAL_SHIPPED">部分发货</option>
             <option value="SHIPPED">已发货</option>
             <option value="OVERDUE">逾期未发货</option>
           </select>
-          <select value={contractStatus} onChange={(event) => setContractStatus(event.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={contractStatus} onChange={(event) => setContractStatus(event.target.value)} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
             {CONTRACT_STATUS_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
           </select>
-          <select value={province} onChange={(event) => setProvince(event.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={province} onChange={(event) => setProvince(event.target.value)} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
             <option value="">全部省份</option>
             {PROVINCE_OPTIONS.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
           {userRole === "SUPER_ADMIN" && (
-            <select value={businessLine} onChange={(event) => setBusinessLine(event.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            <select value={businessLine} onChange={(event) => setBusinessLine(event.target.value)} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
               <option value="">全部业务线</option>
               {BUSINESS_LINES.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           )}
-          <select value={customerId} onChange={(event) => setCustomerId(event.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={customerId} onChange={(event) => setCustomerId(event.target.value)} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
             <option value="">全部客户</option>
             {customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.companyName}</option>)}
           </select>
-          <select value={salesUserId} onChange={(event) => { setSalesUserId(event.target.value); setKpiSalesUserId(""); }} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={salesUserId} onChange={(event) => { setSalesUserId(event.target.value); setKpiSalesUserId(""); }} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
             <option value="">全部归属业务员</option>
             {activeUsers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
-          <select value={createdById} onChange={(event) => setCreatedById(event.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={createdById} onChange={(event) => setCreatedById(event.target.value)} className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
             <option value="">全部创建人</option>
             {activeUsers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
           <DateInput label="发货开始" value={dateStart} onChange={setDateStart} />
           <DateInput label="发货结束" value={dateEnd} onChange={setDateEnd} />
         </div>
-        <button onClick={clearFilters} className="text-xs text-gray-500 hover:text-gray-900">清空筛选</button>
+        <button onClick={clearFilters} className="text-xs text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">清空筛选</button>
       </div>
 
       {/* 窄屏改用卡片列表：1240px 宽表在手机上只能来回横滑，字段对不齐 */}
       <div className="space-y-3 md:hidden">
         {loading ? (
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] py-8 text-center text-sm text-gray-500">加载中...</div>
+          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] py-8 text-center text-sm text-[var(--text-tertiary)]">加载中...</div>
         ) : shipments.length === 0 ? (
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] py-8 text-center text-sm text-gray-500">暂无发货记录</div>
+          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] py-8 text-center text-sm text-[var(--text-tertiary)]">暂无发货记录</div>
         ) : shipments.map((shipment) => (
           <div key={shipment.id} className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)]">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <Link href={`/contracts/${shipment.contract?.id}`} className="text-sm font-medium text-gray-900 hover:underline">{shipment.contract?.contractNo}</Link>
-                <p className="mt-0.5 truncate text-sm text-gray-600">{shipment.contract?.customer?.companyName}</p>
+                <Link href={`/contracts/${shipment.contract?.id}`} className="text-sm font-medium text-[var(--text-primary)] hover:underline">{shipment.contract?.contractNo}</Link>
+                <p className="mt-0.5 truncate text-sm text-[var(--text-secondary)]">{shipment.contract?.customer?.companyName}</p>
               </div>
               <span className={`inline-flex shrink-0 whitespace-nowrap text-xs px-2 py-0.5 rounded-full ${SHIPMENT_STATUS_LABELS[shipment.shipmentStatus]?.color}`}>{SHIPMENT_STATUS_LABELS[shipment.shipmentStatus]?.label}</span>
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-              <div className="min-w-0"><dt className="text-gray-500">发货日期</dt><dd className="mt-0.5 text-gray-700">{new Date(shipment.shipmentDate).toLocaleDateString("zh-CN")}</dd></div>
-              <div className="min-w-0"><dt className="text-gray-500">数量</dt><dd className="mt-0.5 text-gray-700">{shipment.quantity}</dd></div>
-              <div className="min-w-0 col-span-2"><dt className="text-gray-500">设备</dt><dd className="mt-0.5 truncate text-gray-700">{shipment.equipmentName}</dd></div>
-              <div className="min-w-0"><dt className="text-gray-500">区域</dt><dd className="mt-0.5 text-gray-700">{shipment.contract?.customer?.province}</dd></div>
-              <div className="min-w-0"><dt className="text-gray-500">司机电话</dt><dd className="mt-0.5 text-gray-700">{shipment.driverPhone}</dd></div>
-              <div className="min-w-0 col-span-2"><dt className="text-gray-500">附件</dt><dd className="mt-0.5 flex flex-wrap gap-2">
+              <div className="min-w-0"><dt className="text-[var(--text-tertiary)]">发货日期</dt><dd className="mt-0.5 text-[var(--text-secondary)]">{new Date(shipment.shipmentDate).toLocaleDateString("zh-CN")}</dd></div>
+              <div className="min-w-0"><dt className="text-[var(--text-tertiary)]">数量</dt><dd className="mt-0.5 text-[var(--text-secondary)]">{shipment.quantity}</dd></div>
+              <div className="min-w-0 col-span-2"><dt className="text-[var(--text-tertiary)]">设备</dt><dd className="mt-0.5 truncate text-[var(--text-secondary)]">{shipment.equipmentName}</dd></div>
+              <div className="min-w-0"><dt className="text-[var(--text-tertiary)]">区域</dt><dd className="mt-0.5 text-[var(--text-secondary)]">{shipment.contract?.customer?.province}</dd></div>
+              <div className="min-w-0"><dt className="text-[var(--text-tertiary)]">司机电话</dt><dd className="mt-0.5 text-[var(--text-secondary)]">{shipment.driverPhone}</dd></div>
+              <div className="min-w-0 col-span-2"><dt className="text-[var(--text-tertiary)]">附件</dt><dd className="mt-0.5 flex flex-wrap gap-2">
                 {shipment.deliveryNoteUrl && <a href={toProtectedUploadUrl(shipment.deliveryNoteUrl)} target="_blank" className="text-blue-600 hover:underline">发货单</a>}
                 {shipment.shipmentPhotoUrl && <a href={toProtectedUploadUrl(shipment.shipmentPhotoUrl)} target="_blank" className="text-blue-600 hover:underline">照片</a>}
-                {!shipment.deliveryNoteUrl && !shipment.shipmentPhotoUrl && <span className="text-gray-400">无</span>}
+                {!shipment.deliveryNoteUrl && !shipment.shipmentPhotoUrl && <span className="text-[var(--text-tertiary)]">无</span>}
               </dd></div>
             </dl>
-            <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-100 pt-3">
-              <button onClick={() => startEdit(shipment)} disabled={saving} className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-gray-900 disabled:opacity-50">
+            <div className="mt-3 flex items-center justify-end gap-4 border-t border-[var(--border)] pt-3">
+              <button onClick={() => startEdit(shipment)} disabled={saving} className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50">
                 <Edit2 className="w-3.5 h-3.5" />修改
               </button>
               <button onClick={() => handleDelete(shipment)} disabled={saving} className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700 disabled:opacity-50">
@@ -452,45 +452,45 @@ function ShipmentsContent() {
 
       <div className="hidden overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] shadow-[var(--shadow-card)] md:block">
         <table className="w-full min-w-[1240px]">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-[var(--surface-muted)] border-b border-[var(--border)]">
             <tr>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500">合同</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500">客户</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 whitespace-nowrap w-20">区域</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 whitespace-nowrap w-28">发货日期</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500">设备</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 whitespace-nowrap w-16">数量</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 whitespace-nowrap w-32">司机电话</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 whitespace-nowrap w-24">状态</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 whitespace-nowrap w-20">附件</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 whitespace-nowrap w-32">操作</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)]">合同</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)]">客户</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] whitespace-nowrap w-20">区域</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] whitespace-nowrap w-28">发货日期</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)]">设备</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] whitespace-nowrap w-16">数量</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] whitespace-nowrap w-32">司机电话</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] whitespace-nowrap w-24">状态</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] whitespace-nowrap w-20">附件</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] whitespace-nowrap w-32">操作</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-[var(--border)]">
             {loading ? (
-              <tr><td colSpan={10} className="text-center py-8 text-sm text-gray-500">加载中...</td></tr>
+              <tr><td colSpan={10} className="text-center py-8 text-sm text-[var(--text-tertiary)]">加载中...</td></tr>
             ) : shipments.length === 0 ? (
-              <tr><td colSpan={10} className="text-center py-8 text-sm text-gray-500">暂无发货记录</td></tr>
+              <tr><td colSpan={10} className="text-center py-8 text-sm text-[var(--text-tertiary)]">暂无发货记录</td></tr>
             ) : shipments.map((shipment) => (
               <tr key={shipment.id} className="h-12 hover:bg-[var(--surface-hover)]">
-                <td className="px-4 py-3"><Link href={`/contracts/${shipment.contract?.id}`} className="text-sm font-medium text-gray-900 hover:underline">{shipment.contract?.contractNo}</Link></td>
-                <td className="px-4 py-3"><Link href={`/customers/${shipment.contract?.customer?.id}`} className="text-sm text-gray-600 hover:underline">{shipment.contract?.customer?.companyName}</Link></td>
-                <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">{shipment.contract?.customer?.province}</td>
-                <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">{new Date(shipment.shipmentDate).toLocaleDateString("zh-CN")}</td>
-                <td className="px-4 py-3 text-sm text-gray-600">{shipment.equipmentName}</td>
-                <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">{shipment.quantity}</td>
-                <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">{shipment.driverPhone}</td>
+                <td className="px-4 py-3"><Link href={`/contracts/${shipment.contract?.id}`} className="text-sm font-medium text-[var(--text-primary)] hover:underline">{shipment.contract?.contractNo}</Link></td>
+                <td className="px-4 py-3"><Link href={`/customers/${shipment.contract?.customer?.id}`} className="text-sm text-[var(--text-secondary)] hover:underline">{shipment.contract?.customer?.companyName}</Link></td>
+                <td className="px-4 py-3 text-sm text-[var(--text-secondary)] whitespace-nowrap">{shipment.contract?.customer?.province}</td>
+                <td className="px-4 py-3 text-sm text-[var(--text-secondary)] whitespace-nowrap">{new Date(shipment.shipmentDate).toLocaleDateString("zh-CN")}</td>
+                <td className="px-4 py-3 text-sm text-[var(--text-secondary)]">{shipment.equipmentName}</td>
+                <td className="px-4 py-3 text-sm text-[var(--text-secondary)] whitespace-nowrap">{shipment.quantity}</td>
+                <td className="px-4 py-3 text-sm text-[var(--text-secondary)] whitespace-nowrap">{shipment.driverPhone}</td>
                 <td className="px-4 py-3 whitespace-nowrap"><span className={`inline-flex whitespace-nowrap text-xs px-2 py-0.5 rounded-full ${SHIPMENT_STATUS_LABELS[shipment.shipmentStatus]?.color}`}>{SHIPMENT_STATUS_LABELS[shipment.shipmentStatus]?.label}</span></td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <div className="flex flex-nowrap gap-2">
                     {shipment.deliveryNoteUrl && <a href={toProtectedUploadUrl(shipment.deliveryNoteUrl)} target="_blank" className="text-xs text-blue-600 hover:underline">发货单</a>}
                     {shipment.shipmentPhotoUrl && <a href={toProtectedUploadUrl(shipment.shipmentPhotoUrl)} target="_blank" className="text-xs text-blue-600 hover:underline">照片</a>}
-                    {!shipment.deliveryNoteUrl && !shipment.shipmentPhotoUrl && <span className="text-xs text-gray-400">无</span>}
+                    {!shipment.deliveryNoteUrl && !shipment.shipmentPhotoUrl && <span className="text-xs text-[var(--text-tertiary)]">无</span>}
                   </div>
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <div className="flex items-center gap-3 whitespace-nowrap">
-                    <button onClick={() => startEdit(shipment)} disabled={saving} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-gray-600 hover:text-gray-900 disabled:opacity-50">
+                    <button onClick={() => startEdit(shipment)} disabled={saving} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50">
                       <Edit2 className="w-3.5 h-3.5" />修改
                     </button>
                     <button onClick={() => handleDelete(shipment)} disabled={saving} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-red-600 hover:text-red-700 disabled:opacity-50">
@@ -513,17 +513,17 @@ function ShipmentsContent() {
 function FormInput({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1">{label}</label>
+      <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">{label}</label>
       <input type={type} value={value} onChange={(event) => onChange(event.target.value)}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+        className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
     </div>
   );
 }
 
 function DateInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
-    <label className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm">
-      <span className="shrink-0 text-xs text-gray-500">{label}</span>
+    <label className="flex items-center gap-2 px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
+      <span className="shrink-0 text-xs text-[var(--text-tertiary)]">{label}</span>
       <input type="date" value={value} onChange={(event) => onChange(event.target.value)} className="min-w-0 flex-1 text-sm focus:outline-none" />
     </label>
   );
@@ -533,8 +533,8 @@ function FileUpload({ label, url, icon, onChange }: { label: string; url: string
   const Icon = icon === "doc" ? FileText : Image;
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1">{label}（非必填）</label>
-      <label className="flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50 cursor-pointer">
+      <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">{label}（非必填）</label>
+      <label className="flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-[var(--border-strong)] rounded-lg text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] cursor-pointer">
         <Icon className="w-4 h-4" />
         {url ? "已上传，点击更换" : "选择文件"}
         <input type="file" className="hidden" accept={icon === "doc" ? ".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" : ".jpg,.jpeg,.png,.webp"}
@@ -547,7 +547,7 @@ function FileUpload({ label, url, icon, onChange }: { label: string; url: string
 
 export default function ShipmentsPage() {
   return (
-    <Suspense fallback={<div className="text-center py-8 text-gray-500">加载中...</div>}>
+    <Suspense fallback={<div className="text-center py-8 text-[var(--text-tertiary)]">加载中...</div>}>
       <ShipmentsContent />
     </Suspense>
   );

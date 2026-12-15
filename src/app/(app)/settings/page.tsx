@@ -92,10 +92,10 @@ export default function SettingsPage() {
 
   return (
     <PageContainer variant="data" className="space-y-5">
-      <h1 className="text-xl font-semibold text-gray-900">系统设置</h1>
+      <h1 className="text-xl font-semibold text-[var(--text-primary)]">系统设置</h1>
 
       <div className="space-y-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-6 shadow-[var(--shadow-card)]">
-        <h2 className="text-sm font-semibold text-gray-700">当前账号信息</h2>
+        <h2 className="text-sm font-semibold text-[var(--text-secondary)]">当前账号信息</h2>
         <div className="flex flex-wrap items-center gap-4 rounded-[var(--radius-md)] bg-[var(--surface-muted)] p-4">
           <UserAvatar
             avatarPath={avatarPath}
@@ -143,22 +143,22 @@ export default function SettingsPage() {
         )}
         <dl className="space-y-3">
           <div className="flex items-center gap-4">
-            <dt className="text-sm text-gray-500 w-20">姓名</dt>
-            <dd className="text-sm text-gray-900">{shellUser?.name}</dd>
+            <dt className="text-sm text-[var(--text-tertiary)] w-20">姓名</dt>
+            <dd className="text-sm text-[var(--text-primary)]">{shellUser?.name}</dd>
           </div>
           <div className="flex items-center gap-4">
-            <dt className="text-sm text-gray-500 w-20">账号</dt>
-            <dd className="text-sm text-gray-900">{shellUser?.email}</dd>
+            <dt className="text-sm text-[var(--text-tertiary)] w-20">账号</dt>
+            <dd className="text-sm text-[var(--text-primary)]">{shellUser?.email}</dd>
           </div>
           <div className="flex items-center gap-4">
-            <dt className="text-sm text-gray-500 w-20">角色</dt>
-            <dd className="text-sm text-gray-900">
+            <dt className="text-sm text-[var(--text-tertiary)] w-20">角色</dt>
+            <dd className="text-sm text-[var(--text-primary)]">
               {ROLE_LABELS[shellUser?.role || ""] || "-"}
             </dd>
           </div>
           <div className="flex items-center gap-4">
-            <dt className="text-sm text-gray-500 w-20">数据范围</dt>
-            <dd className="text-sm text-gray-900">
+            <dt className="text-sm text-[var(--text-tertiary)] w-20">数据范围</dt>
+            <dd className="text-sm text-[var(--text-primary)]">
               {["PURCHASE", "WAREHOUSE"].includes(shellUser?.role || "")
                 ? "不适用"
                 : shellUser?.role === "SUPER_ADMIN" || shellUser?.viewScope === "ALL"
@@ -170,11 +170,11 @@ export default function SettingsPage() {
       </div>
 
       <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-6 shadow-[var(--shadow-card)]">
-        <h2 className="text-sm font-semibold text-gray-700 mb-2">系统版本</h2>
-        <p className="text-sm font-medium text-gray-900">{DISPLAY_VERSION}</p>
+        <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-2">系统版本</h2>
+        <p className="text-sm font-medium text-[var(--text-primary)]">{DISPLAY_VERSION}</p>
         <div className="mt-4 space-y-2">
-          <p className="text-xs font-medium text-gray-500">当前版本更新内容（{CURRENT_RELEASE.date}）</p>
-          <ol className="space-y-1 text-sm text-gray-600 list-decimal list-inside">
+          <p className="text-xs font-medium text-[var(--text-tertiary)]">当前版本更新内容（{CURRENT_RELEASE.date}）</p>
+          <ol className="space-y-1 text-sm text-[var(--text-secondary)] list-decimal list-inside">
             {CURRENT_RELEASE.notes.map((note, index) => (
               <li key={index}>{note}</li>
             ))}
@@ -182,11 +182,11 @@ export default function SettingsPage() {
         </div>
 
         {history.length > 0 && (
-          <div className="mt-6 border-t border-gray-100 pt-4">
+          <div className="mt-6 border-t border-[var(--border)] pt-4">
             <button
               type="button"
               onClick={() => setShowHistory((value) => !value)}
-              className="text-xs font-medium text-gray-500 hover:text-gray-900"
+              className="text-xs font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
             >
               {showHistory ? "收起历史更新记录" : `查看历史更新记录（${history.length} 个版本）`}
             </button>
@@ -194,11 +194,11 @@ export default function SettingsPage() {
               <div className="mt-3 space-y-4">
                 {history.map((release) => (
                   <div key={release.version}>
-                    <p className="text-sm font-medium text-gray-800">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
                       {APP_NAME} {release.version}
-                      <span className="text-xs font-normal text-gray-400"> · {release.date}</span>
+                      <span className="text-xs font-normal text-[var(--text-tertiary)]"> · {release.date}</span>
                     </p>
-                    <ol className="mt-1 space-y-1 text-sm text-gray-500 list-decimal list-inside">
+                    <ol className="mt-1 space-y-1 text-sm text-[var(--text-tertiary)] list-decimal list-inside">
                       {release.notes.map((note, index) => (
                         <li key={index}>{note}</li>
                       ))}
@@ -212,7 +212,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-6 shadow-[var(--shadow-card)]">
-        <h2 className="text-sm font-semibold text-gray-700 mb-4">桌面客户端</h2>
+        <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-4">桌面客户端</h2>
         <DesktopDownloadPanel />
       </div>
     </PageContainer>

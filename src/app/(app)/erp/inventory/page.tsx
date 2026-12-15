@@ -157,25 +157,25 @@ export default function InventoryPage() {
   return (
     <PageContainer variant="data" className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">库存总览</h1>
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">库存总览</h1>
         <button type="button" onClick={handlePrint} disabled={printing} className="print-hidden rounded border px-3 py-2 text-sm disabled:opacity-50">{printing ? "准备打印..." : "打印当前筛选结果"}</button>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)]">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]" />
           <input
             type="text"
             placeholder="搜索物料名称/编码..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+            className="w-full pl-9 pr-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
           />
         </div>
         <select
           value={warehouseId}
           onChange={(e) => { setWarehouseId(e.target.value); setPage(1); }}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
         >
           <option value="">全部仓库</option>
           {warehouses.map((w) => (
@@ -185,46 +185,46 @@ export default function InventoryPage() {
         <select
           value={categoryId}
           onChange={(e) => { setCategoryId(e.target.value); setPage(1); }}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
         >
           <option value="">全部物料分类</option>
           {flattenCategories(categories).map((category) => (
             <option key={category.id} value={category.id}>{"　".repeat(category.level)}{category.name}</option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+        <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer">
           <input
             type="checkbox"
             checked={alertOnly}
             onChange={(e) => { setAlertOnly(e.target.checked); setPage(1); }}
-            className="rounded border-gray-300"
+            className="rounded border-[var(--border-strong)]"
           />
           <AlertTriangle className="w-4 h-4 text-amber-500" />
           仅显示预警
         </label>
-        <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer"><input type="checkbox" checked={zeroStock} onChange={(e) => { setZeroStock(e.target.checked); setPage(1); }} className="rounded border-gray-300" />零库存</label>
-        <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer"><input type="checkbox" checked={demandWithoutStock} onChange={(e) => { setDemandWithoutStock(e.target.checked); setPage(1); }} className="rounded border-gray-300" />有需求无库存</label>
+        <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer"><input type="checkbox" checked={zeroStock} onChange={(e) => { setZeroStock(e.target.checked); setPage(1); }} className="rounded border-[var(--border-strong)]" />零库存</label>
+        <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer"><input type="checkbox" checked={demandWithoutStock} onChange={(e) => { setDemandWithoutStock(e.target.checked); setPage(1); }} className="rounded border-[var(--border-strong)]" />有需求无库存</label>
       </div>
 
       {loading ? (
-        <p className="text-center py-8 text-sm text-gray-500">加载中...</p>
+        <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">加载中...</p>
       ) : visibleInventories.length === 0 ? (
-        <p className="text-center py-8 text-sm text-gray-500">暂无库存数据</p>
+        <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">暂无库存数据</p>
       ) : (
         <>
           <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] shadow-[var(--shadow-card)]">
             <table className="w-full text-sm">
               <thead className="sticky top-0 border-b border-[var(--border)] bg-[var(--surface-muted)]">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">物料编码</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">物料名称</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">规格</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">仓库</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-600">库存数量</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-600">预警线</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-600">库存金额</th>
-                  <th className="text-center px-4 py-3 font-medium text-gray-600">状态</th>
-                  {canClearZeroRows && <th className="text-center px-4 py-3 font-medium text-gray-600">操作</th>}
+                  <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">物料编码</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">物料名称</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">规格</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">仓库</th>
+                  <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">库存数量</th>
+                  <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">预警线</th>
+                  <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">库存金额</th>
+                  <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">状态</th>
+                  {canClearZeroRows && <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">操作</th>}
                 </tr>
               </thead>
               <tbody>
@@ -236,9 +236,9 @@ export default function InventoryPage() {
                   return (
                     <tr key={inv.id} className={`h-12 border-b border-[var(--border)] hover:bg-[var(--surface-hover)] ${isAlert || isZero ? "bg-red-50" : ""}`}>
                       <td className="px-4 py-3 font-mono text-xs">{inv.material?.code}</td>
-                      <td className="px-4 py-3 font-medium text-gray-900">{inv.material?.name}</td>
-                      <td className="px-4 py-3 text-gray-500">{inv.material?.spec || "-"}</td>
-                      <td className="px-4 py-3 text-gray-500">{inv.warehouse?.name}</td>
+                      <td className="px-4 py-3 font-medium text-[var(--text-primary)]">{inv.material?.name}</td>
+                      <td className="px-4 py-3 text-[var(--text-tertiary)]">{inv.material?.spec || "-"}</td>
+                      <td className="px-4 py-3 text-[var(--text-tertiary)]">{inv.warehouse?.name}</td>
                       <td className="px-4 py-3 text-right font-medium">{qty.toLocaleString()} {inv.material?.unit}</td>
                       <td className="px-4 py-3 text-right">{threshold !== null ? threshold.toLocaleString() : "-"}</td>
                       <td className="px-4 py-3 text-right">{formatMoney(inv.totalAmount)}</td>
@@ -262,7 +262,7 @@ export default function InventoryPage() {
                               type="button"
                               onClick={() => handleClearZeroRow(inv)}
                               disabled={clearingId === inv.id}
-                              className="text-xs text-gray-400 hover:text-red-600 disabled:opacity-50"
+                              className="text-xs text-[var(--text-tertiary)] hover:text-red-600 disabled:opacity-50"
                             >
                               {clearingId === inv.id ? "清除中..." : "清除"}
                             </button>
@@ -283,13 +283,13 @@ export default function InventoryPage() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg disabled:opacity-40"
+                className="px-3 py-1.5 text-sm border border-[var(--border-strong)] rounded-lg disabled:opacity-40"
               >上一页</button>
-              <span className="text-sm text-gray-500">第 {page} / {pagination.totalPages} 页（共 {pagination.total} 条）</span>
+              <span className="text-sm text-[var(--text-tertiary)]">第 {page} / {pagination.totalPages} 页（共 {pagination.total} 条）</span>
               <button
                 onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
                 disabled={page >= pagination.totalPages}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg disabled:opacity-40"
+                className="px-3 py-1.5 text-sm border border-[var(--border-strong)] rounded-lg disabled:opacity-40"
               >下一页</button>
             </div>
           )}
@@ -298,38 +298,38 @@ export default function InventoryPage() {
 
       {showShortageModal && shortageItems.length > 0 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setShowShortageModal(false)}>
-          <div className="bg-white rounded-xl p-6 w-full max-w-5xl shadow-xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--surface-solid)] rounded-xl p-6 w-full max-w-5xl shadow-xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">⚠️ 缺货预警</h2>
-                <p className="text-sm text-gray-500 mt-1">共 {shortageItems.length} 项低于预警线</p>
+                <h2 className="text-lg font-semibold text-[var(--text-primary)]">⚠️ 缺货预警</h2>
+                <p className="text-sm text-[var(--text-tertiary)] mt-1">共 {shortageItems.length} 项低于预警线</p>
               </div>
-              <button onClick={() => setShowShortageModal(false)} className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">关闭</button>
+              <button onClick={() => setShowShortageModal(false)} className="px-3 py-1.5 text-sm border border-[var(--border-strong)] rounded-lg hover:bg-[var(--surface-hover)]">关闭</button>
             </div>
-            <div className="overflow-x-auto border border-gray-200 rounded-lg">
+            <div className="overflow-x-auto border border-[var(--border)] rounded-lg">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-[var(--surface-muted)] border-b border-[var(--border)]">
                   <tr>
-                    <th className="text-left px-3 py-2 font-medium text-gray-600">名称</th>
-                    <th className="text-left px-3 py-2 font-medium text-gray-600">规格</th>
-                    <th className="text-right px-3 py-2 font-medium text-gray-600">标准价</th>
-                    <th className="text-left px-3 py-2 font-medium text-gray-600">供货商</th>
-                    <th className="text-right px-3 py-2 font-medium text-gray-600">剩余库存</th>
-                    <th className="text-left px-3 py-2 font-medium text-gray-600">仓库</th>
-                    <th className="text-right px-3 py-2 font-medium text-gray-600">预警线</th>
+                    <th className="text-left px-3 py-2 font-medium text-[var(--text-secondary)]">名称</th>
+                    <th className="text-left px-3 py-2 font-medium text-[var(--text-secondary)]">规格</th>
+                    <th className="text-right px-3 py-2 font-medium text-[var(--text-secondary)]">标准价</th>
+                    <th className="text-left px-3 py-2 font-medium text-[var(--text-secondary)]">供货商</th>
+                    <th className="text-right px-3 py-2 font-medium text-[var(--text-secondary)]">剩余库存</th>
+                    <th className="text-left px-3 py-2 font-medium text-[var(--text-secondary)]">仓库</th>
+                    <th className="text-right px-3 py-2 font-medium text-[var(--text-secondary)]">预警线</th>
                   </tr>
                 </thead>
                 <tbody>
                   {shortageItems.map((inv) => {
                     const threshold = effectiveThreshold(inv.material);
                     return (
-                      <tr key={inv.id} className="border-b border-gray-100">
-                        <td className="px-3 py-2 font-medium text-gray-900">{inv.material?.name}</td>
-                        <td className="px-3 py-2 text-gray-500">{inv.material?.spec || "-"}</td>
+                      <tr key={inv.id} className="border-b border-[var(--border)]">
+                        <td className="px-3 py-2 font-medium text-[var(--text-primary)]">{inv.material?.name}</td>
+                        <td className="px-3 py-2 text-[var(--text-tertiary)]">{inv.material?.spec || "-"}</td>
                         <td className="px-3 py-2 text-right">{inv.material?.standardPrice ? formatMoney(inv.material.standardPrice) : "-"}</td>
-                        <td className="px-3 py-2 text-gray-500">{inv.material?.supplier || "-"}</td>
+                        <td className="px-3 py-2 text-[var(--text-tertiary)]">{inv.material?.supplier || "-"}</td>
                         <td className="px-3 py-2 text-right text-red-600 font-medium">{Number(inv.quantity).toLocaleString()} {inv.material?.unit}</td>
-                        <td className="px-3 py-2 text-gray-500">{inv.warehouse?.name}</td>
+                        <td className="px-3 py-2 text-[var(--text-tertiary)]">{inv.warehouse?.name}</td>
                         <td className="px-3 py-2 text-right">{threshold !== null ? threshold.toLocaleString() : "-"}</td>
                       </tr>
                     );

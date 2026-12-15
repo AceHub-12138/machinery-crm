@@ -155,7 +155,7 @@ export function ChatPanel({
       ref={panelRef}
       aria-label="小川 Ai 助手聊天面板"
       style={panelSize ?? undefined}
-      className="fixed inset-x-5 bottom-5 z-40 flex h-[min(34rem,calc(100dvh-2.5rem))] max-h-[calc(100dvh-2.5rem)] min-h-[22rem] flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-[0_24px_60px_rgba(17,24,39,0.22)] print:hidden sm:left-auto sm:right-5 sm:w-[380px] sm:min-w-[320px] sm:max-w-[calc(100vw-2.5rem)] lg:right-6"
+      className="fixed inset-x-5 bottom-5 z-40 flex h-[min(34rem,calc(100dvh-2.5rem))] max-h-[calc(100dvh-2.5rem)] min-h-[22rem] flex-col overflow-hidden rounded-3xl border border-orange-100 bg-[var(--surface-solid)] shadow-[0_24px_60px_rgba(17,24,39,0.22)] print:hidden sm:left-auto sm:right-5 sm:w-[380px] sm:min-w-[320px] sm:max-w-[calc(100vw-2.5rem)] lg:right-6"
     >
       <button
         type="button"
@@ -165,7 +165,7 @@ export function ChatPanel({
         onPointerMove={handleResizePointerMove}
         onPointerUp={handleResizePointerUp}
         onPointerCancel={handleResizePointerUp}
-        className="absolute left-0 top-0 z-10 hidden size-9 touch-none cursor-nwse-resize items-center justify-center rounded-br-xl text-gray-400 transition-colors hover:bg-orange-50 hover:text-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 sm:flex"
+        className="absolute left-0 top-0 z-10 hidden size-9 touch-none cursor-nwse-resize items-center justify-center rounded-br-xl text-[var(--text-tertiary)] transition-colors hover:bg-orange-50 hover:text-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 sm:flex"
       >
         <span aria-hidden="true" className="grid size-3 grid-cols-2 gap-0.5">
           <span className="rounded-sm bg-current" />
@@ -176,7 +176,7 @@ export function ChatPanel({
       </button>
       <header className="flex items-center justify-between border-b border-orange-100 bg-gradient-to-r from-orange-50 to-white px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-orange-100">
+          <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[var(--surface-solid)] ring-1 ring-orange-100">
             <AgentAvatar
               expression={expression}
               presence={presence}
@@ -186,7 +186,7 @@ export function ChatPanel({
             />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-gray-900">小川 Ai 助手</p>
+            <p className="truncate text-sm font-semibold text-[var(--text-primary)]">小川 Ai 助手</p>
             <p className="text-xs text-orange-600">智能助手 · 在线对话</p>
           </div>
         </div>
@@ -196,7 +196,7 @@ export function ChatPanel({
             onClick={onRestorePet}
             aria-label="恢复站立桌宠"
             title="恢复站立桌宠"
-            className="inline-flex size-9 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-white hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+            className="inline-flex size-9 items-center justify-center rounded-xl text-[var(--text-tertiary)] transition-colors hover:bg-[var(--surface-solid)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
           >
             <Bot className="size-4" aria-hidden="true" />
           </button>
@@ -204,7 +204,7 @@ export function ChatPanel({
             type="button"
             onClick={onClose}
             aria-label="收起小川 Ai 助手聊天面板"
-            className="inline-flex size-9 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-white hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+            className="inline-flex size-9 items-center justify-center rounded-xl text-[var(--text-tertiary)] transition-colors hover:bg-[var(--surface-solid)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
           >
             <ChevronDown className="size-5" aria-hidden="true" />
           </button>
@@ -214,11 +214,11 @@ export function ChatPanel({
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-gradient-to-b from-white to-orange-50/40 p-4">
         {messages.length === 0 ? (
           <div className="m-auto flex max-w-[15rem] flex-col items-center text-center">
-            <div className="mb-3 flex size-16 items-center justify-center overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-orange-100">
+            <div className="mb-3 flex size-16 items-center justify-center overflow-hidden rounded-3xl bg-[var(--surface-solid)] shadow-sm ring-1 ring-orange-100">
               <AgentAvatar expression={expression} presence={presence} alt="" className="size-full" />
             </div>
-            <p className="text-sm font-medium text-gray-800">你好，我是小川 Ai 助手</p>
-            <p className="mt-1 text-xs leading-5 text-gray-500">可以向我咨询 CRM 与 ERP 的使用问题</p>
+            <p className="text-sm font-medium text-[var(--text-primary)]">你好，我是小川 Ai 助手</p>
+            <p className="mt-1 text-xs leading-5 text-[var(--text-tertiary)]">可以向我咨询 CRM 与 ERP 的使用问题</p>
           </div>
         ) : (
           <div className="space-y-3" aria-live="polite">
@@ -231,7 +231,7 @@ export function ChatPanel({
                   className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-6 shadow-sm ${
                     message.role === "user"
                       ? "whitespace-pre-wrap rounded-br-md bg-[#ee7d2c] text-white"
-                      : "rounded-bl-md bg-white text-gray-800 ring-1 ring-orange-100"
+                      : "rounded-bl-md bg-[var(--surface-solid)] text-[var(--text-primary)] ring-1 ring-orange-100"
                   }`}
                 >
                   {message.role === "assistant" && message.content ? (
@@ -247,20 +247,20 @@ export function ChatPanel({
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="border-t border-orange-100 bg-white p-3">
+      <form onSubmit={handleSubmit} className="border-t border-orange-100 bg-[var(--surface-solid)] p-3">
         {errorMessage && (
           <p role="alert" className="mb-2 px-1 text-xs text-red-600">
             {errorMessage}
           </p>
         )}
-        <div className="flex items-center gap-2 rounded-2xl border border-gray-200 bg-gray-50 p-1.5 focus-within:border-orange-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-orange-100">
+        <div className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-1.5 focus-within:border-orange-300 focus-within:bg-[var(--surface-solid)] focus-within:ring-2 focus-within:ring-orange-100">
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
             placeholder="输入消息"
             aria-label="输入给 Agent 的消息"
             disabled={isSending}
-            className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-sm text-gray-900 outline-none placeholder:text-gray-400"
+            className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)]"
           />
           <button
             type="submit"

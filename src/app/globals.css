@@ -4,6 +4,7 @@
 :root {
   --background: #ffffff;
   --foreground: #111827;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -110,6 +111,7 @@ button {
 
 [data-theme="dark"],
 .dark {
+  color-scheme: dark;
   --background: #111214;
   --foreground: #F7F7F8;
   --app-bg: #111214;
@@ -246,3 +248,17 @@ button {
     color: #17181B !important;
   }
 }
+
+/* 深色模式：状态提示浅底/深字统一降亮，避免白底状态条在深色下刺眼 */
+.dark .bg-red-50 { background-color: rgba(239, 68, 68, 0.12); }
+.dark .bg-green-50, .dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.12); }
+.dark .bg-yellow-50, .dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.12); }
+.dark .bg-blue-50, .dark .bg-cyan-50 { background-color: rgba(59, 130, 246, 0.12); }
+.dark .text-red-700, .dark .text-red-600, .dark .text-red-900 { color: #fca5a5; }
+.dark .text-green-700, .dark .text-emerald-700, .dark .text-emerald-800 { color: #86efac; }
+.dark .text-yellow-700, .dark .text-amber-700, .dark .text-amber-800 { color: #fcd34d; }
+.dark .text-blue-700, .dark .text-blue-900 { color: #93c5fd; }
+.dark .border-red-200 { border-color: rgba(239, 68, 68, 0.35); }
+.dark .border-green-200, .dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.35); }
+.dark .border-yellow-200, .dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.35); }
+.dark .border-blue-200 { border-color: rgba(59, 130, 246, 0.35); }

@@ -179,24 +179,24 @@ export default function MaterialsPage() {
   return (
     <PageContainer variant="data" className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">物料管理</h1>
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">物料管理</h1>
         {canEdit && (
           <div className="flex flex-wrap gap-2">
             <button
               onClick={downloadMaterialImportTemplate}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--surface-solid)] text-[var(--text-secondary)] text-sm font-medium rounded-lg border border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
             >
               <FileDown className="w-4 h-4" />下载物料导入模板
             </button>
             <button
               onClick={() => setShowImportModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--surface-solid)] text-[var(--text-secondary)] text-sm font-medium rounded-lg border border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
             >
               <Upload className="w-4 h-4" />Excel导入物料
             </button>
             <button
               onClick={() => setShowWarningModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--surface-solid)] text-[var(--text-secondary)] text-sm font-medium rounded-lg border border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
             >
               <SlidersHorizontal className="w-4 h-4" />分类预警设置
             </button>
@@ -212,19 +212,19 @@ export default function MaterialsPage() {
 
       <div className="flex flex-wrap gap-3 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)]">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]" />
           <input
             type="text"
             placeholder="搜索物料名称/编码/图号..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+            className="w-full pl-9 pr-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
           />
         </div>
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
         >
           <option value="">全部分类</option>
           {flattenCategories(categories).map((c) => (
@@ -236,43 +236,43 @@ export default function MaterialsPage() {
       {notice && <p className="text-sm text-green-800 bg-green-50 border border-green-200 rounded-lg px-3 py-2">{notice}</p>}
 
       {loading ? (
-        <p className="text-center py-8 text-sm text-gray-500">加载中...</p>
+        <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">加载中...</p>
       ) : materials.length === 0 ? (
-        <p className="text-center py-8 text-sm text-gray-500">暂无物料</p>
+        <p className="text-center py-8 text-sm text-[var(--text-tertiary)]">暂无物料</p>
       ) : (
         <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] shadow-[var(--shadow-card)]">
           <table className="w-full text-sm">
             <thead className="sticky top-0 border-b border-[var(--border)] bg-[var(--surface-muted)]">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">编码</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">名称</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">分类</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">规格</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">供货商</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">标准价</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">安全库存</th>
-                <th className="text-center px-4 py-3 font-medium text-gray-600">单位</th>
-                {canEdit && <th className="text-center px-4 py-3 font-medium text-gray-600">操作</th>}
+                <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">编码</th>
+                <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">名称</th>
+                <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">分类</th>
+                <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">规格</th>
+                <th className="text-left px-4 py-3 font-medium text-[var(--text-secondary)]">供货商</th>
+                <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">标准价</th>
+                <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">安全库存</th>
+                <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">单位</th>
+                {canEdit && <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">操作</th>}
               </tr>
             </thead>
             <tbody>
               {materials.map((m) => (
                 <tr key={m.id} className="h-12 border-b border-[var(--border)] hover:bg-[var(--surface-hover)]">
                   <td className="px-4 py-3 font-mono text-xs">{m.code}</td>
-                  <td className="px-4 py-3 font-medium text-gray-900">{m.name}</td>
-                  <td className="px-4 py-3 text-gray-500">{m.category?.name}</td>
-                  <td className="px-4 py-3 text-gray-500">{m.spec || "-"}</td>
-                  <td className="px-4 py-3 text-gray-500">{supplierById.get(m.supplierId)?.name || m.supplier || "-"}</td>
+                  <td className="px-4 py-3 font-medium text-[var(--text-primary)]">{m.name}</td>
+                  <td className="px-4 py-3 text-[var(--text-tertiary)]">{m.category?.name}</td>
+                  <td className="px-4 py-3 text-[var(--text-tertiary)]">{m.spec || "-"}</td>
+                  <td className="px-4 py-3 text-[var(--text-tertiary)]">{supplierById.get(m.supplierId)?.name || m.supplier || "-"}</td>
                   <td className="px-4 py-3 text-right">{m.standardPrice ? formatMoney(m.standardPrice) : "-"}</td>
                   <td className="px-4 py-3 text-right">{m.safetyStock ? String(m.safetyStock) : "-"}</td>
                   <td className="px-4 py-3 text-center">{m.unit}</td>
                   {canEdit && (
                     <td className="px-4 py-3 text-center">
                       <div className="flex items-center justify-center gap-2">
-                        <button onClick={() => openEdit(m)} className="text-gray-400 hover:text-gray-700">
+                        <button onClick={() => openEdit(m)} className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">
                           <Pencil className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDelete(m.id)} className="text-gray-400 hover:text-red-600">
+                        <button onClick={() => handleDelete(m.id)} className="text-[var(--text-tertiary)] hover:text-red-600">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -288,22 +288,22 @@ export default function MaterialsPage() {
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setShowModal(false)}>
-          <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--surface-solid)] rounded-xl p-6 w-full max-w-lg shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-semibold mb-4">{editId ? "编辑物料" : "新增物料"}</h2>
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">编码 *</label>
-                  <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">编码 *</label>
+                  <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">名称 *</label>
-                  <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">名称 *</label>
+                  <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">分类 *</label>
-                <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">分类 *</label>
+                <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
                   <option value="">请选择</option>
                   {flattenCategories(categories).map((c) => (
                     <option key={c.id} value={c.id}>{c.label}</option>
@@ -312,35 +312,35 @@ export default function MaterialsPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">规格</label>
-                  <input value={form.spec} onChange={(e) => setForm({ ...form, spec: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">规格</label>
+                  <input value={form.spec} onChange={(e) => setForm({ ...form, spec: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">单位</label>
-                  <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">单位</label>
+                  <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
                     {UNIT_OPTIONS.map((u) => <option key={u} value={u}>{u}</option>)}
                   </select>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">标准价</label>
-                  <input type="number" value={form.standardPrice} onChange={(e) => setForm({ ...form, standardPrice: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">标准价</label>
+                  <input type="number" value={form.standardPrice} onChange={(e) => setForm({ ...form, standardPrice: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">安全库存</label>
-                  <input type="number" value={form.safetyStock} onChange={(e) => setForm({ ...form, safetyStock: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">安全库存</label>
+                  <input type="number" value={form.safetyStock} onChange={(e) => setForm({ ...form, safetyStock: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
                 </div>
-                <div><label className="block text-xs font-medium text-gray-600 mb-1">默认采购提前期（天）</label><input type="number" min="0" value={form.procurementLeadDays} onChange={(e) => setForm({ ...form, procurementLeadDays: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" /></div>
+                <div><label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">默认采购提前期（天）</label><input type="number" min="0" value={form.procurementLeadDays} onChange={(e) => setForm({ ...form, procurementLeadDays: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" /></div>
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.safetyStockEnabled} onChange={(e) => setForm({ ...form, safetyStockEnabled: e.target.checked })} />启用安全库存（参与预警与采购计划）</label>
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.autoPurchaseDraftEnabled} onChange={(e) => setForm({ ...form, autoPurchaseDraftEnabled: e.target.checked })} />允许自动生成采购需求草稿</label>
               </div>
-              <p className="text-xs leading-5 text-gray-500 bg-gray-50 rounded-lg px-3 py-2">
+              <p className="text-xs leading-5 text-[var(--text-tertiary)] bg-[var(--surface-muted)] rounded-lg px-3 py-2">
                 预警口径：勾选「启用安全库存」后，库存 ≤ 安全库存即预警，并按安全库存参与采购计划；未勾选时，按「分类预警设置」里的分类预警线预警；安全库存留空或 0 表示不按物料级预警。
               </p>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">关联供应商</label>
-                <select value={form.supplierId} onChange={(e) => setForm({ ...form, supplierId: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">关联供应商</label>
+                <select value={form.supplierId} onChange={(e) => setForm({ ...form, supplierId: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
                   <option value="">不关联</option>
                   {suppliers.filter((supplier) => supplier.isActive || supplier.id === form.supplierId).map((supplier) => (
                     <option key={supplier.id} value={supplier.id}>{supplier.name}{supplier.isActive ? "" : "（已停用）"}</option>
@@ -348,17 +348,17 @@ export default function MaterialsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">历史手填供货商（兼容旧数据）</label>
-                <input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">历史手填供货商（兼容旧数据）</label>
+                <input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">备注</label>
-                <textarea value={form.remark} onChange={(e) => setForm({ ...form, remark: e.target.value })} rows={2} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">备注</label>
+                <textarea value={form.remark} onChange={(e) => setForm({ ...form, remark: e.target.value })} rows={2} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
               </div>
             </div>
             {formError && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{formError}</p>}
             <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowModal(false)} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg">取消</button>
+              <button onClick={() => setShowModal(false)} className="px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] rounded-lg">取消</button>
               <button onClick={handleSave} disabled={saving || !form.code || !form.name || !form.categoryId}
                 className="px-4 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50">{saving ? "保存中..." : "保存"}</button>
             </div>
@@ -368,31 +368,31 @@ export default function MaterialsPage() {
 
       {showWarningModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setShowWarningModal(false)}>
-          <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-xl max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--surface-solid)] rounded-xl p-6 w-full max-w-2xl shadow-xl max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
                 <h2 className="text-lg font-semibold">分类预警设置</h2>
-                <p className="text-xs text-gray-500 mt-1">某分类库存 ≤ 此数量时预警；留空 = 该分类不预警。物料勾选「启用安全库存」并填写安全库存时，优先按物料值预警。</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-1">某分类库存 ≤ 此数量时预警；留空 = 该分类不预警。物料勾选「启用安全库存」并填写安全库存时，优先按物料值预警。</p>
               </div>
-              <button onClick={() => setShowWarningModal(false)} className="text-sm text-gray-500 hover:text-gray-900">关闭</button>
+              <button onClick={() => setShowWarningModal(false)} className="text-sm text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">关闭</button>
             </div>
             <div className="space-y-2">
               {flattenCategories(categories).map((cat) => (
-                <div key={cat.id} className="grid grid-cols-[1fr_160px] gap-3 items-center border border-gray-100 rounded-lg px-3 py-2">
-                  <span className="text-sm text-gray-700 whitespace-pre">{cat.label}</span>
+                <div key={cat.id} className="grid grid-cols-[1fr_160px] gap-3 items-center border border-[var(--border)] rounded-lg px-3 py-2">
+                  <span className="text-sm text-[var(--text-secondary)] whitespace-pre">{cat.label}</span>
                   <input
                     type="number"
                     min="0"
                     value={thresholdDraft[cat.id] ?? ""}
                     onChange={(event) => setThresholdDraft((draft) => ({ ...draft, [cat.id]: event.target.value }))}
                     placeholder="留空不预警"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm"
                   />
                 </div>
               ))}
             </div>
             <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowWarningModal(false)} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg">取消</button>
+              <button onClick={() => setShowWarningModal(false)} className="px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] rounded-lg">取消</button>
               <button onClick={handleSaveThresholds} disabled={savingThresholds}
                 className="px-4 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50">
                 {savingThresholds ? "保存中..." : "保存"}

@@ -120,15 +120,15 @@ export default function EditCustomerPage() {
     }
   };
 
-  if (loading) return <p className="text-center py-8 text-gray-500">加载中...</p>;
+  if (loading) return <p className="text-center py-8 text-[var(--text-tertiary)]">加载中...</p>;
   if (error && !form) return <p className="text-center py-8 text-red-600">{error}</p>;
   if (!form) return null;
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h1 className="text-xl font-semibold text-gray-900 mb-6">编辑客户</h1>
+      <h1 className="text-xl font-semibold text-[var(--text-primary)] mb-6">编辑客户</h1>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-6">
+      <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-6 space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <TextInput label="公司名称 *" value={form.companyName} onChange={(value) => handleChange("companyName", value)} />
           <TextInput label="联系人 *" value={form.contactName} onChange={(value) => handleChange("contactName", value)} />
@@ -175,13 +175,13 @@ export default function EditCustomerPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">地址</label>
+          <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">地址</label>
           <textarea value={form.address} onChange={(event) => handleChange("address", event.target.value)} rows={2}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 resize-none" />
+            className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 resize-none" />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-2">标签</label>
+          <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">标签</label>
           <div className="flex flex-wrap gap-2">
             {INTEREST_TAGS.map((tag) => (
               <button
@@ -191,7 +191,7 @@ export default function EditCustomerPage() {
                 className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                   form.interestTags.includes(tag)
                     ? "bg-gray-900 text-white border-gray-900"
-                    : "bg-white text-gray-600 border-gray-300 hover:border-gray-400"
+                    : "bg-[var(--surface-solid)] text-[var(--text-secondary)] border-[var(--border-strong)] hover:border-gray-400"
                 }`}
               >
                 {tag}
@@ -201,9 +201,9 @@ export default function EditCustomerPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">备注</label>
+          <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">备注</label>
           <textarea value={form.remark} onChange={(event) => handleChange("remark", event.target.value)} rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 resize-none" />
+            className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 resize-none" />
         </div>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
@@ -212,7 +212,7 @@ export default function EditCustomerPage() {
           <button onClick={handleSubmit} disabled={saving} className="px-6 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 disabled:opacity-50">
             {saving ? "保存中..." : "保存"}
           </button>
-          <button onClick={() => router.back()} className="px-6 py-2.5 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50">取消</button>
+          <button onClick={() => router.back()} className="px-6 py-2.5 bg-[var(--surface-solid)] text-[var(--text-secondary)] text-sm font-medium rounded-lg border border-[var(--border-strong)] hover:bg-[var(--surface-hover)]">取消</button>
         </div>
       </div>
     </div>
@@ -222,8 +222,8 @@ export default function EditCustomerPage() {
 function TextInput({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1">{label}</label>
-      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
+      <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">{label}</label>
+      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
     </div>
   );
 }
@@ -231,8 +231,8 @@ function TextInput({ label, value, onChange, type = "text" }: { label: string; v
 function SelectInput({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: ReactNode }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1">{label}</label>
-      <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+      <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">{label}</label>
+      <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
         {children}
       </select>
     </div>

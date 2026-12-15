@@ -83,9 +83,9 @@ export default function ContractUnlockRequestsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">合同修改审批</h1>
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">合同修改审批</h1>
         <select value={status} onChange={(event) => setStatus(event.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          className="px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm">
           <option value="">全部状态</option>
           <option value="PENDING">待审批</option>
           <option value="APPROVED">已通过</option>
@@ -96,22 +96,22 @@ export default function ContractUnlockRequestsPage() {
 
       {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
 
-      <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+      <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] divide-y divide-[var(--border)]">
         {requests.length === 0 ? (
-          <p className="p-6 text-sm text-gray-500">暂无审批记录</p>
+          <p className="p-6 text-sm text-[var(--text-tertiary)]">暂无审批记录</p>
         ) : requests.map((item) => (
           <div key={item.id} className="p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <Link href={`/contracts/${item.contractId}`} className="text-sm font-semibold text-gray-900 hover:underline">
+                <Link href={`/contracts/${item.contractId}`} className="text-sm font-semibold text-[var(--text-primary)] hover:underline">
                   {item.contract?.contractNo}
                 </Link>
-                <p className="text-xs text-gray-500">{item.contract?.customer?.companyName} · {item.contract?.customer?.province || item.contract?.customer?.businessLine}</p>
+                <p className="text-xs text-[var(--text-tertiary)]">{item.contract?.customer?.companyName} · {item.contract?.customer?.province || item.contract?.customer?.businessLine}</p>
               </div>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{STATUS_LABELS[item.status] || item.status}</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--surface-muted)] text-[var(--text-secondary)]">{STATUS_LABELS[item.status] || item.status}</span>
             </div>
-            <p className="text-sm text-gray-700">申请原因：{item.reason}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-gray-500">
+            <p className="text-sm text-[var(--text-secondary)]">申请原因：{item.reason}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[var(--text-tertiary)]">
               <span>申请人：{item.requester?.name}</span>
               <span>审批人：{item.approver?.name || "-"}</span>
               <span>创建：{new Date(item.createdAt).toLocaleString("zh-CN")}</span>
@@ -120,12 +120,12 @@ export default function ContractUnlockRequestsPage() {
               <div className="flex flex-col sm:flex-row gap-2">
                 <input value={remark[item.id] || ""} onChange={(event) => setRemark({ ...remark, [item.id]: event.target.value })}
                   placeholder="审批备注，拒绝时必填"
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                  className="flex-1 px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm" />
                 <button onClick={() => handleApprove(item.id)} className="px-4 py-2 bg-gray-900 text-white text-sm rounded-lg">同意</button>
                 <button onClick={() => handleReject(item.id)} className="px-4 py-2 border border-red-200 text-red-600 text-sm rounded-lg hover:bg-red-50">拒绝</button>
               </div>
             )}
-            {item.approvalRemark && <p className="text-xs text-gray-500">审批备注：{item.approvalRemark}</p>}
+            {item.approvalRemark && <p className="text-xs text-[var(--text-tertiary)]">审批备注：{item.approvalRemark}</p>}
           </div>
         ))}
       </div>
