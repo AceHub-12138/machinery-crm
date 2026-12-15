@@ -107,6 +107,15 @@ export default function StockOutPage() {
     setDetailId(id);
   };
 
+  // 深链定位：库存明细的单据编号跳到 /erp/stock-out?detailId=xx 时直接打开该出库单详情
+  useEffect(() => {
+    const linkedId = new URLSearchParams(window.location.search).get("detailId");
+    if (!linkedId) return;
+    setTab("history");
+    void viewDetail(linkedId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const addItem = () => setItems([...items, { materialId: "", quantity: "" }]);
   const removeItem = (index: number) => setItems(items.filter((_, i) => i !== index));
   const updateItem = (index: number, field: string, value: string) => {

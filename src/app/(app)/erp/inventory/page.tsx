@@ -4,10 +4,11 @@ import { formatMoney } from "@/lib/currency";
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { Search, AlertTriangle, Package } from "lucide-react";
+import { Search, AlertTriangle, Package, ListTree } from "lucide-react";
 import { collectPrintResults } from "@/lib/print-results";
 import { resolveInventoryWarningThreshold } from "@/lib/inventory-alert";
 import { PageContainer } from "@/components/layout/page-container";
+import { StockMovementDrawer } from "@/components/erp/stock-movement-drawer";
 
 function flattenCategories(categories: any[], level = 0): Array<{ id: string; name: string; level: number }> {
   return categories.flatMap((category) => [
@@ -40,6 +41,7 @@ export default function InventoryPage() {
   const [printItems, setPrintItems] = useState<any[] | null>(null);
   const [printing, setPrinting] = useState(false);
   const [clearingId, setClearingId] = useState<string | null>(null);
+  const [detailInventory, setDetailInventory] = useState<any | null>(null);
 
   const handleClearZeroRow = async (inv: any) => {
     if (!confirm(`确定清除该零库存行？\n${inv.material?.code || ""} ${inv.material?.name || ""}（${inv.warehouse?.name || ""}）\n只删除这条结存行，出入库历史单据不受影响。`)) return;
@@ -224,7 +226,7 @@ export default function InventoryPage() {
                   <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">预警线</th>
                   <th className="text-right px-4 py-3 font-medium text-[var(--text-secondary)]">库存金额</th>
                   <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">状态</th>
-                  {canClearZeroRows && <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">操作</th>}
+                  <th className="text-center px-4 py-3 font-medium text-[var(--text-secondary)]">操作</th>
                 </tr>
               </thead>
               <tbody>
@@ -255,22 +257,32 @@ export default function InventoryPage() {
                           <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700">正常</span>
                         )}
                       </td>
-                      {canClearZeroRows && (
-                        <td className="px-4 py-3 text-center">
-                          {isZero ? (
-                            <button
-                              type="button"
-                              onClick={() => handleClearZeroRow(inv)}
-                              disabled={clearingId === inv.id}
-                              className="text-xs text-[var(--text-tertiary)] hover:text-red-600 disabled:opacity-50"
-                            >
-                              {clearingId === inv.id ? "清除中..." : "清除"}
-                            </button>
-                          ) : (
-                            <span className="text-xs text-gray-300">—</span>
+                      <td className="px-4 py-3 text-center">
+                        <div className="inline-flex items-center justify-center gap-3 whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => setDetailInventory(inv)}
+                            className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            title="查看该物料进出库明细"
+                          >
+                            <ListTree className="h-3.5 w-3.5" />明细
+                          </button>
+                          {canClearZeroRows && (
+                            isZero ? (
+                              <button
+                                type="button"
+                                onClick={() => handleClearZeroRow(inv)}
+                                disabled={clearingId === inv.id}
+                                className="text-xs text-[var(--text-tertiary)] hover:text-red-600 disabled:opacity-50"
+                              >
+                                {clearingId === inv.id ? "清除中..." : "清除"}
+                              </button>
+                            ) : (
+                              <span className="text-xs text-[var(--text-tertiary)]">—</span>
+                            )
                           )}
-                        </td>
-                      )}
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
@@ -339,6 +351,14 @@ export default function InventoryPage() {
             </div>
           </div>
         </div>
+      )}
+      {detailInventory && (
+        <StockMovementDrawer
+          key={detailInventory.id}
+          inventory={detailInventory}
+          role={userRole}
+          onClose={() => setDetailInventory(null)}
+        />
       )}
       <style jsx global>{`@media print { aside, button, input, select, textarea, .print-hidden, [role="dialog"] { display: none !important; } main { margin: 0 !important; } }`}</style>
     </PageContainer>

@@ -15,6 +15,7 @@ function StockInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const purchaseOrderId = searchParams.get("purchaseOrderId") || "";
+  const detailIdFromLink = searchParams.get("detailId") || "";
   const { data: session } = useSession();
   const userRole = (session?.user as any)?.role;
   const canEdit = userRole === "SUPER_ADMIN" || userRole === "WAREHOUSE";
@@ -132,6 +133,14 @@ function StockInContent() {
     setDetail(data);
     setDetailId(id);
   };
+
+  // 深链定位：库存明细的单据编号跳到 /erp/stock-in?detailId=xx 时直接打开该入库单详情
+  useEffect(() => {
+    if (!detailIdFromLink) return;
+    setTab("history");
+    void viewDetail(detailIdFromLink);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detailIdFromLink]);
 
   const addItem = () => setItems([...items, { materialId: "", quantity: "", unitPrice: "" }]);
   const removeItem = (index: number) => setItems(items.filter((_, i) => i !== index));
