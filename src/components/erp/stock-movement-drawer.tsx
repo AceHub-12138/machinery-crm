@@ -125,6 +125,7 @@ export function StockMovementDrawer({
   const [reloadKey, setReloadKey] = useState(0);
   const [printing, setPrinting] = useState(false);
   const [printData, setPrintData] = useState<PrintPayload | null>(null);
+  const [loadedKey, setLoadedKey] = useState("");
   const requestSeqRef = useRef(0);
 
   const range = useMemo(
@@ -132,6 +133,8 @@ export function StockMovementDrawer({
     [datePreset, customFrom, customTo],
   );
   const customRangeInvalid = datePreset === "custom" && Boolean(customFrom && customTo && customFrom > customTo);
+  // 当前筛选指纹：用于判断已加载的汇总是否仍属于当前筛选，切换筛选加载中不残留旧 summary
+  const filterKey = [materialId, warehouseId, scope, typeFilter, datePreset, customFrom, customTo].join("|");
 
   const buildParams = useCallback(
     (pageValue: number, pageSizeValue: number) => {
@@ -171,6 +174,7 @@ export function StockMovementDrawer({
         if (seq !== requestSeqRef.current) return;
         if (!response.ok) throw new Error(payload?.error || `加载物料进出库明细失败（HTTP ${response.status}）`);
         setData(payload);
+        setLoadedKey(filterKey);
       } catch (err) {
         if (seq !== requestSeqRef.current) return;
         setData(null);
@@ -179,7 +183,7 @@ export function StockMovementDrawer({
         if (seq === requestSeqRef.current) setLoading(false);
       }
     })();
-  }, [buildParams, page, customRangeInvalid, reloadKey]);
+  }, [buildParams, page, customRangeInvalid, reloadKey, filterKey]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -195,8 +199,8 @@ export function StockMovementDrawer({
     };
   }, [onClose]);
 
-  // 日期区间非法时不沿用上一次筛选的汇总，避免摘要与当前筛选条件不一致
-  const summary = customRangeInvalid ? null : data?.summary ?? null;
+  // 日期区间非法或切换筛选加载中时不沿用上一次筛选的汇总，避免摘要与当前筛选条件不一致
+  const summary = customRangeInvalid || loadedKey !== filterKey ? null : data?.summary ?? null;
   const material = summary?.material ?? inventory?.material ?? {};
   const unit = material.unit || inventory?.material?.unit || "";
   const warehouseLabel = scope === "all" ? "全部仓库" : summary?.warehouse?.name || inventory?.warehouse?.name || "—";
