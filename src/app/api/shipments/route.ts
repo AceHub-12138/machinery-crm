@@ -4,6 +4,7 @@ import { getSessionUser, isSuperAdmin, canSeeAllData, customerIsolationWhere, ca
 import { writeOperationLog } from "@/lib/sales-items";
 import { exceedsContractQuantity, totalContractQuantity } from "@/lib/shipment-quantity";
 import { contractStatusWhere, localStartOfDay, parseLocalDate } from "@/modules/crm/dashboard/kpi-linkage";
+import { paginationMeta, parsePagination } from "@/lib/pagination";
 
 const SHIPMENT_STATUS = ["NOT_SHIPPED", "PARTIAL_SHIPPED", "SHIPPED"];
 const SHIPMENT_FILTER_STATUS = [...SHIPMENT_STATUS, "OVERDUE"];
@@ -28,6 +29,8 @@ export async function GET(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "未登录" }, { status: 401 });
 
     const { searchParams } = new URL(request.url);
+    const paging = parsePagination(searchParams);
+    if (!paging.ok) return NextResponse.json({ error: paging.error }, { status: 400 });
     const search = searchParams.get("search")?.trim() || "";
     const status = searchParams.get("status") || "";
     const contractId = searchParams.get("contractId") || "";
@@ -93,34 +96,37 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    const shipments = await prisma.shipment.findMany({
-      where,
-      include: {
-        contract: {
-          select: {
-            id: true,
-            contractNo: true,
-            equipmentName: true,
-            equipmentModel: true,
-            salesUserId: true,
-            salesUser: { select: { id: true, name: true } },
-            items: { orderBy: { sortOrder: "asc" } },
-            customer: {
-              select: {
-                id: true,
-                companyName: true,
-                contactName: true,
-                region: true,
-                deletedAt: true,
-              },
+    const include = {
+      contract: {
+        select: {
+          id: true,
+          contractNo: true,
+          equipmentName: true,
+          equipmentModel: true,
+          salesUserId: true,
+          salesUser: { select: { id: true, name: true } },
+          items: { orderBy: { sortOrder: "asc" as const } },
+          customer: {
+            select: {
+              id: true,
+              companyName: true,
+              contactName: true,
+              region: true,
+              deletedAt: true,
             },
           },
         },
-        createdBy: { select: { id: true, name: true } },
       },
-      orderBy: [{ shipmentDate: "desc" }, { createdAt: "desc" }],
-    });
-
+      createdBy: { select: { id: true, name: true } },
+    };
+    if (paging.enabled) {
+      const [shipments, total] = await Promise.all([
+        prisma.shipment.findMany({ where, include, orderBy: [{ shipmentDate: "desc" }, { createdAt: "desc" }], skip: paging.skip, take: paging.pageSize }),
+        prisma.shipment.count({ where }),
+      ]);
+      return NextResponse.json({ items: shipments, pagination: paginationMeta(paging.page, paging.pageSize, total) });
+    }
+    const shipments = await prisma.shipment.findMany({ where, include, orderBy: [{ shipmentDate: "desc" }, { createdAt: "desc" }] });
     return NextResponse.json(shipments);
   } catch (error) {
     console.error("[shipments.GET]", error);

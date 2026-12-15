@@ -10,6 +10,7 @@ import { PROVINCE_OPTIONS, BUSINESS_LINES } from "@/lib/region-data";
 import { toProtectedUploadUrl } from "@/lib/upload-urls";
 import { ContractCombobox } from "@/components/contracts/contract-combobox";
 import { PageContainer } from "@/components/layout/page-container";
+import { Pager } from "@/components/pager";
 import { appendDateFilters, appendSalesUserFilter, readInitialDateFilters, readInitialSalesUserFilter } from "@/modules/crm/dashboard/kpi-linkage";
 
 const SHIPMENT_STATUS_LABELS: Record<string, { label: string; color: string }> = {
@@ -87,6 +88,8 @@ function ShipmentsContent() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<{ page: number; totalPages: number; total: number } | null>(null);
 
   const userRole = (session?.user as any)?.role;
   const query = useMemo(() => {
@@ -100,8 +103,15 @@ function ShipmentsContent() {
     appendSalesUserFilter(params, salesUserId, kpiSalesUserId);
     if (createdById) params.set("createdById", createdById);
     appendDateFilters(params, { start: dateStart, end: dateEnd }, "dateStart", "dateEnd");
+    params.set("page", String(page));
+    params.set("pageSize", "20");
     return params.toString();
-  }, [search, status, contractStatus, province, businessLine, customerId, salesUserId, kpiSalesUserId, createdById, dateStart, dateEnd]);
+  }, [search, status, contractStatus, province, businessLine, customerId, salesUserId, kpiSalesUserId, createdById, dateStart, dateEnd, page]);
+
+  const filterKey = [search, status, contractStatus, province, businessLine, customerId, salesUserId, kpiSalesUserId, createdById, dateStart, dateEnd].join("|");
+  useEffect(() => {
+    setPage(1);
+  }, [filterKey]);
 
   const fetchShipments = () => {
     setLoading(true);
@@ -110,9 +120,13 @@ function ShipmentsContent() {
       .then(async (res) => {
         const data = await readJson(res);
         if (!res.ok) throw new Error(data.error || "发货记录加载失败");
-        return Array.isArray(data) ? data : [];
+        if (Array.isArray(data)) return { items: data, pagination: null };
+        return { items: Array.isArray(data.items) ? data.items : [], pagination: data.pagination || null };
       })
-      .then(setShipments)
+      .then((data) => {
+        setShipments(data.items);
+        setPagination(data.pagination);
+      })
       .catch((err) => setError(err.message || "发货记录加载失败"))
       .finally(() => setLoading(false));
   };
@@ -489,6 +503,9 @@ function ShipmentsContent() {
           </tbody>
         </table>
       </div>
+      {pagination && (
+        <Pager page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onChange={setPage} />
+      )}
     </PageContainer>
   );
 }

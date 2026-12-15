@@ -9,6 +9,7 @@ import { useSession } from "next-auth/react";
 import { Plus, Search } from "lucide-react";
 import { PROVINCE_OPTIONS, BUSINESS_LINES } from "@/lib/region-data";
 import { PageContainer } from "@/components/layout/page-container";
+import { Pager } from "@/components/pager";
 import { appendDateFilters, appendSalesUserFilter, readInitialDateFilters, readInitialSalesUserFilter } from "@/modules/crm/dashboard/kpi-linkage";
 
 const PAYMENT_STATUS_LABELS: Record<string, { label: string; color: string }> = {
@@ -57,6 +58,8 @@ function ContractsContent() {
   const initialSalesFilter = readInitialSalesUserFilter(searchParams);
   const { data: session } = useSession();
   const [contracts, setContracts] = useState<any[]>([]);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<{ page: number; totalPages: number; total: number } | null>(null);
   const [activeUsers, setActiveUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -127,8 +130,16 @@ function ContractsContent() {
     if (signedStart) params.set("signedStart", signedStart);
     if (signedEnd) params.set("signedEnd", signedEnd);
     if (overdueShipment) params.set("overdueShipment", "1");
+    params.set("page", String(page));
+    params.set("pageSize", "20");
     return params.toString();
-  }, [search, contractStatus, province, businessLine, salesUserId, kpiSalesUserId, paymentStatus, createdStart, createdEnd, signedStart, signedEnd, overdueShipment]);
+  }, [search, contractStatus, province, businessLine, salesUserId, kpiSalesUserId, paymentStatus, createdStart, createdEnd, signedStart, signedEnd, overdueShipment, page]);
+
+  // 任一筛选变化回到第 1 页，避免停留在超出范围的空页
+  const filterKey = [search, contractStatus, province, businessLine, salesUserId, kpiSalesUserId, paymentStatus, createdStart, createdEnd, signedStart, signedEnd, overdueShipment].join("|");
+  useEffect(() => {
+    setPage(1);
+  }, [filterKey]);
 
   useEffect(() => {
     let active = true;
@@ -138,9 +149,14 @@ function ContractsContent() {
       .then(async (res) => {
         const data = await readJson(res);
         if (!res.ok) throw new Error(data.error || "合同列表加载失败");
-        return Array.isArray(data) ? data : [];
+        if (Array.isArray(data)) return { items: data, pagination: null };
+        return { items: Array.isArray(data.items) ? data.items : [], pagination: data.pagination || null };
       })
-      .then((data) => { if (active) setContracts(data); })
+      .then((data) => {
+        if (!active) return;
+        setContracts(data.items);
+        setPagination(data.pagination);
+      })
       .catch((err) => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => {
@@ -342,6 +358,9 @@ function ContractsContent() {
           })
         )}
       </div>
+      {pagination && (
+        <Pager page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onChange={setPage} />
+      )}
     </PageContainer>
   );
 }

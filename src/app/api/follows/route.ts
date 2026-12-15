@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser, canAccessCustomer } from "@/lib/permissions";
+import { paginationMeta, parsePagination } from "@/lib/pagination";
 
 export async function POST(request: NextRequest) {
   const user = await getSessionUser();
@@ -79,6 +80,8 @@ export async function GET(request: NextRequest) {
   }
 
   const { searchParams } = new URL(request.url);
+  const paging = parsePagination(searchParams);
+  if (!paging.ok) return NextResponse.json({ error: paging.error }, { status: 400 });
   const customerId = searchParams.get("customerId");
 
   if (!customerId) {
@@ -98,11 +101,17 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "无权限查看该客户跟进记录" }, { status: 403 });
   }
 
+  const include = { user: { select: { id: true, name: true } } };
+  if (paging.enabled) {
+    const [records, total] = await Promise.all([
+      prisma.followRecord.findMany({ where: { customerId }, include, orderBy: { createdAt: "desc" }, skip: paging.skip, take: paging.pageSize }),
+      prisma.followRecord.count({ where: { customerId } }),
+    ]);
+    return NextResponse.json({ items: records, pagination: paginationMeta(paging.page, paging.pageSize, total) });
+  }
   const records = await prisma.followRecord.findMany({
     where: { customerId },
-    include: {
-      user: { select: { id: true, name: true } },
-    },
+    include,
     orderBy: { createdAt: "desc" },
   });
 

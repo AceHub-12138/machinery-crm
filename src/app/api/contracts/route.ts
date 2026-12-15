@@ -5,6 +5,7 @@ import { getSessionUser, isSuperAdmin, canAccessCustomer, canSeeAllData, custome
 import { resolveContractAssignee } from "@/lib/contract-assignee";
 import { buildItemsFromInputs, sumItems, writeOperationLog } from "@/lib/sales-items";
 import { contractStatusWhere, localStartOfDay, overdueShipmentWhere, parseLocalDate } from "@/modules/crm/dashboard/kpi-linkage";
+import { paginationMeta, parsePagination } from "@/lib/pagination";
 
 function endExclusive(value: string) {
   const date = parseLocalDate(value)!;
@@ -29,6 +30,8 @@ export async function GET(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "未登录" }, { status: 401 });
 
     const { searchParams } = new URL(request.url);
+    const paging = parsePagination(searchParams);
+    if (!paging.ok) return NextResponse.json({ error: paging.error }, { status: 400 });
     const search = searchParams.get("search") || "";
     const tab = searchParams.get("tab") || "all";
     const paymentStatus = searchParams.get("paymentStatus") || "";
@@ -100,19 +103,22 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    const contracts = await prisma.contract.findMany({
-      where,
-      include: {
-        customer: { select: { id: true, companyName: true, contactName: true, region: true, businessLine: true, province: true, city: true, deletedAt: true } },
-        salesUser: { select: { id: true, name: true, isActive: true } },
-        payments: { orderBy: { paymentDate: "desc" }, take: 1 },
-        shipments: { select: { id: true, shipmentStatus: true, shipmentDate: true } },
-        items: { orderBy: { sortOrder: "asc" } },
-        sourceQuote: { select: { id: true } },
-      },
-      orderBy: { createdAt: "desc" },
-    });
-
+    const include = {
+      customer: { select: { id: true, companyName: true, contactName: true, region: true, businessLine: true, province: true, city: true, deletedAt: true } },
+      salesUser: { select: { id: true, name: true, isActive: true } },
+      payments: { orderBy: { paymentDate: "desc" as const }, take: 1 },
+      shipments: { select: { id: true, shipmentStatus: true, shipmentDate: true } },
+      items: { orderBy: { sortOrder: "asc" as const } },
+      sourceQuote: { select: { id: true } },
+    };
+    if (paging.enabled) {
+      const [contracts, total] = await Promise.all([
+        prisma.contract.findMany({ where, include, orderBy: { createdAt: "desc" }, skip: paging.skip, take: paging.pageSize }),
+        prisma.contract.count({ where }),
+      ]);
+      return NextResponse.json({ items: contracts, pagination: paginationMeta(paging.page, paging.pageSize, total) });
+    }
+    const contracts = await prisma.contract.findMany({ where, include, orderBy: { createdAt: "desc" } });
     return NextResponse.json(contracts);
   } catch (error) {
     console.error("[contracts.GET]", error);

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canAccessCustomer, getSessionUser, isSuperAdmin } from "@/lib/permissions";
 import { isContractLocked, writeOperationLog } from "@/lib/sales-items";
+import { paginationMeta, parsePagination } from "@/lib/pagination";
 
 export async function GET(request: NextRequest) {
   const user = await getSessionUser();
@@ -9,31 +10,36 @@ export async function GET(request: NextRequest) {
   if (!isSuperAdmin(user)) return NextResponse.json({ error: "无权查看审批记录" }, { status: 403 });
 
   const { searchParams } = new URL(request.url);
+  const paging = parsePagination(searchParams);
+  if (!paging.ok) return NextResponse.json({ error: paging.error }, { status: 400 });
   const status = searchParams.get("status") || "";
   const where: any = {};
   if (status) where.status = status;
 
-  const requests = await prisma.contractUnlockRequest.findMany({
-    where,
-    include: {
-      contract: {
-        select: {
-          id: true,
-          contractNo: true,
-          contractStatus: true,
-          amount: true,
-          currency: true,
-          equipmentName: true,
-          equipmentModel: true,
-          customer: { select: { companyName: true, region: true, businessLine: true, province: true, city: true } },
-        },
+  const include = {
+    contract: {
+      select: {
+        id: true,
+        contractNo: true,
+        contractStatus: true,
+        amount: true,
+        currency: true,
+        equipmentName: true,
+        equipmentModel: true,
+        customer: { select: { companyName: true, region: true, businessLine: true, province: true, city: true } },
       },
-      requester: { select: { id: true, name: true } },
-      approver: { select: { id: true, name: true } },
     },
-    orderBy: { createdAt: "desc" },
-  });
-
+    requester: { select: { id: true, name: true } },
+    approver: { select: { id: true, name: true } },
+  };
+  if (paging.enabled) {
+    const [requests, total] = await Promise.all([
+      prisma.contractUnlockRequest.findMany({ where, include, orderBy: { createdAt: "desc" }, skip: paging.skip, take: paging.pageSize }),
+      prisma.contractUnlockRequest.count({ where }),
+    ]);
+    return NextResponse.json({ items: requests, pagination: paginationMeta(paging.page, paging.pageSize, total) });
+  }
+  const requests = await prisma.contractUnlockRequest.findMany({ where, include, orderBy: { createdAt: "desc" } });
   return NextResponse.json(requests);
 }
 

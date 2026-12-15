@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { Pager } from "@/components/pager";
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING: "待审批",
@@ -14,6 +15,8 @@ const STATUS_LABELS: Record<string, string> = {
 export default function ContractUnlockRequestsPage() {
   const { data: session } = useSession();
   const [requests, setRequests] = useState<any[]>([]);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<{ page: number; totalPages: number; total: number } | null>(null);
   const [status, setStatus] = useState("");
   const [remark, setRemark] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -23,14 +26,25 @@ export default function ContractUnlockRequestsPage() {
   const fetchRequests = () => {
     const params = new URLSearchParams();
     if (status) params.set("status", status);
+    params.set("page", String(page));
+    params.set("pageSize", "20");
     fetch(`/api/contract-unlock-requests?${params.toString()}`)
       .then((res) => res.json())
-      .then((data) => Array.isArray(data) ? setRequests(data) : setError(data.error || "读取审批记录失败"));
+      .then((data) => {
+        if (Array.isArray(data)) { setRequests(data); setPagination(null); return; }
+        if (data.error) { setError(data.error); return; }
+        setRequests(Array.isArray(data.items) ? data.items : []);
+        setPagination(data.pagination || null);
+      });
   };
 
   useEffect(() => {
+    setPage(1);
+  }, [status]);
+
+  useEffect(() => {
     if (userRole === "SUPER_ADMIN") fetchRequests();
-  }, [status, userRole]);
+  }, [status, userRole, page]);
 
   const handleApprove = async (id: string) => {
     setError("");
@@ -115,6 +129,9 @@ export default function ContractUnlockRequestsPage() {
           </div>
         ))}
       </div>
+      {pagination && (
+        <Pager page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onChange={setPage} />
+      )}
     </div>
   );
 }

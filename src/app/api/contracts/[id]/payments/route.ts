@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isSuperAdmin, canAccessCustomer } from "@/lib/permissions";
 import { canRecordPayment, lockedContractMessage, recalculateContractPayments, writeOperationLog } from "@/lib/sales-items";
+import { paginationMeta, parsePagination } from "@/lib/pagination";
 
 async function getContractForPayment(contractId: string) {
   return prisma.contract.findFirst({
@@ -21,6 +22,8 @@ export async function GET(
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "未登录" }, { status: 401 });
 
+  const paging = parsePagination(new URL(request.url).searchParams);
+  if (!paging.ok) return NextResponse.json({ error: paging.error }, { status: 400 });
   const { id } = await params;
   const contract = await getContractForPayment(id);
   if (!contract) return NextResponse.json({ error: "合同不存在" }, { status: 404 });
@@ -28,9 +31,17 @@ export async function GET(
     return NextResponse.json({ error: "无权访问" }, { status: 403 });
   }
 
+  const include = { createdBy: { select: { id: true, name: true } } };
+  if (paging.enabled) {
+    const [payments, total] = await Promise.all([
+      prisma.contractPayment.findMany({ where: { contractId: id }, include, orderBy: { paymentDate: "desc" }, skip: paging.skip, take: paging.pageSize }),
+      prisma.contractPayment.count({ where: { contractId: id } }),
+    ]);
+    return NextResponse.json({ items: payments, pagination: paginationMeta(paging.page, paging.pageSize, total) });
+  }
   const payments = await prisma.contractPayment.findMany({
     where: { contractId: id },
-    include: { createdBy: { select: { id: true, name: true } } },
+    include,
     orderBy: { paymentDate: "desc" },
   });
   return NextResponse.json(payments);

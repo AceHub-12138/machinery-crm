@@ -1,6 +1,7 @@
 "use client";
 
 import { formatMoney } from "@/lib/currency";
+import { Pager } from "@/components/pager";
 import { PriceSnapshot } from "@/components/ui/price-snapshot";
 
 import { useEffect, useMemo, useState } from "react";
@@ -53,6 +54,8 @@ export default function CustomerDetailPage() {
   const router = useRouter();
   const [customer, setCustomer] = useState<any>(null);
   const [quotes, setQuotes] = useState<any[]>([]);
+  const [quotesPage, setQuotesPage] = useState(1);
+  const [quotesPagination, setQuotesPagination] = useState<{ page: number; totalPages: number; total: number } | null>(null);
   const [contracts, setContracts] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -93,13 +96,17 @@ export default function CustomerDetailPage() {
     // 加载失败要显示错误，不能与「暂无记录」混为一谈
     setQuotesLoadError("");
     setContractsLoadError("");
-    fetch(`/api/customers/${params.id}/quotes`)
+    fetch(`/api/customers/${params.id}/quotes?page=${quotesPage}&pageSize=10`)
       .then(async (res) => {
         const data = await readJson(res);
         if (!res.ok) throw new Error(data.error || "报价加载失败");
-        return data;
+        if (Array.isArray(data)) return { items: data, pagination: null };
+        return { items: Array.isArray(data.items) ? data.items : [], pagination: data.pagination || null };
       })
-      .then((data) => setQuotes(Array.isArray(data) ? data : []))
+      .then((data) => {
+        setQuotes(data.items);
+        setQuotesPagination(data.pagination);
+      })
       .catch((err) => setQuotesLoadError((err as Error).message));
     fetch(`/api/customers/${params.id}/contracts`)
       .then(async (res) => {
@@ -114,7 +121,7 @@ export default function CustomerDetailPage() {
 
   useEffect(() => {
     fetchAll();
-  }, [params.id]);
+  }, [params.id, quotesPage]);
 
   const addMainLine = () => setMainLines((lines) => [...lines, { key: makeClientId(), productId: "", quotedPrice: "", quantity: "1" }]);
   const updateMainLine = (key: string, patch: Partial<QuoteLine>) => setMainLines((lines) => lines.map((line) => line.key === key ? { ...line, ...patch } : line));
@@ -399,6 +406,9 @@ export default function CustomerDetailPage() {
                   </div>
                 </div>
               ))}
+              {quotesPagination && (
+                <Pager page={quotesPagination.page} totalPages={quotesPagination.totalPages} total={quotesPagination.total} onChange={setQuotesPage} />
+              )}
             </div>
           )}
 
