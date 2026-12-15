@@ -195,15 +195,17 @@ export function StockMovementDrawer({
     };
   }, [onClose]);
 
-  const summary = data?.summary ?? null;
+  // 日期区间非法时不沿用上一次筛选的汇总，避免摘要与当前筛选条件不一致
+  const summary = customRangeInvalid ? null : data?.summary ?? null;
   const material = summary?.material ?? inventory?.material ?? {};
   const unit = material.unit || inventory?.material?.unit || "";
   const warehouseLabel = scope === "all" ? "全部仓库" : summary?.warehouse?.name || inventory?.warehouse?.name || "—";
-  const displayQty = summary ? summary.currentQty : Number(inventory?.quantity ?? 0);
-  const displayAmount = summary ? summary.currentAmount : Number(inventory?.totalAmount ?? 0);
+  // 全部仓库模式的库存/金额只能来自接口汇总，加载中或异常时显示占位符，不拿单仓行数值冒充
+  const displayQty: number | null = summary ? summary.currentQty : scope === "all" ? null : Number(inventory?.quantity ?? 0);
+  const displayAmount: number | null = summary ? summary.currentAmount : scope === "all" ? null : Number(inventory?.totalAmount ?? 0);
   const threshold = resolveInventoryWarningThreshold(inventory?.material || {});
-  const isZero = displayQty <= 0;
-  const isAlert = !isZero && threshold !== null && displayQty <= threshold;
+  const isZero = displayQty !== null && displayQty <= 0;
+  const isAlert = displayQty !== null && !isZero && threshold !== null && displayQty <= threshold;
 
   const rangeText = !range.dateFrom && !range.dateTo
     ? "全部时间"
@@ -321,12 +323,14 @@ export function StockMovementDrawer({
               <InfoCell label="物料名称" value={material.name || inventory?.material?.name || "—"} />
               <InfoCell label="规格" value={material.spec || inventory?.material?.spec || "—"} />
               <InfoCell label="仓库" value={warehouseLabel} />
-              <InfoCell label="当前库存" value={<span className="tabular-nums">{qtyText(displayQty)} {unit}</span>} />
-              <InfoCell label="库存金额" value={<span className="tabular-nums">{formatMoney(displayAmount)}</span>} />
+              <InfoCell label="当前库存" value={<span className="tabular-nums">{displayQty === null ? "—" : `${qtyText(displayQty)} ${unit}`}</span>} />
+              <InfoCell label="库存金额" value={<span className="tabular-nums">{displayAmount === null ? "—" : formatMoney(displayAmount)}</span>} />
             </div>
             <div className="mt-2 flex items-center gap-2 text-xs text-[var(--text-tertiary)]">
               <span>预警状态：</span>
-              {isZero ? (
+              {displayQty === null ? (
+                <span className="inline-flex items-center rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">—</span>
+              ) : isZero ? (
                 <span className="inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-700">零库存</span>
               ) : isAlert ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">
