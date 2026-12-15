@@ -81,6 +81,17 @@ export default function CustomerDetailPage() {
     (sum, line) => sum + Number(line.quotedPrice || 0) * Math.max(1, Number(line.quantity || 1)),
     0
   ), [mainLines, optionalLines]);
+  // 报价币种跟随所选产品：同一份报价不允许混用币种，否则数值会被按 CNY 解释
+  const selectedCurrencies = useMemo(() => {
+    const pool = [...mainProducts, ...optionalProducts];
+    const codes = [...mainLines, ...optionalLines]
+      .map((line) => pool.find((product) => product.id === line.productId)?.currency)
+      .filter((code): code is string => Boolean(code))
+      .map((code) => String(code).toUpperCase());
+    return [...new Set(codes)];
+  }, [mainLines, optionalLines, mainProducts, optionalProducts]);
+  const quoteCurrency = selectedCurrencies[0] || "CNY";
+  const mixedQuoteCurrency = selectedCurrencies.length > 1;
 
   const fetchAll = () => {
     setLoading(true);
@@ -155,6 +166,10 @@ export default function CustomerDetailPage() {
       setQuoteError("请为每条主产品选择产品并填写报价");
       return;
     }
+    if (mixedQuoteCurrency) {
+      setQuoteError(`同一份报价只能包含同一币种的产品（当前包含 ${selectedCurrencies.join(" / ")}），请分开报价`);
+      return;
+    }
     setQuoteLoading(true);
     try {
       const optionalItems = optionalLines.filter((line) => line.productId);
@@ -163,6 +178,7 @@ export default function CustomerDetailPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerId: params.id,
+          currency: quoteCurrency,
           remark: quoteRemark || null,
           items: [
             ...mainLines.map((line, index) => ({ productId: line.productId, itemType: "MAIN", quotedPrice: line.quotedPrice, quantity: line.quantity || 1, sortOrder: index })),
@@ -272,7 +288,7 @@ export default function CustomerDetailPage() {
             <div className="bg-[var(--surface-solid)] rounded-xl border border-[var(--border)] p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-[var(--text-secondary)]">新增报价</h2>
-                <p className="text-sm font-semibold text-[var(--text-primary)]">合计：{formatMoney(quoteTotal)}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">合计：{formatMoney(quoteTotal, quoteCurrency)}{mixedQuoteCurrency ? "（币种不一致，请分开报价）" : `（${quoteCurrency}）`}</p>
               </div>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -296,7 +312,7 @@ export default function CustomerDetailPage() {
                         className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
                       <input type="number" min="1" value={line.quantity} onChange={(event) => updateMainLine(line.key, { quantity: event.target.value })} placeholder="数量"
                         className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
-                      <div className="px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--surface-muted)] rounded-lg">{formatMoney(subtotal)}</div>
+                      <div className="px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--surface-muted)] rounded-lg">{formatMoney(subtotal, quoteCurrency)}</div>
                       <button onClick={() => removeMainLine(line.key)} disabled={mainLines.length === 1} title={mainLines.length === 1 ? "至少保留一个产品" : "删除产品"}
                         className="p-2 text-[var(--text-tertiary)] hover:text-red-600 rounded-lg hover:bg-red-50 disabled:opacity-30"><Trash2 className="w-4 h-4" /></button>
                     </div>
@@ -325,7 +341,7 @@ export default function CustomerDetailPage() {
                         className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
                       <input type="number" min="1" value={line.quantity} onChange={(event) => updateOptionalLine(line.key, { quantity: event.target.value })} placeholder="数量"
                         className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900" />
-                      <div className="px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--surface-muted)] rounded-lg">{formatMoney(subtotal)}</div>
+                      <div className="px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--surface-muted)] rounded-lg">{formatMoney(subtotal, quoteCurrency)}</div>
                       <button onClick={() => removeOptionalLine(line.key)} className="p-2 text-[var(--text-tertiary)] hover:text-red-600 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   );

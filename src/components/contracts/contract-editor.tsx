@@ -44,7 +44,6 @@ type Props = {
 
 export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }: Props) {
   const router = useRouter();
-  const [displayCurrency, setDisplayCurrency] = useState("CNY");
   const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
   const [products, setProducts] = useState<any[]>([]);
   const [form, setForm] = useState({
@@ -54,6 +53,7 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
     customerId: initialCustomerId || "",
     amount: "",
     contractStatus: "SIGNED",
+    currency: "CNY",
     remark: "",
     attachmentUrl: "",
   });
@@ -92,11 +92,11 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
       const res = await fetch(`/api/customer-quotes/${quoteId}`);
       const data = await readJson(res);
       if (!res.ok) throw new Error(data.error || "读取报价失败");
-      setDisplayCurrency(data.currency || "CNY");
       const items = data.items || [];
       setForm((prev) => ({
         ...prev,
         customerId: data.customerId,
+        currency: data.currency || "CNY",
         amount: data.quotedPrice ? String(Number(data.quotedPrice)) : "",
         remark: data.remark || "",
       }));
@@ -127,7 +127,6 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
       if (!data.canEdit) {
         setLockedMessage("当前合同已锁定，如需修改，请联系超级管理员审批。");
       }
-      setDisplayCurrency(data.currency || "CNY");
       const items = data.items || [];
       setForm({
         contractNo: data.contractNo || "",
@@ -136,6 +135,7 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
         customerId: data.customerId || "",
         amount: data.amount ? String(Number(data.amount)) : "",
         contractStatus: data.contractStatus || "SIGNED",
+        currency: data.currency || "CNY",
         remark: data.remark || "",
         attachmentUrl: data.attachmentUrl || "",
       });
@@ -294,6 +294,23 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
               <option value="ARCHIVED">已归档</option>
             </select>
           </div>
+          <div>
+            <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">币种</label>
+            <select
+              value={form.currency}
+              disabled={!!lockedMessage || mode === "edit" || Boolean(quoteId)}
+              title={mode === "edit" ? "合同币种创建后不可修改" : quoteId ? "报价转合同锁定报价币种" : undefined}
+              onChange={(event) => setForm({ ...form, currency: event.target.value })}
+              className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:bg-[var(--surface-muted)]"
+            >
+              {["CNY", "USD", "EUR"].map((code) => (
+                <option key={code} value={code}>{code}</option>
+              ))}
+            </select>
+            {(mode === "edit" || quoteId) && (
+              <p className="text-xs text-[var(--text-tertiary)] mt-1">{mode === "edit" ? "合同币种创建后不可修改" : "报价转合同锁定报价币种"}</p>
+            )}
+          </div>
           <div className="sm:col-span-2">
             <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">客户 *</label>
             <CustomerSearchCombobox value={form.customerId} disabled={!!lockedMessage} selected={selectedCustomer} onChange={(customer) => { setSelectedCustomer(customer); setForm((current) => ({ ...current, customerId: customer?.id || "" })); }} />
@@ -329,7 +346,7 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
                   placeholder="数量"
                   className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:bg-[var(--surface-muted)]" />
                 <input type="date" value={line.estimatedShipmentDate} disabled={!!lockedMessage} onChange={(event) => updateMainLine(line.key, { estimatedShipmentDate: event.target.value })} title="该合同明细独立交货日期；留空则使用合同表头日期" className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm disabled:bg-[var(--surface-muted)]" />
-                <div className="px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--surface-muted)] rounded-lg">{formatMoney(subtotal, displayCurrency)}</div>
+                <div className="px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--surface-muted)] rounded-lg">{formatMoney(subtotal, form.currency)}</div>
                 <button onClick={() => removeMainLine(line.key)} disabled={!!lockedMessage || mainLines.length === 1} title={mainLines.length === 1 ? "至少保留一个产品" : "删除产品"}
                   className="p-2 text-[var(--text-tertiary)] hover:text-red-600 rounded-lg hover:bg-red-50 disabled:opacity-30">
                   <Trash2 className="w-4 h-4" />
@@ -364,7 +381,7 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
                 <input type="number" min="1" value={line.quantity} disabled={!!lockedMessage} onChange={(event) => updateOptionalLine(line.key, { quantity: event.target.value })}
                   placeholder="数量"
                   className="w-full px-3 py-2 border border-[var(--border-strong)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:bg-[var(--surface-muted)]" />
-                <div className="px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--surface-muted)] rounded-lg">{formatMoney(subtotal, displayCurrency)}</div>
+                <div className="px-3 py-2 text-sm text-[var(--text-secondary)] bg-[var(--surface-muted)] rounded-lg">{formatMoney(subtotal, form.currency)}</div>
                 <button onClick={() => removeOptionalLine(line.key)} disabled={!!lockedMessage} className="p-2 text-[var(--text-tertiary)] hover:text-red-600 rounded-lg hover:bg-red-50 disabled:opacity-50">
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -376,11 +393,11 @@ export function ContractEditor({ mode, contractId, quoteId, initialCustomerId }:
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">明细合计</label>
-            <div className="px-3 py-2 rounded-lg bg-[var(--surface-muted)] text-sm text-[var(--text-secondary)]">{formatMoney(itemTotal, displayCurrency)}</div>
+            <div className="px-3 py-2 rounded-lg bg-[var(--surface-muted)] text-sm text-[var(--text-secondary)]">{formatMoney(itemTotal, form.currency)}</div>
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">合同总价 *</label>
-            <div className="px-3 py-2 rounded-lg bg-[var(--surface-muted)] text-sm font-semibold text-[var(--text-primary)]">{formatMoney(itemTotal, displayCurrency)}</div>
+            <div className="px-3 py-2 rounded-lg bg-[var(--surface-muted)] text-sm font-semibold text-[var(--text-primary)]">{formatMoney(itemTotal, form.currency)}</div>
             <p className="text-xs text-[var(--text-tertiary)] mt-1">合同总价由全部产品明细小计自动计算</p>
           </div>
         </div>
