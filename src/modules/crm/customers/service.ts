@@ -13,6 +13,7 @@ import { customerBusinessLineForRole } from "@/lib/erp-roles";
 import { canAccessCrmData } from "@/modules/crm/permissions";
 import { parseLocalDate } from "@/modules/crm/dashboard/kpi-linkage";
 import { DomainError } from "@/modules/shared/domain-error";
+import { buildFollowUpWhere, CLOSED_CUSTOMER_STATUSES, parseFollowUpFilter } from "@/lib/follow-up-filter";
 
 type CustomerInput = Record<string, unknown>;
 
@@ -53,6 +54,7 @@ export async function listCustomers(user: SessionUser, searchParams: URLSearchPa
   const kpiSalesUserId = searchParams.get("kpiSalesUserId") || "";
   const createdStart = searchParams.get("createdStart") || "";
   const createdEnd = searchParams.get("createdEnd") || "";
+  const followUp = parseFollowUpFilter(searchParams.get("followUp"));
   const where: Prisma.CustomerWhereInput = buildCustomerWhereClause(user);
 
   const andConditions: Prisma.CustomerWhereInput[] = [];
@@ -82,6 +84,11 @@ export async function listCustomers(user: SessionUser, searchParams: URLSearchPa
     else where.id = "__NO_ACCESS__";
   } else if (assignedUserId) where.assignedUserId = assignedUserId;
   if (tag) where.interestTags = { path: "$", array_contains: tag };
+  if (followUp) {
+    // 提醒跳转筛选：与工作台/客户端提醒页同口径，关闭态客户默认不进入待跟进
+    Object.assign(where, buildFollowUpWhere(followUp));
+    if (!status) where.status = { notIn: [...CLOSED_CUSTOMER_STATUSES] };
+  }
   if (createdStart || createdEnd) {
     where.createdAt = {};
     if (createdStart) where.createdAt.gte = parseLocalDateFilter(createdStart);

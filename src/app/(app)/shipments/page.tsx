@@ -397,7 +397,46 @@ function ShipmentsContent() {
         <button onClick={clearFilters} className="text-xs text-gray-500 hover:text-gray-900">清空筛选</button>
       </div>
 
-      <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] shadow-[var(--shadow-card)]">
+      {/* 窄屏改用卡片列表：1240px 宽表在手机上只能来回横滑，字段对不齐 */}
+      <div className="space-y-3 md:hidden">
+        {loading ? (
+          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] py-8 text-center text-sm text-gray-500">加载中...</div>
+        ) : shipments.length === 0 ? (
+          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] py-8 text-center text-sm text-gray-500">暂无发货记录</div>
+        ) : shipments.map((shipment) => (
+          <div key={shipment.id} className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] p-4 shadow-[var(--shadow-card)]">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <Link href={`/contracts/${shipment.contract?.id}`} className="text-sm font-medium text-gray-900 hover:underline">{shipment.contract?.contractNo}</Link>
+                <p className="mt-0.5 truncate text-sm text-gray-600">{shipment.contract?.customer?.companyName}</p>
+              </div>
+              <span className={`inline-flex shrink-0 whitespace-nowrap text-xs px-2 py-0.5 rounded-full ${SHIPMENT_STATUS_LABELS[shipment.shipmentStatus]?.color}`}>{SHIPMENT_STATUS_LABELS[shipment.shipmentStatus]?.label}</span>
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+              <div className="min-w-0"><dt className="text-gray-500">发货日期</dt><dd className="mt-0.5 text-gray-700">{new Date(shipment.shipmentDate).toLocaleDateString("zh-CN")}</dd></div>
+              <div className="min-w-0"><dt className="text-gray-500">数量</dt><dd className="mt-0.5 text-gray-700">{shipment.quantity}</dd></div>
+              <div className="min-w-0 col-span-2"><dt className="text-gray-500">设备</dt><dd className="mt-0.5 truncate text-gray-700">{shipment.equipmentName}</dd></div>
+              <div className="min-w-0"><dt className="text-gray-500">区域</dt><dd className="mt-0.5 text-gray-700">{shipment.contract?.customer?.province}</dd></div>
+              <div className="min-w-0"><dt className="text-gray-500">司机电话</dt><dd className="mt-0.5 text-gray-700">{shipment.driverPhone}</dd></div>
+              <div className="min-w-0 col-span-2"><dt className="text-gray-500">附件</dt><dd className="mt-0.5 flex flex-wrap gap-2">
+                {shipment.deliveryNoteUrl && <a href={toProtectedUploadUrl(shipment.deliveryNoteUrl)} target="_blank" className="text-blue-600 hover:underline">发货单</a>}
+                {shipment.shipmentPhotoUrl && <a href={toProtectedUploadUrl(shipment.shipmentPhotoUrl)} target="_blank" className="text-blue-600 hover:underline">照片</a>}
+                {!shipment.deliveryNoteUrl && !shipment.shipmentPhotoUrl && <span className="text-gray-400">无</span>}
+              </dd></div>
+            </dl>
+            <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-100 pt-3">
+              <button onClick={() => startEdit(shipment)} disabled={saving} className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-gray-900 disabled:opacity-50">
+                <Edit2 className="w-3.5 h-3.5" />修改
+              </button>
+              <button onClick={() => handleDelete(shipment)} disabled={saving} className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700 disabled:opacity-50">
+                <Trash2 className="w-3.5 h-3.5" />删除
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-solid)] shadow-[var(--shadow-card)] md:block">
         <table className="w-full min-w-[1240px]">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
