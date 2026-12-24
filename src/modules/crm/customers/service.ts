@@ -43,6 +43,7 @@ async function ensureActiveAssignee(assignedUserId: string | null | undefined) {
  */
 export async function listCustomers(user: SessionUser, searchParams: URLSearchParams) {
   if (!canAccessCrmData(user)) throw new DomainError("无权限访问 CRM", 403);
+  const exportAll = searchParams.get("exportFormat") === "excel" || searchParams.get("exportFormat") === "pdf";
   const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
   const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get("pageSize") || "20", 10)));
   const search = searchParams.get("search") || "";
@@ -117,13 +118,17 @@ export async function listCustomers(user: SessionUser, searchParams: URLSearchPa
       orderBy: followUp
         ? [{ nextFollowDate: "asc" as const }, { id: "asc" as const }]
         : [{ updatedAt: "desc" as const }, { id: "desc" as const }],
-      skip,
-      take: pageSize,
+      ...(exportAll ? {} : { skip, take: pageSize }),
     }),
     prisma.customer.count({ where }),
   ]);
 
-  return { customers, pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } };
+  return {
+    customers,
+    pagination: exportAll
+      ? { page: 1, pageSize: total, total, totalPages: 1 }
+      : { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+  };
 }
 
 /** 保留既有客户创建校验、权限范围和审计行为的写服务。 */

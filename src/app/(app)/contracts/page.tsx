@@ -2,15 +2,17 @@
 
 import { formatMoney } from "@/lib/currency";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Plus, Search } from "lucide-react";
+import { FileSpreadsheet, FileText, Plus, Search } from "lucide-react";
 import { PROVINCE_OPTIONS, BUSINESS_LINES } from "@/lib/region-data";
 import { PageContainer } from "@/components/layout/page-container";
 import { Pager } from "@/components/pager";
 import { appendDateFilters, appendSalesUserFilter, readInitialDateFilters, readInitialSalesUserFilter } from "@/modules/crm/dashboard/kpi-linkage";
+import { CrmExportPrintSheet, type CrmExportPrintContent } from "@/components/crm-export-print-sheet";
+import { crmExportFilename, downloadCrmExcel, exportDate, type CrmExportFormat } from "@/lib/crm-export";
 
 const PAYMENT_STATUS_LABELS: Record<string, { label: string; color: string }> = {
   UNPAID: { label: "未回款", color: "bg-red-50 text-red-700" },
@@ -52,6 +54,24 @@ async function readJson(res: Response) {
   return res.json().catch(() => ({}));
 }
 
+type ContractExportRecord = {
+  contractNo?: string | null;
+  amount?: string | number | null;
+  paidAmount?: string | number | null;
+  unpaidAmount?: string | number | null;
+  currency?: string | null;
+  paymentStatus?: string | null;
+  signedDate?: string | null;
+  estimatedShipmentDate?: string | null;
+  contractStatus?: string | null;
+  customer?: { companyName?: string | null } | null;
+  salesUser?: { name?: string | null } | null;
+  shipments?: Array<{ shipmentStatus?: string | null }>;
+  items?: Array<{ itemType?: string | null; productNameSnapshot?: string | null; productModelSnapshot?: string | null }>;
+  equipmentName?: string | null;
+  equipmentModel?: string | null;
+};
+
 function ContractsContent() {
   const searchParams = useSearchParams();
   const initialCreatedDates = readInitialDateFilters(searchParams, "createdStart", "createdEnd");
@@ -79,6 +99,8 @@ function ContractsContent() {
   const userRole = (session?.user as any)?.role;
   const [refreshTick, setRefreshTick] = useState(0);
   const [actionMsg, setActionMsg] = useState("");
+  const [exporting, setExporting] = useState<CrmExportFormat | null>(null);
+  const [printContent, setPrintContent] = useState<CrmExportPrintContent | null>(null);
 
   // 超级管理员：直接软删除（走系统已有的删除接口，不真删数据）
   const handleDelete = async (contract: any) => {
@@ -190,14 +212,66 @@ function ContractsContent() {
     setOverdueShipment(false);
   };
 
+  const exportContracts = async (format: CrmExportFormat) => {
+    setExporting(format);
+    setError("");
+    try {
+      const params = new URLSearchParams(query);
+      params.set("exportFormat", format);
+      const response = await fetch(`/api/contracts?${params.toString()}`, { cache: "no-store" });
+      const payload = await readJson(response);
+      if (!response.ok) throw new Error(payload.error || "合同导出失败");
+      const rows: ContractExportRecord[] = Array.isArray(payload) ? payload : [];
+      const headers = ["合同编号", "客户名称", "设备名称", "业务员", "币种", "合同金额", "已收金额", "未收金额", "回款状态", "合同状态", "签订日期", "预计发货日期"];
+      const exportRows = rows.map((contract) => [
+        contract.contractNo || "",
+        contract.customer?.companyName || "",
+        contractEquipmentLabel(contract),
+        contract.salesUser?.name || "未分配",
+        contract.currency || "CNY",
+        Number(contract.amount || 0),
+        Number(contract.paidAmount || 0),
+        Number(contract.unpaidAmount || 0),
+        contract.paymentStatus ? PAYMENT_STATUS_LABELS[contract.paymentStatus]?.label || contract.paymentStatus : "",
+        contractStatusBadge(contract).label,
+        exportDate(contract.signedDate),
+        exportDate(contract.estimatedShipmentDate),
+      ]);
+      const subtitle = `筛选结果 ${rows.length} 条 · 导出时间 ${new Date().toLocaleString("zh-CN")}`;
+      if (format === "excel") {
+        await downloadCrmExcel({ filename: crmExportFilename("合同管理", "xlsx"), sheetName: "合同列表", headers, rows: exportRows });
+      } else {
+        setPrintContent({ title: "合同管理", subtitle, headers, rows: exportRows });
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "合同导出失败");
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const clearPrintContent = useCallback(() => setPrintContent(null), []);
+
   return (
     <PageContainer variant="data" className="space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-[var(--text-primary)]">合同管理</h1>
-        <Link href="/contracts/new" className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800">
-          <Plus className="w-4 h-4" />
-          新增合同
-        </Link>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {userRole === "SUPER_ADMIN" && (
+            <>
+              <button type="button" disabled={exporting !== null} onClick={() => void exportContracts("excel")} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] disabled:opacity-50">
+                <FileSpreadsheet className="h-4 w-4" />{exporting === "excel" ? "导出中..." : "导出 Excel"}
+              </button>
+              <button type="button" disabled={exporting !== null} onClick={() => void exportContracts("pdf")} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] disabled:opacity-50">
+                <FileText className="h-4 w-4" />{exporting === "pdf" ? "准备打印..." : "导出 PDF"}
+              </button>
+            </>
+          )}
+          <Link href="/contracts/new" className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--surface-solid)] hover:opacity-90">
+            <Plus className="h-4 w-4" />
+            新增合同
+          </Link>
+        </div>
       </div>
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
@@ -365,6 +439,7 @@ function ContractsContent() {
       {pagination && (
         <Pager page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} onChange={setPage} />
       )}
+      <CrmExportPrintSheet content={printContent} onDone={clearPrintContent} />
     </PageContainer>
   );
 }

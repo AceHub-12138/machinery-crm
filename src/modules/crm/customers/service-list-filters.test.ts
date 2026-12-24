@@ -214,4 +214,17 @@ describe("customer list KPI date filters", () => {
       OR: [{ province: "山东省" }],
     });
   });
+
+  it("returns every permission-scoped row for a supported export format", async () => {
+    mocks.findMany.mockResolvedValue([{ id: "customer-1" }, { id: "customer-2" }]);
+    mocks.count.mockResolvedValue(2);
+
+    const result = await listCustomers(salesUser, new URLSearchParams({ exportFormat: "excel", status: "WON" }));
+
+    expect(mocks.findMany.mock.calls[0][0]).not.toHaveProperty("skip");
+    expect(mocks.findMany.mock.calls[0][0]).not.toHaveProperty("take");
+    expect(mocks.findMany.mock.calls[0][0].where).toMatchObject({ status: "WON", businessLine: "国内销售" });
+    expect(result.customers).toHaveLength(2);
+    expect(result.pagination.total).toBe(2);
+  });
 });

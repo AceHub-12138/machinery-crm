@@ -6,15 +6,30 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ChevronLeft, ChevronRight, Edit2, Phone, Plus, Search, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Edit2, FileSpreadsheet, FileText, Phone, Plus, Search, Trash2 } from "lucide-react";
 import { CUSTOMER_LEVELS, CUSTOMER_STATUS_LABELS, INTEREST_TAGS } from "@/lib/constants";
 import { PROVINCE_OPTIONS, BUSINESS_LINES } from "@/lib/region-data";
 import { PageContainer } from "@/components/layout/page-container";
 import { appendDateFilters, appendSalesUserFilter, readInitialDateFilters, readInitialSalesUserFilter } from "@/modules/crm/dashboard/kpi-linkage";
+import { CrmExportPrintSheet, type CrmExportPrintContent } from "@/components/crm-export-print-sheet";
+import { crmExportFilename, downloadCrmExcel, exportDate, type CrmExportFormat } from "@/lib/crm-export";
 
 async function readJson(res: Response) {
   return res.json().catch(() => ({}));
 }
+
+type CustomerExportRecord = {
+  companyName?: string | null;
+  contactName?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  province?: string | null;
+  city?: string | null;
+  status?: string | null;
+  createdAt?: string | null;
+  assignedUser?: { name?: string | null } | null;
+  contracts?: Array<{ amount?: string | number | null; paidAmount?: string | number | null; contractStatus?: string | null }>;
+};
 
 function CustomersContent() {
   const searchParams = useSearchParams();
@@ -39,6 +54,8 @@ function CustomersContent() {
   const [createdStart, setCreatedStart] = useState(initialCreatedDates.start);
   const [createdEnd, setCreatedEnd] = useState(initialCreatedDates.end);
   const [page, setPage] = useState(1);
+  const [exporting, setExporting] = useState<CrmExportFormat | null>(null);
+  const [printContent, setPrintContent] = useState<CrmExportPrintContent | null>(null);
 
   const userRole = (session?.user as any)?.role;
   const currentUserId = (session?.user as any)?.id;
@@ -93,6 +110,61 @@ function CustomersContent() {
     fetchCustomers();
   };
 
+  const exportCustomers = async (format: CrmExportFormat) => {
+    setExporting(format);
+    setError("");
+    try {
+      const params = new URLSearchParams();
+      if (search) params.set("search", search);
+      if (province) params.set("province", province);
+      if (businessLine) params.set("businessLine", businessLine);
+      if (status) params.set("status", status);
+      if (level) params.set("level", level);
+      if (tag) params.set("tag", tag);
+      appendSalesUserFilter(params, assignedUserId, kpiSalesUserId, "assignedUserId");
+      appendDateFilters(params, { start: createdStart, end: createdEnd }, "createdStart", "createdEnd");
+      params.set("exportFormat", format);
+
+      const response = await fetch(`/api/customers?${params.toString()}`, { cache: "no-store" });
+      const payload = await readJson(response);
+      if (!response.ok) throw new Error(payload.error || "客户导出失败");
+      const rows: CustomerExportRecord[] = Array.isArray(payload.customers) ? payload.customers : [];
+      const headers = ["公司名称", "联系人", "电话", "邮箱", "地区", "负责人", "客户状态", "成交情况", "合同金额", "回款状态", "创建时间"];
+      const exportRows = rows.map((customer) => {
+        const contracts = customer.contracts || [];
+        const totalAmount = contracts.reduce((sum, contract) => sum + Number(contract.amount || 0), 0);
+        const totalPaid = contracts.reduce((sum, contract) => sum + Number(contract.paidAmount || 0), 0);
+        const isWon = customer.status === "WON" || contracts.some((contract) => contract.contractStatus === "SIGNED");
+        const paymentStatus = totalPaid >= totalAmount && totalAmount > 0 ? "已回款" : totalPaid > 0 ? "部分回款" : totalAmount > 0 ? "未回款" : "-";
+        return [
+          customer.companyName || "",
+          customer.contactName || "",
+          customer.phone || "",
+          customer.email || "",
+          [customer.province, customer.city].filter(Boolean).join(" "),
+          customer.assignedUser?.name || "未分配",
+          customer.status ? CUSTOMER_STATUS_LABELS[customer.status] || customer.status : "",
+          isWon ? "已成交" : "未成交",
+          totalAmount,
+          paymentStatus,
+          exportDate(customer.createdAt),
+        ];
+      });
+      const subtitle = `筛选结果 ${rows.length} 条 · 导出时间 ${new Date().toLocaleString("zh-CN")}`;
+      if (format === "excel") {
+        await downloadCrmExcel({ filename: crmExportFilename("客户管理", "xlsx"), sheetName: "客户列表", headers, rows: exportRows });
+      } else {
+        setPrintContent({ title: "客户管理", subtitle, headers, rows: exportRows });
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "客户导出失败");
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const clearPrintContent = useCallback(() => setPrintContent(null), []);
+
   const businessCount = (customer: any) => {
     const count = customer._count || {};
     return (count.contracts || 0) + (count.customerQuotes || 0) + (count.followRecords || 0);
@@ -129,10 +201,22 @@ function CustomersContent() {
     <PageContainer variant="data" className="space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-[var(--text-primary)]">客户管理</h1>
-        <Link href="/customers/new" className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
-          <Plus className="w-4 h-4" />
-          新增客户
-        </Link>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {userRole === "SUPER_ADMIN" && (
+            <>
+              <button type="button" disabled={exporting !== null} onClick={() => void exportCustomers("excel")} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] disabled:opacity-50">
+                <FileSpreadsheet className="h-4 w-4" />{exporting === "excel" ? "导出中..." : "导出 Excel"}
+              </button>
+              <button type="button" disabled={exporting !== null} onClick={() => void exportCustomers("pdf")} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] disabled:opacity-50">
+                <FileText className="h-4 w-4" />{exporting === "pdf" ? "准备打印..." : "导出 PDF"}
+              </button>
+            </>
+          )}
+          <Link href="/customers/new" className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--surface-solid)] transition-colors hover:opacity-90">
+            <Plus className="h-4 w-4" />
+            新增客户
+          </Link>
+        </div>
       </div>
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
@@ -305,6 +389,7 @@ function CustomersContent() {
           </div>
         </div>
       )}
+      <CrmExportPrintSheet content={printContent} onDone={clearPrintContent} />
     </PageContainer>
   );
 }

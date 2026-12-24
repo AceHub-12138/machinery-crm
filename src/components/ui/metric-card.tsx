@@ -3,6 +3,7 @@ import { AlertCircle } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
+import { FittedMetricValue } from "@/components/ui/fitted-metric-value";
 
 import { LoadingSkeleton } from "./loading-skeleton";
 import { SurfaceCard } from "./surface-card";
@@ -58,11 +59,12 @@ export function MetricCard({
           </div>
         </div>
       ) : (
-        <div className={surface === "dashboard" ? "relative" : "flex items-start justify-between gap-4"}>
-          <div className={surface === "dashboard" ? "min-w-0 w-full" : "min-w-0"}>
+        <div className={surface === "dashboard" ? "relative flex h-full min-w-0 flex-col items-start text-left" : "flex min-w-0 items-start justify-between gap-4"}>
+          <div className={surface === "dashboard" ? "flex h-full min-w-0 w-full flex-col items-start" : "min-w-0"}>
             {surface === "dashboard" ? <SingleLineMetricTitle title={title} shortTitle={shortTitle} hasIcon={Boolean(icon)} /> : <p className="text-sm text-[var(--text-secondary)]">{title}</p>}
             {number !== undefined && (
-              <p className="mt-2 text-3xl font-semibold text-[var(--text-primary)] tabular-nums">
+              <div className={`${surface === "dashboard" ? "mt-2 flex min-h-10 w-full items-center" : "mt-2"} min-w-0 text-left`}>
+                <FittedMetricValue className="text-3xl font-semibold leading-tight text-[var(--text-primary)] tabular-nums">
                 {animateNumber && typeof number === "number" ? (
                   <AnimatedNumber
                     format={numberFormat}
@@ -70,10 +72,11 @@ export function MetricCard({
                     value={number}
                   />
                 ) : number}
-              </p>
+                </FittedMetricValue>
+              </div>
             )}
             {hint && (
-              <div className="mt-2 text-sm text-[var(--text-tertiary)]">
+              <div className={`${surface === "dashboard" ? "mt-auto min-h-5 w-full" : "mt-2"} text-left text-sm text-[var(--text-tertiary)]`}>
                 {hint}
               </div>
             )}

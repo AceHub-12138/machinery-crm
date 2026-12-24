@@ -224,6 +224,91 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+.crm-export-print-sheet {
+  display: none;
+}
+
+@page crm-export {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  html.crm-export-printing body * {
+    visibility: hidden !important;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet,
+  html.crm-export-printing .crm-export-print-sheet * {
+    visibility: visible !important;
+  }
+
+  html.crm-export-printing,
+  html.crm-export-printing body {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    page: crm-export;
+    background: #fff;
+    color: #111;
+    font-family: "Microsoft YaHei", Arial, sans-serif;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet header {
+    margin-bottom: 5mm;
+    text-align: center;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet h1 {
+    font-size: 16pt;
+    font-weight: 700;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet header p {
+    margin-top: 2mm;
+    color: #444;
+    font-size: 9pt;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8pt;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet thead {
+    display: table-header-group;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet th,
+  html.crm-export-printing .crm-export-print-sheet td {
+    border: 1px solid #777;
+    padding: 1.5mm 2mm;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet th {
+    background: #f1f2f4 !important;
+    font-weight: 700;
+  }
+
+  html.crm-export-printing .crm-export-print-sheet tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
 @media print {
   :root,
   [data-theme="dark"],

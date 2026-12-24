@@ -8,6 +8,7 @@ import { contractStatusWhere, localStartOfDay, overdueShipmentWhere, parseLocalD
 import { canonicalCurrency, normalizeCurrency } from "@/lib/currency-code";
 import { isOwnedUploadUrl } from "@/lib/upload-url";
 import { paginationMeta, parsePagination } from "@/lib/pagination";
+import { activeFilterKeys, logCrmExport, type CrmExportFormat } from "@/modules/crm/export-audit";
 
 function endExclusive(value: string) {
   const date = parseLocalDate(value)!;
@@ -34,6 +35,13 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const paging = parsePagination(searchParams);
     if (!paging.ok) return NextResponse.json({ error: paging.error }, { status: 400 });
+    const exportFormat = searchParams.get("exportFormat");
+    if (exportFormat && exportFormat !== "excel" && exportFormat !== "pdf") {
+      return NextResponse.json({ error: "导出格式无效" }, { status: 400 });
+    }
+    if (exportFormat && !isSuperAdmin(user)) {
+      return NextResponse.json({ error: "仅超级管理员可以导出合同数据" }, { status: 403 });
+    }
     const search = searchParams.get("search") || "";
     const tab = searchParams.get("tab") || "all";
     const paymentStatus = searchParams.get("paymentStatus") || "";
@@ -113,7 +121,7 @@ export async function GET(request: NextRequest) {
       items: { orderBy: { sortOrder: "asc" as const } },
       sourceQuote: { select: { id: true } },
     };
-    if (paging.enabled) {
+    if (paging.enabled && !exportFormat) {
       const [contracts, total] = await Promise.all([
         prisma.contract.findMany({ where, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: paging.skip, take: paging.pageSize }),
         prisma.contract.count({ where }),
@@ -121,6 +129,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ items: contracts, pagination: paginationMeta(paging.page, paging.pageSize, total) });
     }
     const contracts = await prisma.contract.findMany({ where, include, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
+
+    if (exportFormat) {
+      await logCrmExport({
+        userId: user.id,
+        entity: "Contract",
+        format: exportFormat as CrmExportFormat,
+        rowCount: contracts.length,
+        filterKeys: activeFilterKeys(searchParams, ["search", "tab", "paymentStatus", "salesUserId", "kpiSalesUserId", "region", "province", "businessLine", "contractStatus", "createdStart", "createdEnd", "signedStart", "signedEnd", "overdueShipment"]),
+      });
+    }
     return NextResponse.json(contracts);
   } catch (error) {
     console.error("[contracts.GET]", error);

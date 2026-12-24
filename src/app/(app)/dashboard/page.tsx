@@ -398,7 +398,7 @@ export default function DashboardPage() {
 function DashboardLoadingState() {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         {Array.from({ length: 6 }, (_, index) => (
           <MetricCard key={index} loading surface="dashboard" title="正在加载" />
         ))}
@@ -429,7 +429,7 @@ function DashboardMotionContent({
 }) {
   return (
     <>
-      <StaggerContainer className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6" delay={MOTION_SEQUENCE.kpi}>
+      <StaggerContainer className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6" delay={MOTION_SEQUENCE.kpi}>
         {kpiCards.map((card) => (
           <MetricCard animateNumber key={card.title} surface="dashboard" {...card} />
         ))}
