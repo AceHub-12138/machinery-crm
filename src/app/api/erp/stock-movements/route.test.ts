@@ -5,6 +5,8 @@ const mocks = vi.hoisted(() => ({
   getSessionUser: vi.fn(),
   stockMovementFindMany: vi.fn(),
   stockMovementCount: vi.fn(),
+  stockMovementGroupBy: vi.fn(),
+  stockMovementAggregate: vi.fn(),
   stockInFindMany: vi.fn(),
   stockOutFindMany: vi.fn(),
   stockCheckFindMany: vi.fn(),
@@ -18,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/db", () => ({
   prisma: {
-    stockMovement: { findMany: mocks.stockMovementFindMany, count: mocks.stockMovementCount },
+    stockMovement: { findMany: mocks.stockMovementFindMany, count: mocks.stockMovementCount, groupBy: mocks.stockMovementGroupBy, aggregate: mocks.stockMovementAggregate },
     stockIn: { findMany: mocks.stockInFindMany },
     stockOut: { findMany: mocks.stockOutFindMany },
     stockCheck: { findMany: mocks.stockCheckFindMany },
@@ -49,6 +51,8 @@ describe("GET /api/erp/stock-movements", () => {
     mocks.canAccessERP.mockReturnValue(true);
     mocks.stockMovementFindMany.mockResolvedValue([]);
     mocks.stockMovementCount.mockResolvedValue(0);
+    mocks.stockMovementGroupBy.mockResolvedValue([]);
+    mocks.stockMovementAggregate.mockResolvedValue({ _sum: { quantity: 0 } });
     mocks.stockInFindMany.mockResolvedValue([]);
     mocks.stockOutFindMany.mockResolvedValue([]);
     mocks.stockCheckFindMany.mockResolvedValue([]);

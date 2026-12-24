@@ -49,6 +49,19 @@ describe("customer list KPI date filters", () => {
     mocks.findMany.mockReset().mockResolvedValue([]);
   });
 
+  it("exportFormat returns every matching customer without applying the list page limit", async () => {
+    const customers = Array.from({ length: 155 }, (_, index) => ({ id: `customer-${index + 1}` }));
+    mocks.count.mockResolvedValue(155);
+    mocks.findMany.mockResolvedValue(customers);
+
+    const result = await listCustomers(salesUser, new URLSearchParams("exportFormat=excel"));
+
+    expect(result.customers).toHaveLength(155);
+    expect(result.pagination.total).toBe(155);
+    expect(mocks.findMany.mock.calls[0][0]).not.toHaveProperty("skip");
+    expect(mocks.findMany.mock.calls[0][0]).not.toHaveProperty("take");
+  });
+
   it("adds createdStart to the existing permission where", async () => {
     await listCustomers(salesUser, new URLSearchParams({ createdStart: "2026-08-01" }));
 

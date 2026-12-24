@@ -17,6 +17,7 @@ export interface StockMovementQuery {
   type: StockMovementType | "";
   refType: string;
   refId: string;
+  search: string;
   allWarehouses: boolean;
   dateFrom: string | null;
   dateTo: string | null;
@@ -41,6 +42,8 @@ export function parseStockMovementQuery(searchParams: URLSearchParams): StockMov
   const typeRaw = (searchParams.get("type") || "").trim();
   const refType = (searchParams.get("refType") || "").trim();
   const refId = (searchParams.get("refId") || "").trim();
+  const search = (searchParams.get("search") || "").trim();
+  if (search.length > 100) return { ok: false, error: "物料搜索内容不能超过 100 个字符" };
 
   const allWarehousesRaw = searchParams.get("allWarehouses");
   if (allWarehousesRaw !== null && !["", "0", "1"].includes(allWarehousesRaw.trim())) {
@@ -83,6 +86,7 @@ export function parseStockMovementQuery(searchParams: URLSearchParams): StockMov
       type: typeRaw as StockMovementType | "",
       refType,
       refId,
+      search,
       allWarehouses,
       dateFrom: dateFromRaw || null,
       dateTo: dateToRaw || null,
@@ -459,6 +463,18 @@ export async function listStockMovements(query: StockMovementQuery) {
   if (query.type) where.type = query.type;
   if (query.refType) where.refType = query.refType;
   if (query.refId) where.refId = query.refId;
+  where.quantity = { not: 0 };
+  if (query.search) {
+    where.material = {
+      is: {
+        OR: [
+          { code: { contains: query.search } },
+          { name: { contains: query.search } },
+          { spec: { contains: query.search } },
+        ],
+      },
+    };
+  }
   if (query.periodStart || query.periodEnd) {
     where.createdAt = {
       ...(query.periodStart ? { gte: query.periodStart } : {}),
@@ -466,7 +482,7 @@ export async function listStockMovements(query: StockMovementQuery) {
     };
   }
 
-  const [movements, total, summary] = await Promise.all([
+  const [movements, total, summary, materialsWithMovements, inboundAggregate, outboundAggregate] = await Promise.all([
     prisma.stockMovement.findMany({
       where,
       include: {
@@ -480,7 +496,12 @@ export async function listStockMovements(query: StockMovementQuery) {
     }),
     prisma.stockMovement.count({ where }),
     buildSummary(query),
+    prisma.stockMovement.groupBy({ by: ["materialId"], where }),
+    prisma.stockMovement.aggregate({ where: { ...where, quantity: { gt: 0 } }, _sum: { quantity: true } }),
+    prisma.stockMovement.aggregate({ where: { ...where, quantity: { lt: 0 } }, _sum: { quantity: true } }),
   ]);
+  const totalInCents = Math.round(Number(inboundAggregate._sum.quantity ?? 0) * 100);
+  const totalOutCents = Math.round(Math.abs(Number(outboundAggregate._sum.quantity ?? 0)) * 100);
 
   const items = await enrichMovements(movements as MovementRow[]);
 
@@ -488,6 +509,13 @@ export async function listStockMovements(query: StockMovementQuery) {
     items,
     pagination: { page: query.page, pageSize: query.pageSize, total, totalPages: Math.ceil(total / query.pageSize) },
     summary,
+    periodSummary: {
+      materialCount: materialsWithMovements.length,
+      movementCount: total,
+      inboundTotal: totalInCents / 100,
+      outboundTotal: totalOutCents / 100,
+      netChange: (totalInCents - totalOutCents) / 100,
+    },
     filters: {
       warehouseId: query.allWarehouses ? null : query.warehouseId || null,
       materialId: query.materialId || null,
@@ -495,6 +523,7 @@ export async function listStockMovements(query: StockMovementQuery) {
       type: query.type || null,
       refType: query.refType || null,
       refId: query.refId || null,
+      search: query.search || null,
       dateFrom: query.dateFrom,
       dateTo: query.dateTo,
     },

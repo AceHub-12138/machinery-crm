@@ -98,6 +98,13 @@ describe("查询参数校验（非法返回业务文案，不抛 500）", () => 
     }
   });
 
+  it("接受月报物料关键词并限制长度", () => {
+    const result = parse("search=铸件");
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.query.search).toBe("铸件");
+    expect(parse(`search=${"a".repeat(101)}`).ok).toBe(false);
+  });
+
   it("pageSize 上限 100，page 设上限", () => {
     expect(parse("page=3&pageSize=100").ok).toBe(true);
     for (const bad of ["pageSize=101", "pageSize=0", "pageSize=abc", "pageSize=1.5", "page=0", "page=-1", "page=abc", `page=${STOCK_MOVEMENT_MAX_PAGE + 1}`]) {

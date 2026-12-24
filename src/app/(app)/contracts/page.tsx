@@ -12,7 +12,7 @@ import { PageContainer } from "@/components/layout/page-container";
 import { Pager } from "@/components/pager";
 import { appendDateFilters, appendSalesUserFilter, readInitialDateFilters, readInitialSalesUserFilter } from "@/modules/crm/dashboard/kpi-linkage";
 import { CrmExportPrintSheet, type CrmExportPrintContent } from "@/components/crm-export-print-sheet";
-import { crmExportFilename, downloadCrmExcel, exportDate, type CrmExportFormat } from "@/lib/crm-export";
+import { collectCrmExportRows, crmExportFilename, downloadCrmExcel, exportDate, type CrmExportFormat } from "@/lib/crm-export";
 
 const PAYMENT_STATUS_LABELS: Record<string, { label: string; color: string }> = {
   UNPAID: { label: "未回款", color: "bg-red-50 text-red-700" },
@@ -59,15 +59,14 @@ type ContractExportRecord = {
   amount?: string | number | null;
   paidAmount?: string | number | null;
   unpaidAmount?: string | number | null;
-  currency?: string | null;
   paymentStatus?: string | null;
   signedDate?: string | null;
-  estimatedShipmentDate?: string | null;
   contractStatus?: string | null;
+  remark?: string | null;
   customer?: { companyName?: string | null } | null;
   salesUser?: { name?: string | null } | null;
   shipments?: Array<{ shipmentStatus?: string | null }>;
-  items?: Array<{ itemType?: string | null; productNameSnapshot?: string | null; productModelSnapshot?: string | null }>;
+  items?: Array<{ itemType?: string | null; productNameSnapshot?: string | null; productModelSnapshot?: string | null; quantity?: number | string | null }>;
   equipmentName?: string | null;
   equipmentModel?: string | null;
 };
@@ -221,22 +220,54 @@ function ContractsContent() {
       const response = await fetch(`/api/contracts?${params.toString()}`, { cache: "no-store" });
       const payload = await readJson(response);
       if (!response.ok) throw new Error(payload.error || "合同导出失败");
-      const rows: ContractExportRecord[] = Array.isArray(payload) ? payload : [];
-      const headers = ["合同编号", "客户名称", "设备名称", "业务员", "币种", "合同金额", "已收金额", "未收金额", "回款状态", "合同状态", "签订日期", "预计发货日期"];
-      const exportRows = rows.map((contract) => [
-        contract.contractNo || "",
-        contract.customer?.companyName || "",
-        contractEquipmentLabel(contract),
-        contract.salesUser?.name || "未分配",
-        contract.currency || "CNY",
-        Number(contract.amount || 0),
-        Number(contract.paidAmount || 0),
-        Number(contract.unpaidAmount || 0),
-        contract.paymentStatus ? PAYMENT_STATUS_LABELS[contract.paymentStatus]?.label || contract.paymentStatus : "",
-        contractStatusBadge(contract).label,
-        exportDate(contract.signedDate),
-        exportDate(contract.estimatedShipmentDate),
-      ]);
+      const firstRows: ContractExportRecord[] = Array.isArray(payload) ? payload : Array.isArray(payload.items) ? payload.items : [];
+      const result = await collectCrmExportRows({
+        initialRows: firstRows,
+        total: Number(payload.pagination?.total ?? pagination?.total ?? firstRows.length),
+        fetchPage: async (page, pageSize) => {
+          const pageParams = new URLSearchParams(query);
+          pageParams.delete("exportFormat");
+          pageParams.set("page", String(page));
+          pageParams.set("pageSize", String(pageSize));
+          const pageResponse = await fetch(`/api/contracts?${pageParams.toString()}`, { cache: "no-store" });
+          const pagePayload = await readJson(pageResponse);
+          if (!pageResponse.ok) throw new Error(pagePayload.error || "合同导出失败");
+          return {
+            rows: Array.isArray(pagePayload) ? pagePayload : Array.isArray(pagePayload.items) ? pagePayload.items : [],
+            total: Number(pagePayload.pagination?.total || 0),
+          };
+        },
+      });
+      const rows = result.rows;
+      if (result.truncated) setError("合同超过 10000 份，仅导出前 10000 份，请增加筛选条件");
+      const headers = ["合同编号", "客户名称", "设备名称及采购数量", "产品数量", "业务员", "合同金额", "已收金额", "未收金额", "回款状态", "合同状态", "签订日期", "备注"];
+      const exportRows = rows.map((contract) => {
+        const items = contract.items || [];
+        const productQuantity = items.length
+          ? items.reduce((sum, item) => sum + Math.max(0, Number(item.quantity ?? 1) || 0), 0)
+          : contract.equipmentName || contract.equipmentModel ? 1 : 0;
+        const equipmentDetails = items.length
+          ? items.map((item) => {
+              const name = `${item.productNameSnapshot || ""} ${item.productModelSnapshot || ""}`.trim();
+              const itemTypeLabel = item.itemType === "OPTIONAL" ? "选配件" : "主产品";
+              return `${itemTypeLabel}：${name || "未命名设备"} × ${Number(item.quantity ?? 1) || 0}`;
+            }).join("；")
+          : `${contract.equipmentName || ""} ${contract.equipmentModel || ""}`.trim() || "-";
+        return [
+          contract.contractNo || "",
+          contract.customer?.companyName || "",
+          equipmentDetails,
+          productQuantity,
+          contract.salesUser?.name || "未分配",
+          Number(contract.amount || 0),
+          Number(contract.paidAmount || 0),
+          Number(contract.unpaidAmount || 0),
+          contract.paymentStatus ? PAYMENT_STATUS_LABELS[contract.paymentStatus]?.label || contract.paymentStatus : "",
+          contractStatusBadge(contract).label,
+          exportDate(contract.signedDate),
+          contract.remark || "",
+        ];
+      });
       const subtitle = `筛选结果 ${rows.length} 条 · 导出时间 ${new Date().toLocaleString("zh-CN")}`;
       if (format === "excel") {
         await downloadCrmExcel({ filename: crmExportFilename("合同管理", "xlsx"), sheetName: "合同列表", headers, rows: exportRows });

@@ -6,6 +6,28 @@ export function crmExportFilename(name: string, extension: string, now = new Dat
   return `${name}_${datePart}_${timePart}.${extension}`;
 }
 
+/** 补齐分页接口结果，保证导出覆盖全部筛选记录。 */
+export async function collectCrmExportRows<T>(input: {
+  initialRows: T[];
+  total: number;
+  fetchPage: (page: number, pageSize: number) => Promise<{ rows: T[]; total?: number }>;
+  maxRows?: number;
+}): Promise<{ rows: T[]; truncated: boolean }> {
+  const maxRows = input.maxRows ?? 10000;
+  if (input.total <= input.initialRows.length) return { rows: input.initialRows, truncated: false };
+
+  const pageSize = 100;
+  const rows: T[] = [];
+  const totalPages = Math.ceil(Math.min(input.total, maxRows) / pageSize);
+  for (let page = 1; page <= totalPages; page += 1) {
+    const result = await input.fetchPage(page, pageSize);
+    if (!result.rows.length) break;
+    rows.push(...result.rows);
+    if (rows.length >= maxRows || (result.total !== undefined && rows.length >= result.total)) break;
+  }
+  return { rows: rows.slice(0, maxRows), truncated: input.total > maxRows };
+}
+
 export async function downloadCrmExcel(input: {
   filename: string;
   sheetName: string;

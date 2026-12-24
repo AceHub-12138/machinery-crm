@@ -12,7 +12,7 @@ import { PROVINCE_OPTIONS, BUSINESS_LINES } from "@/lib/region-data";
 import { PageContainer } from "@/components/layout/page-container";
 import { appendDateFilters, appendSalesUserFilter, readInitialDateFilters, readInitialSalesUserFilter } from "@/modules/crm/dashboard/kpi-linkage";
 import { CrmExportPrintSheet, type CrmExportPrintContent } from "@/components/crm-export-print-sheet";
-import { crmExportFilename, downloadCrmExcel, exportDate, type CrmExportFormat } from "@/lib/crm-export";
+import { collectCrmExportRows, crmExportFilename, downloadCrmExcel, exportDate, type CrmExportFormat } from "@/lib/crm-export";
 
 async function readJson(res: Response) {
   return res.json().catch(() => ({}));
@@ -120,6 +120,7 @@ function CustomersContent() {
       if (businessLine) params.set("businessLine", businessLine);
       if (status) params.set("status", status);
       if (level) params.set("level", level);
+      if (followUp) params.set("followUp", followUp);
       if (tag) params.set("tag", tag);
       appendSalesUserFilter(params, assignedUserId, kpiSalesUserId, "assignedUserId");
       appendDateFilters(params, { start: createdStart, end: createdEnd }, "createdStart", "createdEnd");
@@ -128,7 +129,26 @@ function CustomersContent() {
       const response = await fetch(`/api/customers?${params.toString()}`, { cache: "no-store" });
       const payload = await readJson(response);
       if (!response.ok) throw new Error(payload.error || "客户导出失败");
-      const rows: CustomerExportRecord[] = Array.isArray(payload.customers) ? payload.customers : [];
+      const firstRows: CustomerExportRecord[] = Array.isArray(payload.customers) ? payload.customers : [];
+      const result = await collectCrmExportRows({
+        initialRows: firstRows,
+        total: Number(payload.pagination?.total ?? pagination?.total ?? firstRows.length),
+        fetchPage: async (page, pageSize) => {
+          const pageParams = new URLSearchParams(params);
+          pageParams.delete("exportFormat");
+          pageParams.set("page", String(page));
+          pageParams.set("pageSize", String(pageSize));
+          const pageResponse = await fetch(`/api/customers?${pageParams.toString()}`, { cache: "no-store" });
+          const pagePayload = await readJson(pageResponse);
+          if (!pageResponse.ok) throw new Error(pagePayload.error || "客户导出失败");
+          return {
+            rows: Array.isArray(pagePayload.customers) ? pagePayload.customers : [],
+            total: Number(pagePayload.pagination?.total || 0),
+          };
+        },
+      });
+      const rows = result.rows;
+      if (result.truncated) setError("客户超过 10000 家，仅导出前 10000 家，请增加筛选条件");
       const headers = ["公司名称", "联系人", "电话", "邮箱", "地区", "负责人", "客户状态", "成交情况", "合同金额", "回款状态", "创建时间"];
       const exportRows = rows.map((customer) => {
         const contracts = customer.contracts || [];
