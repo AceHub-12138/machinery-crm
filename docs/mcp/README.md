@@ -6,6 +6,8 @@
 
 `MCP_TOOL_MODE=LEAD_WRITE_INTERNAL` 是与上述目录隔离的内部写模式，只暴露 `lead_upsert`，只接受独立服务断言。N3 最小权限部署见 [Lead 写路径 N3 手动部署与回滚](LEAD_WRITE_N3_DEPLOYMENT.md)；N8N → FastGPT → N3 接入见 [N4 端到端部署与回滚](LEAD_E2E_N4_DEPLOYMENT.md)，评分契约见 [Lead 评分画像 Prompt v1](LEAD_SCORING_PROMPT_V1.md)。
 
+`MCP_TOOL_MODE=EXTERNAL_READ_ONLY` 是面向个人外部客户端（Muse / Claude 等）的只读直连模式：凭证放在独立的 `MCP_EXTERNAL_KEYS_JSON`（只保存 SHA-256），每条凭证绑定真实 `userId`，并带每凭证工具白名单、`expiresAt`、`disabled`、每分钟限流与 `OperationLog` 审计；`MCP_API_KEYS_JSON` 仍禁止写 `userId`，`MCP_LEGACY_USER_BOUND_AUTH` 禁止开启。详见 [EXTERNAL_READ_ONLY 外部只读直连模式](EXTERNAL_READ_ONLY.md)。
+
 ## 工具目录
 
 | 模块 | 工具 |

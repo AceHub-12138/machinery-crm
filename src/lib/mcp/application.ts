@@ -46,8 +46,19 @@ export type McpApiKeyConfig = {
   keyHash: string;
 };
 
+export type McpExternalApiKeyConfig = {
+  name: string;
+  userId: string;
+  keyHash: string;
+  expiresAt: string;
+  disabled?: boolean;
+  allowedTools: string[];
+  rateLimitPerMinute?: number;
+};
+
 export type McpApplicationConfig = {
   apiKeys: McpApiKeyConfig[];
+  externalApiKeys?: McpExternalApiKeyConfig[];
   rejectedAuditUserId: string;
   queryDatabaseUrl?: string;
   auditDatabaseUrl?: string;
@@ -55,7 +66,7 @@ export type McpApplicationConfig = {
   allowedHosts: string[];
   allowedOrigins: string[];
   legacyUserBindingEnabled?: boolean;
-  toolMode?: "identity-poc" | "full-read-only" | "lead-write-internal";
+  toolMode?: "identity-poc" | "full-read-only" | "lead-write-internal" | "external-read-only";
   allowedBusinessToolNames?: string[];
   allowedBusinessToolRoles?: McpRole[];
   allowedCommandToolNames?: string[];
@@ -160,7 +171,7 @@ function sha256(value: string) {
   return createHash("sha256").update(value).digest();
 }
 
-function findApiKey(authorization: string | null, entries: McpApiKeyConfig[]) {
+function findKey<T extends { keyHash: string }>(authorization: string | null, entries: T[]): T | null {
   const match = authorization?.match(/^Bearer\s+(.+)$/i);
   if (!match) return null;
   const presented = sha256(match[1]);
@@ -329,6 +340,24 @@ function normalizeToolProtocolError(
 
 export function createMcpRequestHandler(dependencies: McpApplicationDependencies) {
   const now = dependencies.now ?? (() => new Date());
+  const externalRateBuckets = new Map<string, { windowStart: number; count: number }>();
+
+  const consumeExternalRateLimit = (name: string, limit: number, at: Date) => {
+    const windowMs = 60_000;
+    const windowStart = Math.floor(at.getTime() / windowMs) * windowMs;
+    if (externalRateBuckets.size > 1000) {
+      for (const [bucketName, bucket] of externalRateBuckets) {
+        if (bucket.windowStart < windowStart) externalRateBuckets.delete(bucketName);
+      }
+    }
+    const bucket = externalRateBuckets.get(name);
+    if (!bucket || bucket.windowStart !== windowStart) {
+      externalRateBuckets.set(name, { windowStart, count: 1 });
+      return 1 <= limit;
+    }
+    bucket.count += 1;
+    return bucket.count <= limit;
+  };
 
   return async function handleMcpRequest(request: Request): Promise<Response> {
     const startedAt = now();
@@ -368,10 +397,38 @@ export function createMcpRequestHandler(dependencies: McpApplicationDependencies
       return rejectWithAudit(403, -32003, "MCP request source is not allowed", "[source-rejected]", "SOURCE_NOT_ALLOWED");
     }
 
-    const apiKey = findApiKey(request.headers.get("authorization"), dependencies.config.apiKeys);
+    const externalMode = dependencies.config.toolMode === "external-read-only";
+    const externalApiKey = externalMode
+      ? findKey(request.headers.get("authorization"), dependencies.config.externalApiKeys ?? [])
+      : null;
+    const serviceApiKey = externalMode
+      ? null
+      : findKey(request.headers.get("authorization"), dependencies.config.apiKeys);
+    const apiKey = externalApiKey ?? serviceApiKey;
     if (!apiKey) {
       console.warn(JSON.stringify({ event: "MCP_AUTH_REJECTED", requestId, method: rpcRequest.method || "unknown" }));
-      return rejectWithAudit(401, -32001, "Invalid MCP API key", "[key-rejected]", "SERVICE_KEY_INVALID");
+      return rejectWithAudit(
+        401,
+        -32001,
+        "Invalid MCP API key",
+        "[key-rejected]",
+        externalMode ? "EXTERNAL_KEY_INVALID" : "SERVICE_KEY_INVALID",
+      );
+    }
+    const boundAuditUserId = externalMode ? (apiKey as McpExternalApiKeyConfig).userId : undefined;
+
+    if (externalMode) {
+      const externalKey = apiKey as McpExternalApiKeyConfig;
+      if (externalKey.disabled === true) {
+        return rejectWithAudit(401, -32001, "MCP external key is disabled", externalKey.name, "EXTERNAL_KEY_DISABLED", boundAuditUserId);
+      }
+      const expiresAtMs = Date.parse(externalKey.expiresAt);
+      if (!Number.isFinite(expiresAtMs) || startedAt.getTime() >= expiresAtMs) {
+        return rejectWithAudit(401, -32001, "MCP external key has expired", externalKey.name, "EXTERNAL_KEY_EXPIRED", boundAuditUserId);
+      }
+      if (!consumeExternalRateLimit(externalKey.name, externalKey.rateLimitPerMinute ?? 60, startedAt)) {
+        return rejectWithAudit(429, -32029, "MCP external key rate limit exceeded", externalKey.name, "EXTERNAL_KEY_RATE_LIMITED", boundAuditUserId);
+      }
     }
 
     let userId: string | undefined;
@@ -379,29 +436,33 @@ export function createMcpRequestHandler(dependencies: McpApplicationDependencies
     const commandMode = dependencies.config.toolMode === "lead-write-internal";
     const assertion = request.headers.get("x-dachuan-user-assertion")?.trim();
     const serviceAssertion = request.headers.get("x-dachuan-service-assertion")?.trim();
-    const useLegacyIdentity = dependencies.config.legacyUserBindingEnabled === true && !assertion;
+    const useLegacyIdentity = !externalMode && dependencies.config.legacyUserBindingEnabled === true && !assertion;
     const requiresUserIdentity = !SERVICE_IDENTITY_METHODS.has(rpcRequest.method || "");
 
     if (!presentedRequestId) {
-      return rejectWithAudit(400, -32600, "Missing or invalid X-Dachuan-Request-Id", apiKey.name, "REQUEST_ID_INVALID");
+      return rejectWithAudit(400, -32600, "Missing or invalid X-Dachuan-Request-Id", apiKey.name, "REQUEST_ID_INVALID", boundAuditUserId);
     }
 
     const requestedToolName = rpcRequest.method === "tools/call" ? rpcRequest.params?.name : undefined;
+    const externalAllowedTools = externalMode ? new Set((apiKey as McpExternalApiKeyConfig).allowedTools) : null;
     if (
       requestedToolName
       && requestedToolName !== MCP_IDENTITY_TOOL_NAME
       && ((commandMode
         && dependencies.config.allowedCommandToolNames
         && !dependencies.config.allowedCommandToolNames.includes(requestedToolName))
-        || (!commandMode
+        || (!commandMode && !externalMode
           && dependencies.config.allowedBusinessToolNames
-          && !dependencies.config.allowedBusinessToolNames.includes(requestedToolName)))
+          && !dependencies.config.allowedBusinessToolNames.includes(requestedToolName))
+        || (externalMode && !externalAllowedTools!.has(requestedToolName)))
     ) {
-      return rejectWithAudit(403, -32003, "MCP tool is not enabled", apiKey.name, "TOOL_NOT_ALLOWED");
+      return rejectWithAudit(403, -32003, "MCP tool is not enabled", apiKey.name, "TOOL_NOT_ALLOWED", boundAuditUserId);
     }
 
     let servicePrincipal: McpServicePrincipal | null = null;
-    if (commandMode && requiresUserIdentity) {
+    if (externalMode) {
+      userId = (apiKey as McpExternalApiKeyConfig).userId;
+    } else if (commandMode && requiresUserIdentity) {
       if (!serviceAssertion) {
         return rejectWithAudit(400, -32600, "Missing X-Dachuan-Service-Assertion", apiKey.name, "SERVICE_ASSERTION_MISSING");
       }
@@ -476,7 +537,9 @@ export function createMcpRequestHandler(dependencies: McpApplicationDependencies
         dataSource: dependencies.dataSource,
         now,
         includeBusinessTools: dependencies.config.toolMode !== "identity-poc",
-        allowedBusinessToolNames: dependencies.config.allowedBusinessToolNames,
+        allowedBusinessToolNames: externalMode
+          ? (apiKey as McpExternalApiKeyConfig).allowedTools
+          : dependencies.config.allowedBusinessToolNames,
         allowedBusinessToolRoles: dependencies.config.allowedBusinessToolRoles,
         queryTimeoutMs: dependencies.config.queryTimeoutMs ?? 5_000,
         diagnosticLogging: dependencies.config.diagnosticLogging === true,

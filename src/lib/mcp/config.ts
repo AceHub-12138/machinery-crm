@@ -1,8 +1,13 @@
-import type { McpApplicationConfig } from "@/lib/mcp/application";
-import { MCP_TOOL_NAMES } from "@/lib/mcp/tools";
+import type { McpApplicationConfig, McpExternalApiKeyConfig } from "@/lib/mcp/application";
+import { MCP_IDENTITY_TOOL_NAME, MCP_TOOL_NAMES } from "@/lib/mcp/tools";
 import { MCP_COMMAND_TOOL_NAMES } from "@/lib/mcp/command-tools";
 
 type McpEnvironment = Record<string, string | undefined>;
+
+const EXTERNAL_KEY_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$/;
+const EXTERNAL_KEY_EXPIRES_AT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
+const EXTERNAL_KEY_DEFAULT_RATE_LIMIT_PER_MINUTE = 60;
+const EXTERNAL_KEY_MAX_RATE_LIMIT_PER_MINUTE = 6_000;
 
 function splitCsv(value: string | undefined) {
   return (value || "")
@@ -82,6 +87,102 @@ function parseCommandToolAllowlist(value: string | undefined) {
   return allowlist;
 }
 
+function parseExternalApiKeys(value: string | undefined): McpExternalApiKeyConfig[] {
+  const raw = String(value || "").trim();
+  if (!raw) throw new Error("MCP_EXTERNAL_KEYS_JSON is required in EXTERNAL_READ_ONLY mode");
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("MCP_EXTERNAL_KEYS_JSON must be valid JSON");
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error("MCP_EXTERNAL_KEYS_JSON must contain at least one external read-only key");
+  }
+
+  const names = new Set<string>();
+  const hashes = new Set<string>();
+  return parsed.map((entry, index) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      throw new Error(`MCP external key entry ${index + 1} is invalid`);
+    }
+    const input = entry as Record<string, unknown>;
+    for (const forbidden of ["role", "region", "territories", "viewScope", "principalType", "scopes"] as const) {
+      if (forbidden in input) {
+        throw new Error(`MCP external key entry ${index + 1} must not contain business identity field ${forbidden}`);
+      }
+    }
+    const name = String(input.name || "").trim();
+    if (!EXTERNAL_KEY_NAME_PATTERN.test(name)) {
+      throw new Error(`MCP external key entry ${index + 1} requires a stable name (3-64 chars: letters, digits, . _ -)`);
+    }
+    if (names.has(name)) throw new Error(`MCP_EXTERNAL_KEYS_JSON must not contain duplicate key names: ${name}`);
+    names.add(name);
+
+    const keyHash = String(input.keyHash || "").trim().toLowerCase().replace(/^sha256:/, "");
+    if (!/^[a-f0-9]{64}$/.test(keyHash)) {
+      throw new Error(`MCP external key ${name} requires a SHA-256 keyHash`);
+    }
+    if (hashes.has(keyHash)) throw new Error(`MCP_EXTERNAL_KEYS_JSON must not contain duplicate key hashes: ${name}`);
+    hashes.add(keyHash);
+
+    const userId = String(input.userId || "").trim();
+    if (!userId || userId.length > 191) {
+      throw new Error(`MCP external key ${name} requires a bound userId`);
+    }
+
+    const expiresAt = String(input.expiresAt || "").trim();
+    if (!EXTERNAL_KEY_EXPIRES_AT_PATTERN.test(expiresAt) || !Number.isFinite(Date.parse(expiresAt))) {
+      throw new Error(`MCP external key ${name} requires expiresAt as an ISO-8601 timestamp with timezone`);
+    }
+
+    if (input.disabled !== undefined && typeof input.disabled !== "boolean") {
+      throw new Error(`MCP external key ${name} disabled must be a boolean`);
+    }
+    const disabled = input.disabled === true;
+
+    if (!Array.isArray(input.allowedTools) || input.allowedTools.length === 0) {
+      throw new Error(`MCP external key ${name} requires a non-empty allowedTools allowlist`);
+    }
+    if (input.allowedTools.some((toolName) => typeof toolName !== "string" || !toolName.trim())) {
+      throw new Error(`MCP external key ${name} allowedTools must contain tool names`);
+    }
+    const allowedTools = input.allowedTools.map((toolName) => String(toolName).trim());
+    if (new Set(allowedTools).size !== allowedTools.length) {
+      throw new Error(`MCP external key ${name} allowedTools must not contain duplicate tool names`);
+    }
+    const unknownTools = allowedTools.filter((toolName) => (
+      toolName === MCP_IDENTITY_TOOL_NAME || !MCP_TOOL_NAMES.includes(toolName as typeof MCP_TOOL_NAMES[number])
+    ));
+    if (unknownTools.length > 0) {
+      throw new Error(`MCP external key ${name} allowedTools contains unknown or non-read-only tool names: ${unknownTools.join(", ")}`);
+    }
+
+    const rateLimitPerMinute = input.rateLimitPerMinute === undefined
+      ? EXTERNAL_KEY_DEFAULT_RATE_LIMIT_PER_MINUTE
+      : input.rateLimitPerMinute;
+    if (
+      typeof rateLimitPerMinute !== "number"
+      || !Number.isInteger(rateLimitPerMinute)
+      || rateLimitPerMinute < 1
+      || rateLimitPerMinute > EXTERNAL_KEY_MAX_RATE_LIMIT_PER_MINUTE
+    ) {
+      throw new Error(`MCP external key ${name} rateLimitPerMinute must be an integer between 1 and ${EXTERNAL_KEY_MAX_RATE_LIMIT_PER_MINUTE}`);
+    }
+
+    return {
+      name,
+      keyHash,
+      userId,
+      expiresAt,
+      disabled,
+      allowedTools,
+      rateLimitPerMinute,
+    };
+  });
+}
+
 function parseServicePrincipalAllowlist(value: string | undefined) {
   const allowlist = splitCsv(value);
   if (
@@ -132,13 +233,14 @@ export function loadMcpConfig(environment: McpEnvironment = process.env): McpApp
     throw new Error("Legacy MCP user-bound auth is forbidden in production");
   }
   const toolMode = environment.MCP_TOOL_MODE?.trim().toUpperCase() || "IDENTITY_POC";
-  if (!["IDENTITY_POC", "FULL_READ_ONLY", "LEAD_WRITE_INTERNAL"].includes(toolMode)) {
-    throw new Error("MCP_TOOL_MODE must be IDENTITY_POC, FULL_READ_ONLY or LEAD_WRITE_INTERNAL");
+  if (!["IDENTITY_POC", "FULL_READ_ONLY", "LEAD_WRITE_INTERNAL", "EXTERNAL_READ_ONLY"].includes(toolMode)) {
+    throw new Error("MCP_TOOL_MODE must be IDENTITY_POC, FULL_READ_ONLY, LEAD_WRITE_INTERNAL or EXTERNAL_READ_ONLY");
   }
   const commandMode = toolMode === "LEAD_WRITE_INTERNAL";
+  const externalMode = toolMode === "EXTERNAL_READ_ONLY";
   const apiKeys = parseApiKeys(
     commandMode ? environment.MCP_COMMAND_API_KEYS_JSON : environment.MCP_API_KEYS_JSON,
-    toolMode === "FULL_READ_ONLY" || commandMode,
+    toolMode === "FULL_READ_ONLY" || commandMode || externalMode,
     commandMode ? "MCP_COMMAND_API_KEYS_JSON" : "MCP_API_KEYS_JSON",
   );
   if (commandMode && !String(environment.MCP_API_KEYS_JSON || "").trim()) {
@@ -150,6 +252,13 @@ export function loadMcpConfig(environment: McpEnvironment = process.env): McpApp
   const readApiKeyHashes = new Set(readApiKeys.map((entry) => entry.keyHash));
   if (commandMode && apiKeys.some((entry) => readApiKeyHashes.has(entry.keyHash))) {
     throw new Error("MCP_COMMAND_API_KEYS_JSON must not reuse an MCP_API_KEYS_JSON credential");
+  }
+  const externalApiKeys = externalMode ? parseExternalApiKeys(environment.MCP_EXTERNAL_KEYS_JSON) : undefined;
+  if (externalMode && externalApiKeys) {
+    const serviceKeyHashes = new Set(apiKeys.map((entry) => entry.keyHash));
+    if (externalApiKeys.some((entry) => serviceKeyHashes.has(entry.keyHash))) {
+      throw new Error("MCP_EXTERNAL_KEYS_JSON must not reuse an MCP_API_KEYS_JSON credential");
+    }
   }
   const allowedBusinessToolNames = toolMode === "FULL_READ_ONLY"
     ? parseBusinessToolAllowlist(environment.MCP_TOOL_ALLOWLIST)
@@ -163,10 +272,10 @@ export function loadMcpConfig(environment: McpEnvironment = process.env): McpApp
   const allowedServicePrincipalIds = commandMode
     ? parseServicePrincipalAllowlist(environment.MCP_COMMAND_PRINCIPAL_ALLOWLIST)
     : undefined;
-  const queryDatabaseUrl = toolMode === "FULL_READ_ONLY"
+  const queryDatabaseUrl = toolMode === "FULL_READ_ONLY" || externalMode
     ? requiredDatabaseUrl(environment.MCP_QUERY_DATABASE_URL, "MCP_QUERY_DATABASE_URL")
     : undefined;
-  const auditDatabaseUrl = toolMode === "FULL_READ_ONLY" || commandMode
+  const auditDatabaseUrl = toolMode === "FULL_READ_ONLY" || commandMode || externalMode
     ? requiredDatabaseUrl(environment.MCP_AUDIT_DATABASE_URL, "MCP_AUDIT_DATABASE_URL")
     : undefined;
   const commandDatabaseUrl = commandMode
@@ -186,7 +295,7 @@ export function loadMcpConfig(environment: McpEnvironment = process.env): McpApp
   ) {
     throw new Error("MCP_COMMAND_DATABASE_URL and MCP_AUDIT_DATABASE_URL must use different database users");
   }
-  if ((toolMode === "FULL_READ_ONLY" || commandMode) && legacyUserBindingEnabled) {
+  if ((toolMode === "FULL_READ_ONLY" || commandMode || externalMode) && legacyUserBindingEnabled) {
     throw new Error(`${toolMode} forbids API-key-bound user identity`);
   }
   if (legacyUserBindingEnabled && apiKeys.some((entry) => !entry.userId)) {
@@ -195,6 +304,7 @@ export function loadMcpConfig(environment: McpEnvironment = process.env): McpApp
 
   return {
     apiKeys,
+    ...(externalMode ? { externalApiKeys } : {}),
     rejectedAuditUserId,
     queryDatabaseUrl,
     auditDatabaseUrl,
@@ -204,7 +314,11 @@ export function loadMcpConfig(environment: McpEnvironment = process.env): McpApp
     legacyUserBindingEnabled,
     toolMode: toolMode === "FULL_READ_ONLY"
       ? "full-read-only"
-      : toolMode === "LEAD_WRITE_INTERNAL" ? "lead-write-internal" : "identity-poc",
+      : toolMode === "LEAD_WRITE_INTERNAL"
+        ? "lead-write-internal"
+        : toolMode === "EXTERNAL_READ_ONLY"
+          ? "external-read-only"
+          : "identity-poc",
     allowedBusinessToolNames,
     allowedBusinessToolRoles,
     allowedCommandToolNames,

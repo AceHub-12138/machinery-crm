@@ -16,7 +16,8 @@ let fullReadOnlyDataSource: McpDataSource | null = null;
 let leadWriteDataSource: McpDataSource | null = null;
 
 async function getDataSource(config: ReturnType<typeof loadMcpConfig>) {
-  if (config.toolMode !== "full-read-only") {
+  const usesSeparatedReadOnlyPool = config.toolMode === "full-read-only" || config.toolMode === "external-read-only";
+  if (!usesSeparatedReadOnlyPool) {
     if (config.toolMode === "lead-write-internal") {
       if (!config.commandDatabaseUrl || !config.auditDatabaseUrl) throw new Error("Lead command databases are not configured");
       if (!leadWriteDataSource) {
@@ -50,7 +51,7 @@ async function handle(request: Request) {
     const serviceAuth = config.toolMode === "lead-write-internal"
       ? await getLeadWriterAuthRuntime()
       : null;
-    const agentAuth = config.toolMode === "lead-write-internal"
+    const agentAuth = config.toolMode === "lead-write-internal" || config.toolMode === "external-read-only"
       ? null
       : await getAgentAuthRuntime();
     const handler = createMcpRequestHandler({
