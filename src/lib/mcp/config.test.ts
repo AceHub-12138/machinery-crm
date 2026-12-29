@@ -320,13 +320,22 @@ describe("MCP environment configuration", () => {
       }))).toThrow(/duplicate key hashes/);
     });
 
-    it("requires separated query and audit database users like FULL_READ_ONLY", () => {
-      expect(() => loadMcpConfig(environment({ MCP_QUERY_DATABASE_URL: undefined }))).toThrow(/MCP_QUERY_DATABASE_URL is required/);
-      expect(() => loadMcpConfig(environment({ MCP_AUDIT_DATABASE_URL: undefined }))).toThrow(/MCP_AUDIT_DATABASE_URL is required/);
+    it("supports separated query/audit database users or falls back to the existing DATABASE_URL", () => {
+      expect(() => loadMcpConfig(environment({ MCP_QUERY_DATABASE_URL: undefined, MCP_AUDIT_DATABASE_URL: undefined }))).toThrow(/DATABASE_URL is required/);
+      expect(() => loadMcpConfig(environment({ MCP_QUERY_DATABASE_URL: undefined }))).toThrow(/must be provided together in EXTERNAL_READ_ONLY mode/);
+      expect(() => loadMcpConfig(environment({ MCP_AUDIT_DATABASE_URL: undefined }))).toThrow(/must be provided together in EXTERNAL_READ_ONLY mode/);
       expect(() => loadMcpConfig(environment({
         MCP_QUERY_DATABASE_URL: "mysql://shared:read@mysql:3306/machinery_crm",
         MCP_AUDIT_DATABASE_URL: "mysql://shared:audit@mysql:3306/machinery_crm",
       }))).toThrow(/must use different database users/);
+
+      const fallback = loadMcpConfig(environment({
+        MCP_QUERY_DATABASE_URL: undefined,
+        MCP_AUDIT_DATABASE_URL: undefined,
+        DATABASE_URL: "mysql://crm_user:app-password@host.docker.internal:3306/machinery_crm",
+      }));
+      expect(fallback.queryDatabaseUrl).toBe("mysql://crm_user:app-password@host.docker.internal:3306/machinery_crm");
+      expect(fallback.auditDatabaseUrl).toBe("mysql://crm_user:app-password@host.docker.internal:3306/machinery_crm");
     });
   });
 });

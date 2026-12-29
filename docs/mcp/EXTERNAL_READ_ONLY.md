@@ -46,7 +46,7 @@ MCP_LEGACY_USER_BOUND_AUTH=false
 - `allowedTools`：必填且非空，只能填写 `src/lib/mcp/tools.ts` 中 24 个只读业务工具名；写工具（如 `lead_upsert`）和身份工具 `dachuan_identity_who_am_i` 不得写入（身份工具由服务端始终注册）。
 - `rateLimitPerMinute`：可选整数 1～6000，默认 60。
 
-`MCP_QUERY_DATABASE_URL` 与 `MCP_AUDIT_DATABASE_URL` 必填且数据库用户名必须不同，沿用 `FULL_READ_ONLY` 的查询/审计账号分离。
+`MCP_QUERY_DATABASE_URL` 与 `MCP_AUDIT_DATABASE_URL` 推荐同时提供且数据库用户名必须不同，沿用 `FULL_READ_ONLY` 的查询/审计账号分离；若现有部署环境没有这两个变量，外部模式会回退复用现有 `DATABASE_URL`（只提供其中一个会拒绝启动）。
 
 ## 鉴权与执行顺序
 

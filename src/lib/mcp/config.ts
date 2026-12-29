@@ -272,17 +272,34 @@ export function loadMcpConfig(environment: McpEnvironment = process.env): McpApp
   const allowedServicePrincipalIds = commandMode
     ? parseServicePrincipalAllowlist(environment.MCP_COMMAND_PRINCIPAL_ALLOWLIST)
     : undefined;
-  const queryDatabaseUrl = toolMode === "FULL_READ_ONLY" || externalMode
+  const externalQueryUrlRaw = String(environment.MCP_QUERY_DATABASE_URL || "").trim();
+  const externalAuditUrlRaw = String(environment.MCP_AUDIT_DATABASE_URL || "").trim();
+  const externalUsesSharedDatabaseUrl = externalMode && !externalQueryUrlRaw && !externalAuditUrlRaw;
+  if (externalMode && Boolean(externalQueryUrlRaw) !== Boolean(externalAuditUrlRaw)) {
+    throw new Error("MCP_QUERY_DATABASE_URL and MCP_AUDIT_DATABASE_URL must be provided together in EXTERNAL_READ_ONLY mode");
+  }
+  const queryDatabaseUrl = toolMode === "FULL_READ_ONLY"
     ? requiredDatabaseUrl(environment.MCP_QUERY_DATABASE_URL, "MCP_QUERY_DATABASE_URL")
-    : undefined;
-  const auditDatabaseUrl = toolMode === "FULL_READ_ONLY" || commandMode || externalMode
+    : externalMode
+      ? requiredDatabaseUrl(
+        externalUsesSharedDatabaseUrl ? environment.DATABASE_URL : environment.MCP_QUERY_DATABASE_URL,
+        externalUsesSharedDatabaseUrl ? "DATABASE_URL" : "MCP_QUERY_DATABASE_URL",
+      )
+      : undefined;
+  const auditDatabaseUrl = toolMode === "FULL_READ_ONLY" || commandMode
     ? requiredDatabaseUrl(environment.MCP_AUDIT_DATABASE_URL, "MCP_AUDIT_DATABASE_URL")
-    : undefined;
+    : externalMode
+      ? requiredDatabaseUrl(
+        externalUsesSharedDatabaseUrl ? environment.DATABASE_URL : environment.MCP_AUDIT_DATABASE_URL,
+        externalUsesSharedDatabaseUrl ? "DATABASE_URL" : "MCP_AUDIT_DATABASE_URL",
+      )
+      : undefined;
   const commandDatabaseUrl = commandMode
     ? requiredDatabaseUrl(environment.MCP_COMMAND_DATABASE_URL, "MCP_COMMAND_DATABASE_URL")
     : undefined;
   if (
-    queryDatabaseUrl
+    !externalUsesSharedDatabaseUrl
+    && queryDatabaseUrl
     && auditDatabaseUrl
     && new URL(queryDatabaseUrl).username === new URL(auditDatabaseUrl).username
   ) {
