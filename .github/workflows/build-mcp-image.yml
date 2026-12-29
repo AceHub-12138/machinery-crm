@@ -1,6 +1,19 @@
 name: build-mcp-image
 on:
   workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "MCP 镜像标签（不含 dachuanpro-crm-erp-mcp: 前缀）"
+        required: true
+        default: "1.5.0-external-readonly.1"
+      artifact_name:
+        description: "上传的 Artifact 名称"
+        required: true
+        default: "mcp-image-1.5.0-external-readonly"
+
+env:
+  IMAGE_NAME: dachuanpro-crm-erp-mcp
+  IMAGE_TAG: ${{ inputs.image_tag }}
 
 jobs:
   build:
@@ -47,17 +60,17 @@ jobs:
           grep -n "FROM node\|rm -rf\|PRISMA_CLIENT_DIR" Dockerfile.mcp
 
       - name: 构建 MCP 镜像
-        run: docker build -f Dockerfile.mcp -t dachuanpro-crm-erp-mcp:1.4.0-lead-routing.1 .
+        run: docker build -f Dockerfile.mcp -t "${IMAGE_NAME}:${IMAGE_TAG}" .
 
       - name: 导出镜像产物
         run: |
-          docker save dachuanpro-crm-erp-mcp:1.4.0-lead-routing.1 | gzip -1 > /tmp/mcp-image.tar.gz
+          docker save "${IMAGE_NAME}:${IMAGE_TAG}" | gzip -1 > /tmp/mcp-image.tar.gz
           ls -lh /tmp/mcp-image.tar.gz
 
       - name: 上传产物
         uses: actions/upload-artifact@v4
         with:
-          name: mcp-image-1.4.0-lead-routing
+          name: ${{ inputs.artifact_name }}
           path: /tmp/mcp-image.tar.gz
           retention-days: 7
           compression-level: 0
